@@ -11,7 +11,7 @@ H = lambda w: (-w / 2, w / 2)
 def bx(x, y, z): f = lambda q: q if isinstance(q, tuple) else H(q); return tuple(zip(f(x), f(y), f(z)))
 # The net's own depth is .06 plus the lean; the helmet in it needs the .21.
 SIZE = dict(v_step_2=bx(.62, (0, .487), (0, .52)), v_step_3=bx(.62, (0, .61), (0, .78)), v_fan=bx(.42, (-.03, 0), .42), v_fan_out=bx(.60, (0, .20), .48), v_rack_300=bx(3.0, (0, .16), 1.36), v_rack_400=bx(4.0, (0, .16), 1.36),
-  v_solar_175=bx(1.48, (0, .035), .67), v_deck_120=bx(1.20, (0, .03), 1.30), v_ac_roof=bx(.98, (0, .23), .66), v_dish_flat=bx(.59, (0, .04), .38), v_awning_300=bx(3.0, (AWG, .14), (0, 2.30)), v_awning_case_300=bx(3.0, (0, .14), (0, .13)),
+  v_solar_175=bx(1.48, (0, .035), .67), v_solar_430=bx(1.722, (0, .030), 1.134), v_deck_120=bx(1.20, (0, .03), 1.30), v_ac_roof=bx(.98, (0, .23), .66), v_dish_flat=bx(.59, (0, .04), .38), v_awning_300=bx(3.0, (AWG, .14), (0, 2.30)), v_awning_case_300=bx(3.0, (0, .14), (0, .13)),
   v_ladder_rear=bx(.36, (0, 1.75), (0, .10)), v_carrier_box=bx(.80, (0, .62), (0, .36)), v_carrier_bike=bx(1.75, (0, 1.05), (0, .50)), v_electric_80=bx(.80, (0, .62), (0, .42)), v_tank_80=bx(.90, (0, .42), (0, .36)), v_garage_slide=bx(1.15, (0, .34), 1.05),
   v_heater_vent=bx(.12, (0, .12), (0, .05)), v_gear_net_90=bx(.90, (0, .60), (0, .21)), v_surfboards=bx(2.10, (-.30, 0), .55), v_skis=bx(1.80, (0, .30), .30), v_dog_bed_80=bx(.80, (0, .22), .55), v_lantern_puck=bx(.07, (-.008, 0), .07),
   v_couch_bed_190=bx(1.90, (0, .86), (0, .72)), v_hang_bins_90=bx(.90, (0, .78), (0, .20)), v_hang_shelf_35=bx(.35, (0, 1.20), (0, .33)), v_beanbag=bx(.88, (0, .72), .88), v_power_station=bx(.46, (0, 1.0), (0, .31)), v_cool_box=bx(.60, (0, .40), (0, .36)),
@@ -161,6 +161,17 @@ def v_solar_175(m):
         m.box(w, t, f, B, 0, t / 2, s * (d - f) / 2, b=.0015); m.box(f, t, d - 2 * f, B, s * (w - f) / 2, t / 2, 0, b=.0015); m.box(w - .02, .002, .028, B, 0, .001, s * (d / 2 - .016), b=0)
         for x in (-.45, .45): m.box(.05, .012, .003, BR, x, .016, s * (d / 2 - .0008), b=.0005)
     m.box(.12, .018, .08, PB, .60, .018, 0, b=.003); [cable(m, [(.56, .015, s * .03), (.45, .010, s * .06), (.25, .008, s * .10)], .003, n=4) for s in (-1, 1)]
+@gear('roof', 'floor', 'solar outside', noproxy=True, extra=dict(note='A house-size panel of 108 half cells. Lies flat, underside of the frame at y=0.'))
+def v_solar_430(m):
+    w, d, t, f = 1.722, 1.134, .030, .011; m.box(w - .01, .005, d - .01, PB, 0, t - .0065, 0, b=0); px, pz = .0932, .1842; y = t - .0036; a, b, c = .0455, .0911, .008
+    for i in range(18):
+        for j in range(6):
+            x = (i - 8.5) * px + (.006 if i > 8 else -.006); z = (j - 2.5) * pz; k = 1 if i % 2 else -1; o = [(-a, b), (a - c, b), (a, b - c), (a, -b + c), (a - c, -b), (-a, -b)]; o = o if k > 0 else [(-u, -v) for u, v in o]; m.mesh([(x + u, y, z + v) for u, v in o], [tuple(range(6))], 'pv_cell')
+    for j in range(6):
+        for k in range(9): m.box(17.9 * px, .0003, .0006, BR, 0, y + .0002, (j - 2.5) * pz + (k - 4) * .0202, b=0)
+    for s in (-1, 1):
+        m.box(w, t, f, B, 0, t / 2, s * (d - f) / 2, b=.0015); m.box(f, t, d - 2 * f, B, s * (w - f) / 2, t / 2, 0, b=.0015); m.box(w - .02, .002, .030, B, 0, .001, s * (d / 2 - .016), b=0)
+    m.box(.09, .016, .06, PB, .0, .018, 0, b=.003); [cable(m, [(.05 * s, .015, 0), (.25 * s, .010, .03), (.45 * s, .008, .05)], .003, n=4) for s in (-1, 1)]
 @gear('roof', 'floor', 'deck outside wood', noproxy=True, top=.03, extra=dict(note='Slats along X on three aluminium battens.'))
 def v_deck_120(m):
     n = 13; p = 1.311 / n

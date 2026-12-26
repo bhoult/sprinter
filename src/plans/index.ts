@@ -2,28 +2,17 @@
 import './plans.css';
 import type { Ui } from '../ui/ui';
 import { h, icon } from '../ui/dom';
-import { fourSides } from '../house/sides';
 import { levels } from '../ui/plan';
-import { vast, type Summary } from '../ui/summary';
+import type { Summary } from '../ui/summary';
 import { flow, WARNING } from './base';
-import { loadCore } from './core';
-import { boxes, cover, floors } from './cover';
-import { cutting } from './cutting';
-import { electrical } from './electrical';
-import { elevations } from './elevations';
-import { footings } from './footings';
-import { interior } from './interior';
-import { landOf } from './land';
-import { openPoints } from './open';
-import { layers } from './layers';
-import { plumbing } from './plumbing';
-import { schedule } from './schedule';
-import { steel } from './steel';
-import { stuff } from './stuff';
+import { furniture } from './furniture';
+import { cover, shopping, weights } from './lists';
+import { electrical, pipes } from './services';
+import { cutouts, floorPlan, insides, layers, maker } from './van-sheets';
 import type { PlanCtx, Sheet } from './types';
 
-/** All sheets in their order: cover, floor plans, the four sides, inside walls, windows, insulation, materials, footings, cutting, steel, wiring, plumbing. */
-export function planSet(c: PlanCtx): Sheet[] { const A = floors(c); A.push(...elevations(c, A.length + 1)); A.push(...interior(c, A.length + 1)); A.push(...schedule(c, A.length + 1)); A.push(...layers(c, A.length + 1)); A.push(...stuff(c, A.length + 1)); if (vast(c.d)) { const G = [boxes(c), ...A]; return [cover(c, G), ...G]; } const all = [...A, ...footings(c), ...cutting(c), ...steel(c), ...electrical(c), ...plumbing(c)]; all.unshift(...openPoints(c)); return [cover(c, all), ...all]; }
+/** All sheets in their order: cover, plan, sides, the van itself, holes, layers, furniture with its cut drawings and board layouts, power, water, weights, orders. */
+export function planSet(c: PlanCtx): Sheet[] { const all = [floorPlan(c), insides(c), maker(c), ...cutouts(c), layers(c), ...furniture(c), ...electrical(c), ...pipes(c), weights(c), ...shopping(c)]; return [cover(c, all), ...all]; }
 
 function page(c: PlanCtx, s: Sheet): HTMLElement {
   return h('section', { class: `ps${s.up ? ' up' : ''}`, 'data-no': s.no, 'aria-label': `${s.no} ${s.title}` }, h('header', null, h('b', { class: 'no' }, s.no), h('h2', null, s.title), h('p', { class: 'of' }), h('p', null, s.scale ? `${s.scale} printed at 100 %` : ''), h('p', null, c.d.name)), s.body.nodeType === 1 && (s.body as Element).classList.contains('flow') ? s.body : flow(s.body as HTMLElement), h('footer', null, h('p', null, s.foot), h('p', { class: 'warn' }, WARNING)));
@@ -46,8 +35,7 @@ export async function layOut(host: HTMLElement, c: PlanCtx) {
   const all = [...host.querySelectorAll<HTMLElement>('.ps')], by = new Map<string, HTMLElement[]>(); all.forEach(p => { const n = p.dataset.no!; by.set(n, [...by.get(n) ?? [], p]); }); for (const [n, l] of by) l.forEach((p, i) => { p.id = `sheet-${n}${i ? `-${i + 1}` : ''}`; if (l.length > 1) p.querySelector('.of')!.textContent = `page ${i + 1} of ${l.length}`; }); return by;
 }
 
-export async function context(ui: Ui, s: Summary): Promise<PlanCtx> { const [d, models] = await Promise.all([ui.design(s.id), ui.models()]); const [core, land] = await Promise.all([loadCore(d, models), landOf(d, ui.nowSetting().biome).catch(e => { console.warn('plans: no heights of the land', e); return {}; })]); const home = ui.app.home, sides = home?.design.id === s.id ? await fourSides(ui.app.renderer, home, models, () => ui.app.home === home).catch(e => { console.warn('plans: no pictures of the four sides', e); return []; }) : [];
-  return { d, models, L: levels(d), s, ui, core, sides, ...land }; }
+export async function context(ui: Ui, s: Summary): Promise<PlanCtx> { const [d, models] = await Promise.all([ui.design(s.id), ui.models()]); return { d, models, L: levels(d), s, ui }; }
 
 /** The sheets over the whole window, with a list of them. Closes with Escape, and by itself when the home below goes; the view rests meanwhile. */
 export async function openPlans(ui: Ui, s: Summary) {

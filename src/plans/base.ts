@@ -5,7 +5,7 @@ import type { Rect } from '../ui/summary.ts';
 import type { PlanCtx, Sheet } from './types.ts';
 
 export const IN = 96, FT = 0.3048, INCH = 0.0254;
-export const WARNING = 'Planning drawing, not checked by any engineer or building office. Cuts, frames and footings must be designed and stamped by an engineer, wiring and plumbing done by licensed trades to the local code, permits first.';
+export const WARNING = 'Planning drawing, checked by no engineer. Measure your own van before you cut: vans of one kind differ. Have gas, 120 V wiring and seat belts done or checked by people licensed for it.';
 /** The paper that Letter and A4 have in common, and what the title and the foot leave of it for the body, px. */
 export const PAPER = { flat: [9.9 * IN, 7.2 * IN], up: [7.2 * IN, 9.7 * IN] } as const, ROOM = { flat: [9.9 * IN, 6.05 * IN], up: [7.2 * IN, 8.5 * IN] } as const;
 

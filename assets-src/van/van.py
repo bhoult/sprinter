@@ -60,7 +60,9 @@ def van(design):
     if g == 3: grille = mirror([(0, -.04), (.50, -.04), (.565, .02), (.630, .31), (.60, .385), (0, .40)]); lamp = [(.60, .275), (.70, .262), (1.05, .33), (1.05, .555), (.93, .545), (.645, .43)]; lz = -.62
     elif g == 2: grille = mirror([(0, .10), (.47, .10), (.53, .16), (.585, .36), (.56, .42), (0, .435)]); lamp = [(.585, .13), (.66, .095), (1.05, .20), (1.05, .60), (.96, .585), (.70, .43), (.61, .36)]; lz = -.80
     else: grille = mirror([(0, -.08), (.42, -.08), (.47, -.03), (.52, .18), (.49, .235), (0, .25)]); lamp = [(.535, .02), (.62, -.005), (1.0, .06), (1.0, .345), (.90, .335), (.64, .25), (.555, .20)]; lz = -.60
-    gr = prism(rpoly(ccw(grille), .02, 2), 'z', -.16, .3); lp = [prism(rpoly(ccw([(s * x, y) for x, y in lamp]), .025, 3), 'z', lz, .3) for s in (-1, 1)]; grdeep = both(whole, gr); lens = [both(minus(whole, S1), l) for l in lp]; lampdeep = [both(both(whole, l), prism(PLANBACK(g, .115), 'y', -.5, 1.)) for l in lp]
+    gr = prism(rpoly(ccw(grille), .02, 2), 'z', -.16, .3); beside = {3: [(.3, -.2), (-.40, -.2), (-.42, .30), (-.62, .54), (-.62, .7), (.3, .7)], 2: [(.3, -.2), (-.40, -.2), (-.43, .16), (-.60, .36), (-.80, .57), (-.80, .7), (.3, .7)], 1: [(.3, -.3), (-.35, -.3), (-.37, .05), (-.50, .33), (-.50, .5), (.3, .5)]}[g]
+    def lampshape(d=0.): k = prism(rpoly(shrink(ccw(beside), d) if d else ccw(beside), .02, 2), 'x', -1.3, 1.3); return [both(prism(rpoly(shrink(ccw([(s * x, y) for x, y in lamp]), d) if d else ccw([(s * x, y) for x, y in lamp]), .025, 3), 'z', lz, .3), k) for s in (-1, 1)]
+    lp = lampshape(); grdeep = both(whole, gr); lens = [both(minus(whole, S1), l) for l in lp]; back1, back2 = solidbody(g, r, L, .095), solidbody(g, r, L, .105); lampdeep = [minus(both(whole, l), back2) for l in lp]
     ty0, ty1 = {3: (.10, .72), 2: (.10, .74), 1: (.04, .50)}[g]; tl = [prism(rpoly(ccw([(s * .895, ty0), (s * 1.1, ty0), (s * 1.1, ty1), (s * .905, ty1 - .02)]), .02, 2), 'z', -L - .1, -L + (.30 if g > 1 else .20)) for s in (-1, 1)]; tails = [both(minus(whole, solidbody(g, r, L, .03)), t) for t in tl]
     opening = [prism(door, 'x', -1.4, -.45)] + ([prism(back, 'z', -L - .3, -L + .30)] if v.get('rear_open') else [])
     shell = minus(body, *opening, *cuts, *pw, prism(ws, 'z', *wz), grdeep, *lampdeep, *tl)
@@ -73,7 +75,7 @@ def van(design):
     ry = .73 if g > 1 else .60; shell = minus(shell, *[both(minus(whole, solidbody(g, r, L, .02)), prism([(z0 - .02, ry - .012), (-L + .42, ry - .012), (-L + .42, ry + .012), (z0 - .02, ry + .012)], 'x', -1.3, -.6))]) if False else shell
     # dark plastic: bumpers, a band along the sides
     lo, hi = -.065, .115; dark = prism(ccw([(.2, -.6), (-.70, -.6), (-.70, lo), (-L + .46, lo), (-L + .46, -.6), (-L - .2, -.6), (-L - .2, .155), (-L + .46, hi), (-.72, hi), (-.60, .13 if g == 3 else .03), (-.2, .10 if g == 3 else .02), (.2, .10 if g == 3 else .02)]), 'x', -1.4, 1.4)
-    m.add_object(moved(soft(both(shell, dark), .006, 1), T(0, Y, L / 2)), 'car_trim', yup=True, ang=38); m.add_object(moved(soft(minus(shell, dark), .005, 1), T(0, Y, L / 2)), P, yup=True, ang=38)
+    m.add_object(moved(soft(both(shell, dark), .006, 1), T(0, Y, L / 2)), 'car_trim', yup=True, ang=17); m.add_object(moved(soft(minus(shell, dark), .005, 1), T(0, Y, L / 2)), P, yup=True, ang=17)
     put = lambda o, mat, ang=32: m.add_object(moved(o, T(0, Y, L / 2)), mat, yup=True, ang=ang)
     # glass
     film = minus(solidbody(g, r, L, .004), solidbody(g, r, L, .008)); frit = minus(solidbody(g, r, L, -.0012), solidbody(g, r, L, .0035)); big = lambda p, k=.012: inset(ccw(p), -k)
@@ -92,9 +94,9 @@ def van(design):
         for s in (-1, 1):
             half = prism([(s * .004, -.6), (s * 1.2, -.6), (s * 1.2, 2.4), (s * .004, 2.4)], 'z', -L - .4, -L + .4); lf = both(rear, half); hx, hz = s * (rw + .02), -L + .115; M = (T(0, Y, L / 2), T(hx, 0, hz), R('Y', -s * 104), T(-hx, 0, -hz)); q = rg[1] if s > 0 else rg[0]
             if v.get('rear_glass'): lf = minus(lf, prism(rr(*q, .06), 'z', -L - .4, -L + .4)); m.add_object(moved(both(film, prism(rr(q[0] - .01, q[1] - .01, q[2] + .01, q[3] + .01, .06), 'z', -L - .3, -L + .3)), *M), 'glass_tint', yup=True, ang=30)
-            m.add_object(moved(soft(lf, .005, 1), *M), P, yup=True, ang=38); card = both(minus(solidbody(g, r, L, .043), solidbody(g, r, L, .058)), prism(rr(*sorted((s * .05, s * (rw - .06)))[:1], .03 - drop, sorted((s * .05, s * (rw - .06)))[1], .70, .05), 'z', -L - .3, -L + .3)); m.add_object(moved(card, *M), 'car_card', yup=True, ang=38)
+            m.add_object(moved(soft(lf, .005, 1), *M), P, yup=True, ang=17); card = both(minus(solidbody(g, r, L, .043), solidbody(g, r, L, .058)), prism(rr(*sorted((s * .05, s * (rw - .06)))[:1], .03 - drop, sorted((s * .05, s * (rw - .06)))[1], .70, .05), 'z', -L - .3, -L + .3)); m.add_object(moved(card, *M), 'car_card', yup=True, ang=17)
     for l in lens: put(l, 'glass_lamp')
-    for l in lp: put(minus(both(both(S1, l), prism(PLANBACK(g, .112), 'y', -.5, 1.)), prism(PLANBACK(g, .102), 'y', -.6, 1.1)), 'car_dark')
+    for l, k in zip(lp, lampshape(.007)): put(both(minus(solidbody(g, r, L, .012), solidbody(g, r, L, .110)), minus(l, minus(k, back1))), 'car_dark')
     for t in tails: put(soft(t, .004, 1), 'car_tail')
     # what one sees through grille and lamps
     m.stack.append(T(0, Y, L / 2)); ga = {3: (-.02, .37), 2: (.12, .42), 1: (-.06, .23)}[g]; gw = {3: 1.10, 2: 1.08, 1: .94}[g]; dz = {3: .012, 2: .03, 1: .04}[g]; m.box(gw + .1, ga[1] - ga[0] + .02, .02, 'car_dark', 0, (ga[0] + ga[1]) / 2, -.125, b=.002)
@@ -134,7 +136,6 @@ def wsx(g, y):
     for a, b in zip(p, p[1:]):
         if a[1] <= y <= b[1]: return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])
     return p[0][0]
-def PLANBACK(g, d): p = [(x, -z - d) for x, z in PLAN[g][:-2]]; q = mirror(p + [(1.2, p[-1][1]), (1.2, .5), (0, .5)][:0] + [(p[-1][0], p[-1][1])]); half = [(x, z) for x, z in p]; return ccw([(-x, z) for x, z in reversed(half)] + half[1:] + [(1.2, half[-1][1]), (1.2, .6), (-1.2, .6), (-1.2, half[-1][1])])
 
 def cab(g, r):
     """The inside of the cab: lining with its windows, dashboard, wheel, pedals, door cards. z: 0 at the front bumper, y: 0 at the load floor."""
