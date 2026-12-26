@@ -1,6 +1,6 @@
 """Van gear and outside things (docs/VAN-KIT.md, part B): steps, roof, awning, carriers, electrics, water, sport.
 Build: assets-src/van/build.sh gear.py [name...]. SIZE holds the box each model has to fill; a build says 'error' when one is off by more than a centimetre."""
-import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'exterior'))
+import sys, os, struct; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'exterior'))
 from kit import *
 from life import wheel
 REG.clear()   # life.py registers its own models
@@ -14,7 +14,20 @@ SIZE = dict(v_step_2=bx(.62, (0, .487), (0, .52)), v_step_3=bx(.62, (0, .61), (0
   v_solar_175=bx(1.48, (0, .035), .67), v_deck_120=bx(1.20, (0, .03), 1.30), v_ac_roof=bx(.98, (0, .23), .66), v_dish_flat=bx(.59, (0, .04), .38), v_awning_300=bx(3.0, (AWG, .14), (0, 2.30)), v_awning_case_300=bx(3.0, (0, .14), (0, .13)),
   v_ladder_rear=bx(.36, (0, 1.75), (0, .10)), v_carrier_box=bx(.80, (0, .62), (0, .36)), v_carrier_bike=bx(1.75, (0, 1.05), (0, .50)), v_electric_80=bx(.80, (0, .62), (0, .42)), v_tank_80=bx(.90, (0, .42), (0, .36)), v_garage_slide=bx(1.15, (0, .34), 1.05),
   v_heater_vent=bx(.12, (0, .12), (0, .05)), v_gear_net_90=bx(.90, (0, .60), (0, .21)), v_surfboards=bx(2.10, (-.30, 0), .55), v_skis=bx(1.80, (0, .30), .30), v_dog_bed_80=bx(.80, (0, .22), .55), v_lantern_puck=bx(.07, (-.008, 0), .07),
+  v_couch_bed_190=bx(1.90, (0, .86), (0, .72)), v_hang_bins_90=bx(.90, (0, .78), (0, .20)), v_hang_shelf_35=bx(.35, (0, 1.20), (0, .33)), v_beanbag=bx(.88, (0, .72), .88), v_power_station=bx(.46, (0, 1.0), (0, .31)), v_cool_box=bx(.60, (0, .40), (0, .36)),
   v_camp_set=bx(1.6, (0, .84), 1.2), v_outdoor_shower=bx(.20, (0, .30), (0, .12)))
+PX = {}   # hand-made proxies: soft and stringy things do not thin out by themselves below a thousand triangles
+def coarse(f): PX[f.__name__[3:]] = f; return f
+def prx(m):
+    """Write the parts of m as a proxy file (format: tools/proxy.mjs) to cache/raw/<name>.prx; assets-src/van/proxies.sh puts it in place after packing."""
+    V, T3, C, M, names = [], [], [], [], []
+    for _, mat, v, F, _, _ in m.parts:
+        if mat not in names: names.append(mat)
+        b = len(V); V += v; c = MATDEF[mat]['color'] if mat in MATDEF else COL[mat.split('@')[0][4:]]; rgb = [int(c[i:i + 2], 16) for i in (0, 2, 4)]
+        for f in F:
+            for i in range(1, len(f) - 1): T3.append((b + f[0], b + f[i], b + f[i + 1])); C += rgb + [0]; M.append(names.index(mat))
+    pad = lambda q, k: q + k * (-len(q) % 4); js = pad(json.dumps(names).encode(), b' '); print(f'proxy {m.name}: {len(T3)} tris')
+    open(os.path.join(RAW, m.name + '.prx'), 'wb').write(b'PRX1' + struct.pack('<2I', len(V), len(T3)) + b''.join(struct.pack('<3f', *v) for v in V) + b''.join(struct.pack('<3I', *t) for t in T3) + bytes(C) + b'MATS' + struct.pack('<I', len(js)) + js + pad(bytes(M), b'\0'))
 def gear(cat, anchor='floor', tags='', tints=None, same=None, **k):
     """Register a model; the function only adds the parts. same: materials that are drawn as another one here, to stay within six per model."""
     def deco(f):
@@ -22,6 +35,7 @@ def gear(cat, anchor='floor', tags='', tints=None, same=None, **k):
             n = f.__name__; m = Model(n, cat, anchor, ['van'] + tags.split(), **k); m.meta['tints'] = tints or {}; m.meta.setdefault('lights', []); f(m); m.parts = [(p[0], (same or {}).get(p[1], p[1]), *p[2:]) for p in m.parts]; a, b = m.bounds(); lo, hi = SIZE[n]
             d = [(('xyz'[i], w), round(q[i] - e[i], 3)) for w, q, e in (('min', a, lo), ('max', b, hi)) for i in range(3) if abs(q[i] - e[i]) > .0101]
             if d: print('size error', n, d)
+            if n in PX: q = Model(n, ''); PX[n](q); prx(q)
             return m
         REG[f.__name__] = g; return f
     return deco
@@ -474,4 +488,144 @@ def v_outdoor_shower(m):
     m.cyl(.011, .024, BR, .045, cy - .035, .002, seg=10, axis='z'); P = spline([(.045, cy - .035, .026), (.046, cy - .045, .050), (.052, .110, .072), (.060, .050, .076), (.035, .012, .078), (-.010, .010, .080), (-.045, .040, .080), (-.040, .100, .076), (.0, .135, .070), (.030, .170, .064)], 7); P = dense([Vec((a.x, a.y, a.z + .008 * min(1, max(0, (a.z - .03) / .03)))) for a in P], .0042); m.tube(P, [.0070 if i % 2 else .0060 for i in range(len(P))], BR, seg=7, ang=25)
     with m.at(T(.032, .172, .072), R('Z', -4), R('X', 14)): m.lathe([(.0095, 0), (.0115, .010), (.0110, .060), (.0135, .075)], PB, 12, ang=50); m.at(T(0, .092, .006), R('X', 68)).__enter__(); m.lathe([(.012, -.018), (.026, -.006), (.030, .006), (.030, .012), (.027, .014), (0, .014)], PB, 22, ang=45); m.lathe([(.025, .0142), (0, .0145)], BR, 20); m.stack.pop()
     m.box(.020, .034, .040, PB, .032, .205, .028, b=.004)
+
+# ---- the minimalist van: a saw, a drill and things from the shop
+matdef('leather_tan', '8a5a36', .6); matdef('shell_dark', '383c40', .5); matdef('emit_display', 'a9d8dc', .4, emit=.7)
+def skin(m, f, nu, nv, mat, inner=0, caps=(1, 0), ang=75):
+    """Closed cloth skin: f(u,v), u counter-clockwise seen from above, v upwards. inner: thickness of the cloth where it is open at the top. Box UVs, so no pole pulls the weave together."""
+    V = [Vec(f(i / nu, j / nv)) for j in range(nv + 1) for i in range(nu)]; F = [(j * nu + i, j * nu + (i + 1) % nu, (j + 1) * nu + (i + 1) % nu, (j + 1) * nu + i) for j in range(nv) for i in range(nu)]; t = nv * nu
+    if inner:
+        N = [Vec((0, 0, 0)) for _ in V]
+        for a, b, c, d in F:
+            n = (V[c] - V[a]).cross(V[d] - V[b])
+            for q in (a, b, c, d): N[q] += n
+        k = len(V); V += [v - n.normalized() * inner for v, n in zip(V, N)]; F += [tuple(k + q for q in reversed(g)) for g in F] + [(t + i, t + (i + 1) % nu, k + t + (i + 1) % nu, k + t + i) for i in range(nu)]
+        if caps[0]: F.append(tuple(k + q for q in range(nu)))
+    if caps[0]: F.append(tuple(range(nu - 1, -1, -1)))
+    if caps[1]: F.append(tuple(t + i for i in range(nu)))
+    m.mesh(V, F, mat, ang=ang)
+def roll(m, x, y, z, r, L, mat, axis='z'):
+    """Rolled cloth lying (axis z, its end to the viewer) or standing."""
+    with m.at(T(x, y, z), R('X', 90) if axis == 'z' else Matrix()): m.cyl(r, L, mat, 0, 0, 0, seg=14, b=r * .28); m.tube([((.15 + .72 * k / 18) * r * cos(k * .85), L + .0004, (.15 + .72 * k / 18) * r * sin(k * .85)) for k in range(19)], .0016, mat, seg=3)
+def stack(m, x, y, z, w, d, items):
+    for mat, h in items: m.cushion(w * m.r.uniform(.94, 1), h, d * m.r.uniform(.95, 1), mat, x + m.r.uniform(-.006, .006), y, z, r=h * .46, crown=.003, n=3); y += h * .97
+    return y
+# saw lines of the couch in millimetres, the same as in vans/more-cuts.json
+TRESTLE = [(0, 0), (80, 0), (80, 262), (108, 290), (572, 290), (600, 262), (600, 0), (680, 0), (680, 382), (659, 382), (659, 342), (640, 342), (640, 382), (39, 382), (39, 342), (20, 342), (20, 382), (0, 382)]
+LONG = [(19, 0), (940, 0), (940, 40), (959, 40), (959, 0), (1881, 0), (1881, 40), (1900, 40), (1900, 80), (0, 80), (0, 40), (19, 40)]
+@gear('seating', 'floor', 'sofa bed couch convertible simple', tints={'c': '#8d8a7c'}, proxy=400, top=.52, extra=dict(note='Back at z=0. Shown as a couch; the front with every second slat slides out by 0.55 to a bed 1.27 deep, and the seat cushions (0.67) and the unfolded back cushions (2 x 0.30) fill it. Open below (0.29 high) for loose bins.'))
+def v_couch_bed_190(m):
+    mm = lambda P: [(a / 1000, b / 1000) for a, b in P]; C = 'lib_linen@c'
+    for x in (-.950, -.009, .932): m.extrude(mm(TRESTLE), .018, PLY, 'x', at=(x, 0, 0), b=.0015, grain='z')
+    for z in (.0205, .6405): m.extrude([(a - .95, b + .302) for a, b in mm(LONG)], .018, PLY, 'z', at=(0, 0, z), b=.0015, grain='x')
+    m.extrude(rect(1.90, .100, .004, 1, 0, .332), .018, PLY, 'z', at=(0, 0, .702), b=.002, holes=[circle(.020, 24, 0, .332)], grain='x')   # front rail, moves
+    for x in (-.910, 0, .910): m.extrude(rect(.080, .382, 0, 1, x, .191), .018, PLY, 'z', at=(0, 0, .684), b=.0015, holes=[] if x else [circle(.020, 24, 0, .332)], grain='y')
+    n = 28; p = (1.90 + .00815) / n
+    for i in range(n): x = -.95 + .030 + i * p; m.box(.060, .018, .700, PLY, x, .391, .350 if i % 2 else .370, b=.002, grain='z'); [m.cyl(.0035, .0006, BR, x + k * .016, .3998, .711, seg=8, b=0) for k in (-1, 1)] if not i % 2 else None
+    for x in (-.632, 0, .632):
+        m.cushion(.630, .120, .668, C, x, .400, .385, r=.034, crown=.014, n=8, pipe=.0035, dent=.006)
+        with m.at(T(x, .526, .030), R('X', -5), T(0, .155, 0)):   # one cover, two leaves, the fold on top
+            for k in (0, 1):
+                with m.at(T(m.r.uniform(-.003, .003), 0, .062 + .118 * k), R('X', 90)): m.cushion(.622, .118, .300, C, 0, 0, 0, r=.036, crown=.012, n=7, pipe=.0035 if k else 0, base=False)
+            m.tube([(-.285, .140, .121), (0, .143, .121), (.285, .140, .121)], .024, C, seg=10)
+@gear('storage', 'wall', 'bins cloth hanging simple', tints={'b': '#5d6b66', 'c': '#cbbd9f'}, proxy=350, same={PB: K, G: BR}, extra=dict(note='Six canvas bins on webbing from a rail; the upper row stands 0.36 above the lower one.'))
+def v_hang_bins_90(m):
+    A, D, W, LE = 'lib_linen@c', 'lib_linen@b', 'lib_towel', 'leather_tan'; yr = .757
+    m.extrude(rpoly([(0, yr - .023), (.004, yr - .023), (.011, yr - .012), (.011, yr + .012), (.004, yr + .023), (0, yr + .023)], .001, 1), .90, BR, 'x', at=(-.45, 0, 0), b=.001, ang=30); m.box(.885, .0085, .001, PB, 0, yr, .0110, b=0)
+    for i in range(35): m.mesh([(-.4335 + i * .0255 + a, yr + b, .01165) for a, b in circle(.0088, 10)], [tuple(range(10))], PB)
+    for x in (-.40, -.15, .15, .40): m.screw(x, yr - .0165, .0085, .004, .002, G)
+    for cx in (-.305, 0, .305):
+        for s in (-1, 1):
+            x = cx + s * .085; m.box(.030, .017, .008, BR, x, yr, .015, b=.003); m.tube([(x + 0.012 * cos(2 * pi * k / 10), yr - .012 + .012 * sin(2 * pi * k / 10), .021) for k in range(10)], .0024, BR, seg=4, closed=True); strap(m, fillet([(x, .085, .004), (x, yr - .032, .004), (x, yr - .021, .020), (x, yr - .034, .023), (x, yr - .080, .007)], .006, 2), .022, K, up=(0, 0, 1))
+            for y in (.262, .622): m.box(.026, .018, .004, BR, x, y + .008, .0085, b=.001); m.tube(fillet([(x, y + .008, .010), (x, y + .004, .017), (x, y - .016, .017), (x, y - .016, .008)], .005, 1), .0022, BR, seg=4)
+    for i, (cx, y0, h, mat) in enumerate(((-.305, 0, .262, A), (0, 0, .255, A), (.305, 0, .262, D), (-.305, .362, .260, A), (0, .362, .264, D), (.305, .362, .256, A))):
+        w = .272 + m.r.uniform(-.006, .004); d = .172 + .008 * (i % 3) * .6; sd = i * 7.3; sag = .020 + .007 * (i % 3)
+        def f(u, v):
+            a = 2 * pi * u; c, s = cos(a), sin(a); q = lambda k, e: math.copysign(abs(k) ** e, k); t = max(0, (v - .3) / .7); k = .10 + .86 * (v / .3) ** .8 if v < .3 else .96 + .055 * sin(pi * min(1, t * 1.08)) ** .8; fr = max(0, -s)
+            o = Vec((cx + q(c, .42) * k * w / 2, y0 + .012 * (v / .3) ** 4 * (v < .3) + (.012 + t * (h - .012) - sag * fr * t ** 2 if v >= .3 else 0), .008 + d / 2 - q(s, .42) * k * d / 2)); r = .0075 * min(1, t * 3 + .1)
+            o += Vec((noise.noise(o * 13 + Vec((sd, 0, 0))), .5 * t * noise.noise(o * 9 + Vec((sd, sd, 0))), noise.noise(o * 15 + Vec((0, sd, 0))))) * r * 1.6; o.z = min(.192, max(.0065, o.z)); return o
+        skin(m, f, 24, 8, mat, inner=.004); m.tube([Vec(f(k / 24, 1)) + Vec((0, -.007, 0)) for k in range(24)], 1, mat, prof=rect(.0085, .018), up=(0, 1, 0), closed=True, ang=50)
+        z1 = Vec(f(.75, .72)).z; strap(m, fillet([(cx, y0 + h * .66, z1 - .001), (cx, y0 + h * .64, z1 + .008), (cx, y0 + h * .40, z1 + .009), (cx, y0 + h * .385, z1 - .001)], .012, 3), .024, LE, up=(0, 0, 1)); [m.cyl(.0035, .002, BR, cx, y0 + h * .62, z1 + .0082, seg=8, axis='z', b=0)]
+        zc = .008 + d / 2; yt = y0 + h; o = D if mat == A else A
+        if i in (0, 5): [roll(m, cx + (k - 1) * .080, yt - .115 + .012 * (k % 2), zc + .004 * k, .038, .125, W if k != 1 else o, 'y') for k in range(3)]
+        elif i == 1: [(m.box(.030, .185, .125, c, cx - .075 + k * .034, yt - .055, zc, b=.002), m.box(.024, .179, .122, W, cx - .075 + k * .034, yt - .0515, zc + .002, b=0)) for k, c in enumerate((LE, D))]; m.cushion(.115, .14, .13, W, cx + .062, yt - .135, zc, r=.045, crown=.015, n=3)
+        elif i == 2: m.cushion(.235, .16, .135, W, cx, yt - .155, zc, r=.05, crown=.018, n=4); m.cushion(.12, .05, .12, A, cx - .04, yt - .010, zc, r=.022, crown=.008, n=3)
+        elif i == 3: m.lathe([(0, 0), (.034, .002), (.036, .010), (.036, .150), (.030, .180), (.0135, .212), (.0135, .250)], K, 18, at=(cx + .062, yt - .170, zc), ang=50); m.lathe([(.0155, .238), (.0155, .264), (.012, .268), (0, .268)], BR, 14, at=(cx + .062, yt - .170, zc)); roll(m, cx - .055, yt - .105, zc, .050, .115, W, 'y')
+        else: m.cushion(.20, .06, .13, W, cx - .015, yt - .075, zc, r=.027, crown=.008, n=3); m.cushion(.19, .05, .125, A, cx - .010, yt - .018, zc, r=.022, crown=.008, n=3)
+@gear('storage', 'wall', 'shelf cloth clothes hanging simple', tints={'a': '#8a5f45', 'b': '#4c5f6e', 'c': '#cbbd9f'}, proxy=350, same={G: BR}, extra=dict(note='Hangs from its own short rail, which is screwed to the wall.'))
+def v_hang_shelf_35(m):
+    C, Q, W, N = 'lib_linen@c', 'lib_cotton@b', 'lib_towel', 'lib_knit@a'; p = .211; X = .1725; d = .318; zc = .008 + d / 2
+    for i in range(6): m.grid(lambda u, v: ((u - .5) * 2 * (X - .002), .014 + i * p - (.007 * sin(pi * u) if 0 < i < 5 else 0), .008 + d * (1 - v)), 6, 2, C, thick=.012, ang=50); m.tube([((k / 6 - .5) * 2 * (X - .002), .008 + i * p - (.007 * sin(pi * k / 6) if 0 < i < 5 else 0), .008 + d) for k in range(7)], .0055, C, seg=6)
+    bow = lambda y: .013 * abs(sin(pi * y / p)) ** .8
+    for s in (-1, 1): m.grid(lambda u, v: (s * (X - bow(v * 5 * p) * (.35 + .65 * u)), .008 + v * 5 * p, .008 + d * (u if s < 0 else u)), 4, 25, C, thick=.003, ang=60); m.tube([(s * (X - .001 - bow(k / 5 * p)), .008 + k / 5 * p, .008 + d) for k in range(26)], .0035, C, seg=5)
+    m.grid(lambda u, v: ((u - .5) * 2 * X, .008 + v * 5 * p, .006), 2, 5, C, thick=.002)
+    y = [.017 + i * p for i in range(5)]; w = .285; e = zc + .012
+    [roll(m, (k - 1) * .096, y[0] + .046, .050, .045, .255, W if k % 2 else N) for k in range(3)]; roll(m, -.046, y[0] + .125, .055, .042, .245, Q); stack(m, 0, y[1], e, w, .27, [(Q, .036), (Q, .034), (N, .036), (Q, .034)]); stack(m, .003, y[2], e, w * .97, .265, [(N, .060), (W, .055)])
+    stack(m, 0, y[3], e, w * .98, .262, [(W, .024), (W, .023), (Q, .024), (W, .023), (N, .025), (Q, .023)]); stack(m, -.055, y[4], e, .17, .25, [(W, .045), (W, .042)]); [m.cushion(.075, .060, .085, Q if k else N, .088, y[4], .13 + .09 * k, r=.028, crown=.006, n=3) for k in range(2)]
+    yr = 1.186; m.cyl(.0125, .35, BR, -.175, yr, .165, seg=14, axis='x', b=.002)
+    for s in (-1, 1):
+        x = s * .150; m.tube([(x, yr, .004), (x, yr, .165)], .0085, BR, seg=10); m.box(.040, .028, .005, BR, x, yr, .0025, b=.001); [m.screw(x + k * .0145, yr, .005, .0038, .0015, G) for k in (-1, 1)]
+        x = s * .085; strap(m, fillet([(x, 1.064, .150), (x, 1.115, .150), (x, 1.198, .150), (x, 1.198, .180), (x, 1.115, .180), (x, 1.064, .180)], .0135, 4), .030, K, up=(0, 0, 1)); m.box(.034, .030, .036, K, x, 1.098, .165, b=.003); m.box(.060, .004, .070, K, x, 1.0665, .165, b=.001)
+def beanskin(m, nu, nv, seams=8):
+    C = 'lib_boucle@c'; R0 = .433
+    def f(u, v):
+        a = 2 * pi * u; lo = v < .4; t = v / .4 if lo else (v - .4) / .6; r = .10 + .90 * sin(t * pi / 2) if lo else .06 + .94 * cos(t * pi / 2); seam = math.exp(-(((u * 8) % 1 - .5) / .10) ** 2) * min(1, r * 1.6); k = R0 * r * (1 - .020 * seam) * (1 + .020 * sin(3 * a + 1) + .012 * sin(5 * a)); x, z = k * cos(a), -k * sin(a); e = .19
+        if lo: y = e * (1 - math.sqrt(max(0, 1 - r ** 5)))
+        else:
+            b = max(0, min(1, (.10 - z) / .36)); b = b * b * (3 - 2 * b); H = .425 + .287 * b * math.exp(-(x / .36) ** 4) - .115 * math.exp(-(x * x + (z - .10) ** 2) / .034) + .03 * math.exp(-((abs(x) - .27) / .10) ** 2) * (1 - b); y = e + (H - e) * math.sqrt(max(0, 1 - r ** 3.2)) - .010 * seam
+        q = Vec((x, y, z)); g = min(1, y * 8); fold = .010 * sin(a * 9 + 5 * r) * math.exp(-((r - .62) / .16) ** 2) * (not lo); q.y += (fold + .020 * noise.noise(q * 6)) * g; q += Vec((noise.noise(q * 8 + Vec((9, 0, 0))), 0, noise.noise(q * 8 + Vec((0, 9, 0))))) * .012 * g; return q
+    skin(m, f, nu, nv, C, caps=(1, 1), ang=85)
+    if not seams: return
+    for i in range(seams): m.tube([Vec(f((i + .5) / 8, .22 + .72 * k / 17)) + Vec((0, .002, 0)) for k in range(18)], .0042, C, seg=5)
+    P = max((Vec(f(.25, .4 + k / 100)) for k in range(50)), key=lambda q: q.y) + Vec((0, -.004, -.02)); strap(m, spline([P + Vec((-.055, -.010, .0)), P + Vec((-.050, .030, -.012)), P + Vec((0, .050, -.018)), P + Vec((.050, .030, -.012)), P + Vec((.055, -.010, .0))], 4), .030, C, up=(0, 0, 1), t=.005)
+@gear('seating', 'floor', 'seat beanbag soft simple', tints={'c': '#9a8f7a'}, proxy=300, top=.36, extra=dict(note='Centred on its footprint; one sits facing +Z.'))
+def v_beanbag(m): beanskin(m, 64, 26)
+@gear('energy', 'floor', 'power station battery portable simple', proxy=300, same={PB: K}, extra=dict(note='Back at z=0. The cable leaves upwards at x=0.19 and ends 1.0 above the floor. Nothing here is a lamp; the screen only glows.'))
+def v_power_station(m):
+    S = 'shell_dark'; D = .272; zc = .008 + D / 2; m.box(.46, .015, .300, PLY, 0, .0075, .150, b=.002, grain='x')
+    def shell(y, h, name):
+        w = .404; q = [rr(w - .020, D - .020, .022, y, 0, zc), rr(w - .004, D - .004, .029, y + .006, 0, zc), rr(w, D, .030, y + .014, 0, zc), rr(w, D, .030, y + h - .014, 0, zc), rr(w - .004, D - .004, .029, y + h - .006, 0, zc), rr(w - .022, D - .022, .021, y + h, 0, zc)]; loft(m, q, S, ang=40)
+        for k in (.045, h - .045): loft(m, [rr(w + .0008, D + .0008, .030, y + k, 0, zc), rr(w + .0008, D + .0008, .030, y + k + .003, 0, zc)], PB, caps=(0, 0))
+        for s in (-1, 1):   # side handle in a recess
+            yh = y + h - .085; m.box(.002, .058, .150, PB, s * w / 2, yh, zc, b=.0005); m.tube(fillet([(s * (w / 2 - .002), yh + .016, zc - .066), (s * (w / 2 + .0055), yh + .016, zc - .060), (s * (w / 2 + .0055), yh + .016, zc + .060), (s * (w / 2 - .002), yh + .016, zc + .066)], .005, 2), 1, PB, prof=rpoly(rect(.011, .020), .003, 2), up=(0, 1, 0)); [m.box(.0022, .004, .10, PB, s * w / 2, y + .070 + k * .011, zc, b=0) for k in range(7)]
+    shell(.015, .300, 'b'); shell(.315, .390, 'a'); zf = .008 + D
+    m.extrude(rect(.215, .235, .012, 3, 0, .555), .003, PB, 'z', at=(0, 0, zf - .001), b=.001); m.extrude(rect(.120, .052, .005, 2, 0, .630), .001, 'emit_display', 'z', at=(0, 0, zf + .0018)); m.box(.070, .015, .0006, PB, -.012, .636, zf + .0029, b=0); m.box(.050, .004, .0006, PB, -.022, .616, zf + .0029, b=0); [m.cyl(.0075, .003, BR, -.036 + k * .036, .580, zf + .002, seg=14, axis='z', b=.0008) for k in range(3)]
+    for k in range(4):   # sockets
+        x = -.075 + k * .050; m.extrude(rect(.040, .046, .008, 3, x, .512), .003, S, 'z', at=(0, 0, zf + .0015), b=.001)
+        if k < 3: [m.box(.0028, .009, .0006, PB, x + q * .0065, .517, zf + .0045, b=0) for q in (-1, 1)]; m.cyl(.0028, .0006, PB, x, .502, zf + .0042, seg=8, axis='z', b=0)
+    [m.box(.022, .009, .003, BR, -.170, .600 - k * .026, zf + .0005, b=.0008) for k in range(4)]; [m.box(.017, .0045, .0006, PB, -.170, .600 - k * .026, zf + .0021, b=0) for k in range(4)]
+    with m.at(T(.170, .560, zf), R('X', 90)): m.lathe([(.0165, 0), (.0165, .004), (.0135, .006), (.0115, .0055), (.0115, .001), (0, .001)], BR, 18)
+    m.box(.20, .10, .0025, PB, 0, .165, zf, b=.0008); [m.box(.19, .0045, .006, S, 0, .128 + k * .0125, zf + .001, b=.001) for k in range(7)]
+    for x in (-.135, .135): strap(m, fillet([(x, .016, zf + .012), (x, .040, zf + .0035), (x, .7075, zf + .0035), (x, .7075, .0045), (x, .016, .0045)], .012, 3), .025, K, up=(0, 0, 1)); buckle(m, T(x, .335, zf + .004)); m.box(.034, .004, .022, BR, x, .017, zf + .010, b=.001)
+    m.box(.030, .034, .020, PB, .075, .512, zf + .014, b=.005); cable(m, [(.090, .508, zf + .016), (.118, .500, zf + .021), (.165, .492, zf + .020), (.212, .502, zf - .010), (.2235, .540, .190), (.2225, .610, .080), (.206, .700, .022), (.192, .800, .008), (.190, .900, .0065), (.190, .998, .0065)], .0045, K, 7, 6); [m.box(.022, .008, .012, K, .190, y, .006, b=.002) for y in (.83, .95)]
+@gear('kitchen', 'floor', 'cooler fridge box portable simple', tints={'a': '#7d877c'}, proxy=250, top=.40, same={PB: K}, extra=dict(note='Back at z=0, front towards +Z.'))
+def v_cool_box(m):
+    A = 'lib_paint_satin@a'; w, d, zc = .536, .348, .180; q = lambda e, y, r=.032: rr(w - 2 * e, d - 2 * e, r - e * .6, y, 0, zc); loft(m, [q(.006, .012), q(0, .020), q(0, .292), q(.004, .300)], A, ang=40); loft(m, [q(-.004, .010), q(-.005, .016), q(-.005, .052), q(-.001, .058)], PB, ang=40); loft(m, [q(.008, .300), q(.008, .306)], K, caps=(0, 0))
+    loft(m, [q(.002, .306), q(-.004, .312), q(-.004, .366), q(.002, .384), q(.018, .394), q(.040, .397)], PB, ang=50); loft(m, [q(.060, .396, .05), q(.063, .400, .05)], PB); [m.cyl(.014, .012, K, a * .22, 0, zc + b * .13, seg=12) for a in (-1, 1) for b in (-1, 1)]
+    zf = zc + d / 2
+    for s in (-1, 1):
+        x = s * w / 2; [m.box(.018, .040, .022, PB, x + s * .006, .262, zc + k * .088, b=.004) for k in (-1, 1)]; m.tube(fillet([(x + s * .012, .262, zc - .086), (x + s * .023, .240, zc - .080), (x + s * .023, .240, zc + .080), (x + s * .012, .262, zc + .086)], .012, 3), .0088, PB, seg=10); m.cyl(.0112, .118, K, x + s * .023 - 0, .240, zc - .059, seg=12, axis='z', b=.002)
+    for k in range(9): m.box(.0024, .0055, .130, PB, w / 2, .085 + k * .0125, zc + .02, b=0)
+    m.extrude(rect(.150, .058, .010, 3, -.145, .245), .003, PB, 'z', at=(0, 0, zf - .001), b=.001); m.extrude(rect(.056, .028, .003, 2, -.172, .245), .0008, 'emit_display', 'z', at=(0, 0, zf + .0018)); [m.cyl(.006, .002, BR, -.122 + k * .022, .245, zf + .0015, seg=12, axis='z', b=.0006) for k in range(3)]
+    m.box(.075, .050, .006, PB, .075, .285, zf + .001, b=.002); m.box(.060, .070, .006, PB, .075, .312, zf + .003, b=.0025); [m.box(.040, .003, .0015, BR, .075, .298 + k * .008, zf + .006, b=0) for k in range(3)]
+    for k in range(3): m.extrude(rect(.42, .006, .003, 2, 0, .100 + k * .034), .0022, A, 'z', at=(0, 0, zf - .0005), b=.0008)
+@coarse
+def px_v_couch_bed_190(m):
+    C = 'lib_linen@c'
+    for x in (-.941, 0, .941): [m.box(.018, .382, .08, PLY, x, .191, z, b=0) for z in (.04, .64)]; m.box(.018, .09, .52, PLY, x, .337, .34, b=0)
+    for z in (.0295, .6495): m.box(1.90, .08, .018, PLY, 0, .342, z, b=0)
+    m.box(1.90, .10, .018, PLY, 0, .332, .711, b=0); m.box(1.90, .018, .72, PLY, 0, .391, .36, b=0)
+    for x in (-.632, 0, .632): m.box(.630, .125, .668, C, x, .4625, .385, b=.025); m.box(.626, .315, .235, C, x, .690, .134, b=.03)
+@coarse
+def px_v_hang_bins_90(m):
+    m.box(.90, .046, .012, BR, 0, .757, .006, b=0)
+    for i in range(6): x = (i % 3 - 1) * .305; y = .362 * (i // 3); m.box(.272, .245, .180, 'lib_linen@b' if i in (2, 4) else 'lib_linen@c', x, y + .125, .098, b=.02); m.box(.20, .05, .12, 'lib_towel', x, y + .26, .098, b=0)
+    for x in (-.39, -.22, -.085, .085, .22, .39): m.box(.022, .68, .003, K, x, .41, .004, b=0)
+@coarse
+def px_v_hang_shelf_35(m):
+    C = 'lib_linen@c'; [m.box(.34, .012, .318, C, 0, .008 + k * .211, .167, b=0) for k in range(6)]; [m.box(.006, 1.06, .318, C, s * .168, .538, .167, b=0) for s in (-1, 1)]; m.box(.34, 1.06, .004, C, 0, .538, .006, b=0); m.box(.35, .025, .025, BR, 0, 1.186, .165, b=0)
+    for k, (mat, h) in enumerate((('lib_towel', .13), ('lib_cotton@b', .135), ('lib_knit@a', .11), ('lib_cotton@b', .135), ('lib_towel', .085))): m.box(.28, h, .26, mat, 0, .015 + k * .211 + h / 2, .178, b=0)
+    for s in (-1, 1): m.box(.030, .13, .030, K, s * .085, 1.13, .165, b=0); m.box(.017, .017, .165, BR, s * .15, 1.186, .083, b=0)
+@coarse
+def px_v_beanbag(m): beanskin(m, 18, 10, 0)
 if __name__ == '__main__': run()
