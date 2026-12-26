@@ -1,6 +1,6 @@
 # Credits
 
-106 models, surfaces and skies come from Poly Haven and ambientCG. All of them are CC0: free to use, no credit required. Thank you to the people who made them.
+The collection that this program shares with container was made with 106 models, surfaces and skies from Poly Haven and ambientCG; not every one of them appears here. All of them are CC0: free to use, no credit required. Thank you to the people who made them.
 
 The two people who show the scale are made of MakeHuman's body, skins, clothes, shoes and hair: [body and shapes](https://github.com/makehumancommunity/mpfb2) and [system assets](https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip), MakeHuman team, CC0. Shapes, poses and colours were changed. They show nobody in particular.
 

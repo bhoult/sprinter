@@ -1,6 +1,6 @@
 // The people and the dog that show the scale, in metres and kilograms. They are drawn at these sizes and never changed to fit (assets-src/people).
 /** 5 ft 4 in and 6 ft 1 in, crown to bare sole. */ export const SHORT = 64 * 0.0254, TALL = 73 * 0.0254;
-/** A black Labrador of 110 lb, 25 in at the shoulder: the tallest that the breed standard allows, and heavier than it wants. */ export const DOG = { shoulder: 25 * 0.0254, head: 0.80, length: 1.10, kg: 49.9, /** lying, as on the floor of the van */ lying: [1.05, 0.50] as [number, number] };
+/** A black Labrador of 110 lb, 25 in at the shoulder: the tallest that the breed standard allows, and heavier than it wants. */ export const DOG = { shoulder: 25 * 0.0254, head: 0.80, length: 1.12, kg: 49.9, /** lying, as on the floor of the van */ lying: [1.08, 0.50] as [number, number] };
 /** Shoes add this much. */ export const SHOE = 0.025;
 
 /** Length of the place to sleep that each kind of bed gives, metres. Beds across the van end at its walls; `s` is how much a design shortens them. */
