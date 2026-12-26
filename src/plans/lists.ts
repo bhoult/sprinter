@@ -1,6 +1,6 @@
 // The first sheet, what it all weighs, and what to order.
 import { h } from '../ui/dom.ts';
-import { bodyName } from '../van.ts';
+import { body, bodyName } from '../van.ts';
 import { EST_NOTE, estimate, REGION, span, type Region } from '../ui/cost.ts';
 import { sleepsText } from '../ui/vanfacts.ts';
 import { ftin } from '../ui/summary.ts';
