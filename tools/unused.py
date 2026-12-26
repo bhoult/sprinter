@@ -4,7 +4,7 @@
 import glob, json, os, re, shutil, struct, sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); A = 'public/assets'
 models = json.load(open(f'{A}/models/index.json')); sets = json.load(open(f'{A}/textures/index.json')); designs = [json.load(open(f)) for f in glob.glob('designs/*.json') if not f.endswith('index.json')]
-keep = {i['m'] for d in designs for i in d['items']} | {'jetty', 'downlight'} | {m for m in models if re.match(r'v_|van_|xmas_|string_pole', m)}     # the last ones are asked for by the program itself
+keep = {i['m'] for d in designs for i in d['items']} | {'jetty', 'downlight'} | {m for m in models if re.match(r'v_|van_|xmas_|string_pole|p_(short|tall|lab)$', m)}     # the last ones are asked for by the program itself
 gone = sorted(m for m in models if m not in keep)
 def mats(p):
     b = open(p, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; return {m.get('name', '') for m in json.loads(b[20:20 + n]).get('materials', [])}

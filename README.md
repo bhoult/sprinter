@@ -23,7 +23,7 @@ It needs a browser with WebGL 2 and a graphics card. Chrome is what it was teste
 ## What you can do
 
 - **Vans**: filter by generation, length, roof, purpose and budget, compare vans side by side, mark the ones either of you likes, and write notes (About this van). Likes and notes stay in the browser; "Send picks" under Favourites makes a link that brings one person's to the other's phone.
-- **Building plans** (under About this van), 20 to 40 pages to print or save as a PDF: the maker's figures, where to cut the skin for windows and fan and how far from which edge, insulation and lining layer by layer, what stands on the roof and what it may weigh, wiring with every wire's size and fuse, water, gas and heat, weights against what the axles may carry, and a shopping list.
+- **Building plans** (under About this van), 23 to 48 pages to print or save as a PDF: the maker's figures, where to cut the skin for windows and fan and how far from which edge, insulation and lining layer by layer, what stands on the roof and what it may weigh, wiring with every wire's size and fuse, water, gas and heat, weights against what the axles may carry, and a shopping list.
 - **Cut drawings for the furniture**, in the same plans: each piece with its parts, every part with its measurements and cut-outs, how it goes together, and how all parts lie on the boards you buy.
 - **What it might cost**: an estimate counted from the same cut lists, built by yourselves, with a shop's help, or by a shop. `docs/COSTS.md` has every price and where it comes from.
 - **On paper**: "Print the plans" gives a page of facts, questions to ask, the floor plan and the four sides to scale.
