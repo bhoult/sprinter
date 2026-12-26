@@ -1,5 +1,5 @@
 // The overall test: every home in every place, with season, weather and hour changing along the way, seen from outside and from one room each time.
-//   node tools/sweep.mjs [--homes c1-20-nook,c2-40-wide] [--out shots/sweep] [--size 800x500] [--jobs 2] [--turn 0]     --read yes evaluates the pictures and logs of an earlier run again     --turn shifts the seasons, weathers and hours to other combinations
+//   node tools/sweep.mjs [--homes vs30-144-h,t1n-118-s] [--out shots/sweep] [--size 800x500] [--jobs 2] [--turn 0]     --read yes evaluates the pictures and logs of an earlier run again     --turn shifts the seasons, weathers and hours to other combinations
 // Prints every console error, page error and missing file with the state it came from, homes without a planned tour, trees within 0.7 m of a tour's camera, pictures that are nearly black or white, and what the last state holds in memory. Contact sheets: <out>/sheet-<place>.png
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';

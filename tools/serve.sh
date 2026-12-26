@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Start the program: builds it when something has changed, then serves it on this computer only.
-#   tools/serve.sh            http://localhost:4180
+#   tools/serve.sh            http://localhost:4190
 #   tools/serve.sh --lan      also for phones, tablets and televisions on the home network
 #   tools/serve.sh --port 8000 --no-build
 set -euo pipefail

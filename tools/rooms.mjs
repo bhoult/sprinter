@@ -1,5 +1,5 @@
 // Pictures of the rooms of every home, by day and in the evening, on one page to look through.
-//   node tools/rooms.mjs [--homes c1-20-nook,c2-40-wide] [--out shots/interiors] [--size 1600x1000]     then open <out>/index.html
+//   node tools/rooms.mjs [--homes vs30-144-h,t1n-118-s] [--out shots/interiors] [--size 1600x1000]     then open <out>/index.html
 // Every picture is a stop of the home's own fly-through. Homes are taken three at a time, so that one failure does not lose the rest.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';

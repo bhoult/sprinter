@@ -1,11 +1,11 @@
-// Builds the published site, https://container.hoult.co, into dist-web/. Publish it afterwards with: npx wrangler deploy
+// Builds the published site, https://sprinter.hoult.co, into dist-web/. Publish it afterwards with: npx wrangler deploy
 //   node tools/web.mjs        (brings wasm, light and gallery data up to date first; NOPREP=1 leaves that out)
 // It differs from dist/ (npm start) in four things. Cloudflare's static hosting sends whole files only, so every texture is also there cut into its sizes
 // (src/engine/stream.ts asks for them when VITE_PIECES is 1). The page has a description and a picture for links to it.
 // It also carries the version of every file (src/engine-assets.ts), and _headers lets browsers keep those files for long: a changed file has a new address. build.txt tells pages that stand open that there is something newer (src/ui/ui.ts, renew).
 import { execFileSync } from 'node:child_process'; import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs'; import { join, relative } from 'node:path'; import { createHash } from 'node:crypto';
 import sharp from 'sharp';
-const OUT = 'dist-web', SITE = 'https://container.hoult.co/', HEAD = 88 * 1024, HEAD_SMALL = 56 * 1024; // as in stream.ts
+const OUT = 'dist-web', SITE = 'https://sprinter.hoult.co/', HEAD = 88 * 1024, HEAD_SMALL = 56 * 1024; // as in stream.ts
 if (!process.env.NOPREP) execFileSync('tools/prep.sh', { stdio: 'inherit' });
 execFileSync('npx', ['vite', 'build', '--logLevel', 'warn', '--outDir', OUT, '--emptyOutDir'], { stdio: 'inherit', env: { ...process.env, VITE_PIECES: '1' } });
 const files = d => readdirSync(d, { withFileTypes: true, recursive: true }).filter(e => e.isFile()).map(e => join(e.parentPath, e.name));
@@ -21,9 +21,9 @@ for (const f of files(join(OUT, 'assets')).filter(f => f.endsWith('.ktx2'))) {
   for (let l = 0; l < Math.min(n, h + 2); l++) writeFileSync(`${f}.${l}`, b.subarray(lev[l][0], lev[l][0] + lev[l][1])); // two sizes of the first piece as well: layers of one ground texture may start at different sizes
 }
 
-await sharp('public/assets/thumbs/c4-40-family-l.webp').resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 84 }).toFile(join(OUT, 'share.jpg'));
-const count = files(join(OUT, 'designs')).filter(f => /\/c\d[^/]*\.json$/.test(f)).length;
-const title = 'container: homes built from shipping containers', text = `Walk through ${count} homes built from shipping containers, from a single one to a Christmas tree of forty, in real time, in ten landscapes, in summer and winter. With floor plans, a cost estimate and draft building plans.`;
+await sharp('public/assets/thumbs/vs30-144-h-l.webp').resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 84 }).toFile(join(OUT, 'share.jpg'));
+const count = files(join(OUT, 'designs')).filter(f => /\/(t1n|ncv3|vs30)-[^/]*\.json$/.test(f)).length;
+const title = 'sprinter: camper builds in every Sprinter van', text = `Walk through ${count} camper builds in every Sprinter panel van since 2003, in real time, in nine landscapes, in summer and winter. With floor plans, building plans with cut drawings for the furniture, and a cost estimate.`;
 const page = join(OUT, 'index.html'), html = readFileSync(page, 'utf8'), tags = [`<meta name="description" content="${text}">`, `<link rel="canonical" href="${SITE}">`, ...Object.entries({ type: 'website', url: SITE, title, description: text, image: `${SITE}share.jpg`, 'image:width': 1200, 'image:height': 630 }).map(([k, v]) => `<meta property="og:${k}" content="${v}">`), '<meta name="twitter:card" content="summary_large_image">'].join('');
 if (!html.includes('</head>')) throw new Error('no </head> in index.html'); versions.build = hash(html + tags + JSON.stringify(versions) + files(join(OUT, 'designs')).sort().map(sum), 12);
 writeFileSync(page, html.replace('</head>', () => `${tags}<script type="application/json" id="versions">${JSON.stringify(versions)}</script></head>`)); writeFileSync(join(OUT, 'build.txt'), versions.build + '\n');

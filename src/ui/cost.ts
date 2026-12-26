@@ -1,4 +1,4 @@
-// What a camper might cost: quantities counted in its design file and its cut list, times the prices below. Pure, so that Node (tools/costs.mts, tools/design-index.mjs) and the page share it.
+// What a camper might cost: quantities counted in its design file and its cut list, times the prices below. Pure, so that Node (tools/design-index.mjs) and the page share it.
 // Sources and how far to trust it: docs/COSTS.md. After a change of prices run tools/design-index.mjs.
 import type { Xmas, XmasLevel } from '../state';
 import { body } from '../van.ts';
