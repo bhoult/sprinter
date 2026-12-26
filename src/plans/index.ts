@@ -8,11 +8,11 @@ import { flow, WARNING } from './base';
 import { furniture } from './furniture';
 import { cover, shopping, weights } from './lists';
 import { electrical, pipes } from './services';
-import { cutouts, floorPlan, insides, layers, maker, onRoof } from './van-sheets';
+import { cutouts, floorPlan, insides, layers, maker, onRoof, scale } from './van-sheets';
 import type { PlanCtx, Sheet } from './types';
 
 /** All sheets in their order: cover, plan, sides, the van itself, holes, layers, furniture with its cut drawings and board layouts, power, water, weights, orders. */
-export function planSet(c: PlanCtx): Sheet[] { const all = [floorPlan(c), insides(c), maker(c), ...cutouts(c), layers(c), ...onRoof(c), ...furniture(c), ...electrical(c), ...pipes(c), weights(c), ...shopping(c)]; return [cover(c, all), ...all]; }
+export function planSet(c: PlanCtx): Sheet[] { const all = [floorPlan(c), insides(c), maker(c), scale(c), ...cutouts(c), layers(c), ...onRoof(c), ...furniture(c), ...electrical(c), ...pipes(c), weights(c), ...shopping(c)]; return [cover(c, all), ...all]; }
 
 function page(c: PlanCtx, s: Sheet): HTMLElement {
   return h('section', { class: `ps${s.up ? ' up' : ''}`, 'data-no': s.no, 'aria-label': `${s.no} ${s.title}` }, h('header', null, h('b', { class: 'no' }, s.no), h('h2', null, s.title), h('p', { class: 'of' }), h('p', null, s.scale ? `${s.scale} printed at 100 %` : ''), h('p', null, c.d.name)), s.body.nodeType === 1 && (s.body as Element).classList.contains('flow') ? s.body : flow(s.body as HTMLElement), h('footer', null, h('p', null, s.foot), h('p', { class: 'warn' }, WARNING)));

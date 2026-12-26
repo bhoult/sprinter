@@ -29,6 +29,7 @@ It needs a browser with WebGL 2 and a graphics card. Chrome is what it was teste
 - **On paper**: "Print the plans" gives a page of facts, questions to ask, the floor plan and the four sides to scale.
 - **Place**: pine forest, mountain creek, desert, meadow, lake, the Arkansas Ozarks, a river bluff in Arkansas, Colorado aspens and Colorado red rocks.
 - **Season, weather, hour**: summer or winter; clear, cloudy, or rain (snow in winter); morning, midday, evening, dusk or night. A slider makes sky and sun darker or brighter than the hour gives.
+- **People for scale**: two people of 5 ft 4 in and 6 ft 1 in and a black Labrador of 110 lb, outside or inside the van. They have these sizes exactly and are never made to fit: who cannot stand up straight inside sits down. "About this van" and sheet A4 of the plans say how much room is left above their heads and in bed.
 - **Christmas lights**: warm white or colours, in three levels.
 - **Colours and materials**: repaint the van, change walls, floor, ceiling, fronts and cushions while you walk through it. Your choice is remembered for each van and travels in the link.
 - **Photo or wireframe**: `V` switches. The wireframe shows structure, windows, furniture, lamps and plants in their own colours.

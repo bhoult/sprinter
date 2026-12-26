@@ -1,6 +1,6 @@
 // Place, season, weather and hour as a small visual picker. The same one serves the gallery and the view.
 import { asset } from '../engine-assets';
-import { AMBIENT, BIOMES, HOURS, XMAS, XMAS_LEVELS, type Biome, type Hour, type Season, type State, type Weather, type Xmas, type XmasLevel } from '../state';
+import { AMBIENT, BIOMES, HOURS, PEOPLE, XMAS, XMAS_LEVELS, type Biome, type People, type Hour, type Season, type State, type Weather, type Xmas, type XmasLevel } from '../state';
 import { h, icon, radios, svg } from './dom';
 import type { Setting } from './summary';
 
@@ -26,16 +26,18 @@ export function settingPicker(set: (c: Partial<Setting>) => void, first: Setting
   const show = (s: Setting) => { place.value = s.biome as Biome; season.value = s.season as Season; weather.value = s.weather as Weather; hour.value = s.hour as Hour; el.dataset.season = s.season; weather.querySelectorAll('label')[2].lastElementChild!.textContent = weatherName('rain', s.season); weather.querySelectorAll('label')[2].title = weatherName('rain', s.season); place.querySelectorAll('img').forEach((img, i) => { const src = asset(`thumbs/place-${BIOMES[i]}-${s.season}.webp`); if (img.src !== src) img.src = src; }); }; show(first);
   return { el, show };
 }
-export type Extras = Pick<State, 'xmas' | 'xmasLevel' | 'ambient'>;
-export const PLAIN: Extras = { xmas: 'off', xmasLevel: 'low', ambient: 0 };
+export type Extras = Pick<State, 'xmas' | 'xmasLevel' | 'ambient' | 'people'>;
+export const PLAIN: Extras = { xmas: 'off', xmasLevel: 'low', ambient: 0, people: 'outside' };
+const WHERE: Record<People, string> = { off: 'Nobody', outside: 'Outside', inside: 'Inside' };
 const WHAT: Record<XmasLevel, string> = { low: 'Strings along the front, a wreath and a small tree.', medium: 'Strings all round, icicles along the front, framed doors and front windows, every post wrapped.', high: 'All of that, with icicles and lit windows on every side, and where there is room lights along the path, trees of light and deer in the yard.' };
 /** Ambient light and Christmas lights: what one adds to a home while looking at it. `dim` follows the slider while it moves, `set` gets what is chosen in the end. */
 export function extrasPicker(set: (c: Partial<Extras>) => void, dim: (stops: number) => void, first: Extras) {
   const xmas = radios<Xmas>('xmas', 'Christmas lights', XMAS.map(v => ({ v, label: LIGHTS[v] })), first.xmas, v => set({ xmas: v }), 'seg'), much = radios<XmasLevel>('xmas-level', 'How many lights', XMAS_LEVELS.map(v => ({ v, label: MUCH[v] })), first.xmasLevel, v => set({ xmasLevel: v }), 'seg'), what = h('p', { class: 'fine' }), many = h('div', { class: 'many' }, much, what);
+  const people = radios<People>('people', 'People for scale', PEOPLE.map(v => ({ v, label: WHERE[v] })), first.people, v => set({ people: v }), 'seg'), who = h('p', { class: 'fine' }, 'One is 5 ft 4 in tall, one 6 ft 1 in, and the black Labrador weighs 110 lb. Inside, whoever cannot stand up straight sits down.');
   let held = false; const tell = () => { const v = +range.value; plain.hidden = !v; range.setAttribute('aria-valuetext', v ? `${Math.abs(v)} ${Math.abs(v) === 1 ? 'step' : 'steps'} ${v < 0 ? 'darker' : 'brighter'}` : 'normal'); };
   const range = h('input', { type: 'range', id: 'ambient', min: -AMBIENT, max: AMBIENT, step: 0.25, value: first.ambient, oninput: () => { tell(); dim(+range.value); }, onchange: () => { held = false; set({ ambient: +range.value }); }, onpointerdown: () => { held = true; }, /* then the keys go to the view again, as after a click on a choice */ onpointerup: () => { held = false; setTimeout(() => range.blur()); }, onpointercancel: () => { held = false; } }) as HTMLInputElement;
   const plain = h('button', { type: 'button', class: 'text', onclick: () => { range.value = '0'; tell(); set({ ambient: 0 }); range.focus(); } }, 'Back to normal') as HTMLButtonElement;
   const ambient = h('div', { class: 'ambient' }, h('div', { class: 'top' }, h('label', { for: 'ambient' }, 'Ambient light'), plain), range, h('div', { class: 'ends', 'aria-hidden': 'true' }, h('span', null, 'Darker'), h('span', null, 'Brighter')));
-  const note = h('p', { class: 'fine', hidden: true }); const show = (s: Extras) => { xmas.value = s.xmas; much.value = s.xmasLevel; many.hidden = s.xmas === 'off'; what.textContent = WHAT[s.xmasLevel]; if (!held) { range.value = String(s.ambient); tell(); } }; show(first);
-  return { el: h('div', { class: 'extras' }, ambient, xmas, many, note), note, show };
+  const note = h('p', { class: 'fine', hidden: true }); const show = (s: Extras) => { people.value = s.people; who.hidden = s.people === 'off'; xmas.value = s.xmas; much.value = s.xmasLevel; many.hidden = s.xmas === 'off'; what.textContent = WHAT[s.xmasLevel]; if (!held) { range.value = String(s.ambient); tell(); } }; show(first);
+  return { el: h('div', { class: 'extras' }, h('div', { class: 'many' }, people, who), ambient, xmas, many, note), note, show };
 }

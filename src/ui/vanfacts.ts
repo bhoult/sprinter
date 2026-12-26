@@ -1,5 +1,6 @@
 // What is said about a van: its body in words, the maker's figures and where they come from, room for people and things.
 import { body, bodyName, DRIVE, GENS, SHEETS, type Row } from '../van.ts';
+import { lies, longest, SHORT, stands, TALL } from '../figures.ts';
 import { ft2, ftin, m2, type Design, type Summary } from './summary.ts';
 export const lb = (kg: number) => `${Math.round(kg / 0.45359237 / 10) * 10}`.replace(/(\d)(?=(\d{3})+$)/g, '$1,') + ' lb', mm = (v: number) => `${ftin(v / 1000)} (${v.toLocaleString('en-US')} mm)`;
 export const genName = (g: number) => { const e = GENS[String(g) as '1']; return `${e.name}, ${e.years}`; };
@@ -8,10 +9,12 @@ export const short = (s: { row: Row }) => { const r = s.row; return `${r.size.re
 export const makeup = (s: { row: Row }) => { const r = s.row; return `Sprinter ${bodyName(r).replace(',', ' in,').replace(' extended in,', ' in extended,')}, ${r.years}`; };
 export const sleepsText = (s: { sleeps: number; seats: number }) => `Sleeps ${s.sleeps}, seats ${s.seats}`;
 const has = (d: Design, r: RegExp) => (d.items ?? []).some(i => r.test(i.m));
+/** How two people of 5 ft 4 in and 6 ft 1 in get on in it, barefoot. */
+export const who = (d: Design, head: number): [string, string][] => { const bed = longest(d.items ?? []); return [['5 ft 4 in', SHORT], ['6 ft 1 in', TALL]].map(([n, t]) => { const v = `${stands(head, t as number)}; ${lies(bed, t as number)}`; return [`Someone ${n} tall`, v[0].toUpperCase() + v.slice(1)]; }); };
 /** The rows of "About this van" and of the printed page. */
 export function vanRows(s: Summary, d: Design): [string, string][] {
   const r = s.row, b = body(s.body), note = (k: string, v: string) => r.about.includes(k) ? `${v}, approximate` : v, tanks = has(d, /^v_power_station/) ? 'Two cans, about 10 gallons' : has(d, /^v_tank/) ? 'About 25 gallons under the bed' : 'About 10 gallons in the kitchen';
-  return [['Van', `${short(s)}, ${DRIVE[r.drive].toLowerCase()}${r.dual ? ', twin rear wheels' : ''}`], ['Built', `${GENS[r.gen].name} (${GENS[r.gen].code}); these figures ${r.years}`], ['Sleeps', String(s.sleeps)], ['Seats with belts', String(s.seats)], ['Standing height', `${ftin(s.head)}, finished`], ['Floor inside', `${ft2(s.area)}, ${m2(s.area)}`],
+  return [['Van', `${short(s)}, ${DRIVE[r.drive].toLowerCase()}${r.dual ? ', twin rear wheels' : ''}`], ['Built', `${GENS[r.gen].name} (${GENS[r.gen].code}); these figures ${r.years}`], ['Sleeps', String(s.sleeps)], ['Seats with belts', String(s.seats)], ['Standing height', `${ftin(s.head)}, finished`], ...who(d, s.head), ['Floor inside', `${ft2(s.area)}, ${m2(s.area)}`],
     ['Length', note('length', mm(r.length))], ['Height', note('height', mm(r.height))], ['Width', `${note('width', mm(r.width))}, ${ftin(r.mirrors / 1000)} with mirrors`], ['Wheelbase', mm(r.wheelbase)], ['Bare inside height', note('clear', mm(r.clear))], ['Between wheel arches', note('arches', mm(r.arches))], ['Largest total weight', note('gvw', `${lb(r.gvw)} (${r.gvw.toLocaleString('en-US')} kg)`)], ...(r.payload ? [['Load the bare van may carry', `${lb(r.payload)} (${r.payload.toLocaleString('en-US')} kg)`] as [string, string]] : []),
     ['Toilet and shower', has(d, /^v_bath/) ? 'Both, in a closed bath' : has(d, /^v_toilet/) ? 'A toilet in a box seat' : 'None'], ['Fresh water', tanks], ['Figures from', SHEETS[r.sheet].name]].filter(([, v]) => v) as [string, string][]; void b;
 }

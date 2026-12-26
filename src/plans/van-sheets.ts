@@ -2,6 +2,8 @@
 import { body, DECK, LID, SKIN } from '../van.ts';
 import { drawPlan } from '../ui/plan.ts';
 import { short } from '../ui/vanfacts.ts';
+import { DOG, lies, longest, SHORT, stands, TALL } from '../figures.ts';
+import FIG from '../../vans/figures.json' with { type: 'json' };
 import { h } from '../ui/dom.ts';
 import { above, outside, rear, Side, roundBox } from './draw.ts';
 import { beside, both, Draw, fit, floorScale, Floor, flow, ft, head, inch, lb, legend, list, para, pxPerM, scaleText, table } from './base.ts';
@@ -24,6 +26,14 @@ export function insides(c: PlanCtx): Sheet {
     for (const i of [...(c.d.items ?? [])].sort((p, q) => Math.abs(p.p[2]) - Math.abs(q.p[2]))) { const q = c.models[i.m]; if (!q?.min || i.on === 'ground' || i.p[1] > H || !/^v_/.test(i.m) || /curtain|fan|seat_cab/.test(i.m) || i.p[0] > V[2]) continue; const turn = ((i.r ?? 0) % 180) !== 0; if (!turn && Math.sign(i.p[2]) !== z && Math.abs(i.p[2]) > 0.2) continue; const hx = turn ? (q.max[2] - q.min[2]) / 2 : (q.max[0] - q.min[0]) / 2 * (i.s?.[0] ?? 1), top = Math.min(H, i.p[1] + q.max[1] * (i.s?.[1] ?? 1)); D.raw(`<rect class="thin" style="fill:var(--sheet)" x="${Math.min(D.X(i.p[0] - hx), D.X(i.p[0] + hx)).toFixed(1)}" y="${D.Y(top).toFixed(1)}" width="${(2 * hx * k).toFixed(1)}" height="${((top - i.p[1] - Math.max(0, q.min[1])) * k).toFixed(1)}"/>`); const n = no.get(i); if (n) D.tag(D.X(i.p[0]), D.Y((top + i.p[1]) / 2), String(n)); }
     for (const w of c.d.van.windows ?? []) if ((w.side === 'north') === (z < 0)) roundBox(D, Math.min(...w.span), w.y[0], Math.max(...w.span), w.y[1], 0.05, 'cut'); D.dimY([0, H], z > 0 ? D.X(V[2]) - 8 : D.X(V[0]) - 8, { out: -1 }); D.dimX([V[0], V[2]], D.Y(0) + 10, { out: 1 }); return D.node(z < 0 ? 'Driver\'s side from inside' : 'Door side from inside'); };
   return { no: 'A2', title: 'Both sides from inside', scale: scaleText(s), body: flow(head('Driver\'s side, nose to the right'), view(-1), head('Door side, nose to the left'), view(1)), foot: 'Heavy lines are windows. The lining leans inwards above 28 in; tall pieces follow it with a slanted back.' };
+}
+/** Who fits: two people under the ceiling, the longest bed, the dog on the floor. */
+export function scale(c: PlanCtx): Sheet {
+  const b = body(c.d.van.body), top = Math.max(b.head, TALL) + 0.16, s = fit(b.inner + 0.7, top + 0.12, [4.9 * 96, 5.0 * 96], 8), k = pxPerM(s), D = new Draw((b.inner + 0.7) * k, (top + 0.12) * k, k, (b.inner / 2 + 0.2) * k, top * k), sec = b.section, man = (p: number[][], x: number, turn = 1) => D.poly(p.map(([u, v]) => [D.X(x + turn * u / 1000), D.Y(v / 1000)]), 'thin', true);
+  for (const z of [-1, 1]) D.poly(sec.map(([x, y]) => [D.X(z * x), D.Y(y)]), 'main'); D.l(-sec.at(-1)![0], b.head, sec.at(-1)![0], b.head, 'main'); D.l(-b.half, 0, b.half, 0, 'cut'); man(FIG.tall, -0.36); man(FIG.short, 0.38); D.dimY([0, b.head], D.X(b.half) + 26, { out: 1 });
+  const bed = longest(c.d.items ?? []), L = Math.max(TALL, bed?.length ?? 0) + 0.1, t = fit(L, 1.1, [4.4 * 96, 3.0 * 96], 8), q = pxPerM(t), E = new Draw(L * q + 30, 1.1 * q, q, 12, 1.0 * q); E.poly(FIG.dog_down.map(([u, v]) => [E.X(0.56 + u / 1000), E.Y(v / 1000)]), 'thin', true); E.l(0, 0, L - 0.05, 0, 'main'); E.dimX([0.02, 0.02 + DOG.lying[0]], E.Y(0.66), { out: -1 });
+  const row = (n: string, h: number) => [n, stands(b.head, h), lies(bed, h)];
+  return { no: 'A4', title: 'Who fits', scale: scaleText(s), body: flow(beside('5.1in 1fr', D.node('Section across the van with two people, 6 ft 1 in and 5 ft 4 in'), h('div', null, head('Standing and lying'), table(['Height', 'On their feet', 'In bed'], [row('5 ft 4 in', SHORT), row('6 ft 1 in', TALL)]), para(`Barefoot; shoes take another inch. ${bed ? `The longest bed is ${ft(bed.length, 8)}, ${bed.way}.${/across/.test(bed.way) && bed.length < TALL ? ' Between the walls of a Sprinter there is no more. Flares, bulged panels sold for the openings beside the bed, make it longer.' : ''}` : ''}`), head('The dog'), para(`A Labrador of 110 lb, 25 in at the shoulder, lies on ${ft(DOG.lying[0], 8)} by ${inch(DOG.lying[1], 8)} of floor and stands ${ft(DOG.length, 8)} long and ${ft(DOG.head, 8)} high.`), E.node('A Labrador lying down')))), foot: 'The section is taken through the living space, without furniture; van and people are drawn to one scale. Nobody was made to fit.' };
 }
 export function maker(c: PlanCtx): Sheet {
   const b = body(c.d.van.body), r = b.row, { D, s } = outside(c.d, 'south', [5.4 * 96, 4.4 * 96], { holes: false, foot: 60 }), k = D.k; D.dimX([rear(b), b.x(b.front + b.wheelbase), b.x(b.front), b.length / 2], D.Y(-b.floor) + 26, { out: 1 }); D.dimY([-b.floor, 0, r.height / 1000 - b.floor], D.X(rear(b)) - 14, { out: -1 }); void k;

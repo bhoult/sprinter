@@ -2,7 +2,9 @@
 
 106 models, surfaces and skies come from Poly Haven and ambientCG. All of them are CC0: free to use, no credit required. Thank you to the people who made them.
 
-Everything else (the homes, most of the furniture, trees, grass, rocks, landscapes) was made for this program.
+The two people who show the scale are made of MakeHuman's body, skins, clothes, shoes and hair: [body and shapes](https://github.com/makehumancommunity/mpfb2) and [system assets](https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip), MakeHuman team, CC0. Shapes, poses and colours were changed. They show nobody in particular.
+
+Everything else (the vans, the dog, most of the furniture, trees, grass, rocks, landscapes) was made for this program.
 
 ## Leaves and flowers
 
