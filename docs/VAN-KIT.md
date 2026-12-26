@@ -19,7 +19,7 @@ A van moves: worktops have a low rim, shelves a rail, drawers and doors push-but
 | v_fridge_55 | .55 x .52 x .90 | worktop with a front-loading 12 V fridge under it (dark door, vent slots) |
 | v_tall_fridge_60 | .60 x .55 x 1.90 | tall unit: 140 L fridge below, cupboard above, leaning back |
 | v_pantry_45 | .45 x .50 x 1.90 | tall pull-out pantry with railed shelves, food in jars and tins behind a slatted or half open front |
-| v_wardrobe_60 | .60 x .50 x 1.90 | hanging space above, two drawers below, one door ajar to show clothes |
+| v_wardrobe_60 | .60 x .50 x 1.90 | hanging space above, two drawers below, both doors shut |
 | v_over_60, v_over_90, v_over_120 | w x .30 x .34 | overhead cupboards, wall anchor, leaning back, lift-up doors with finger holes, a light strip under the front edge (lamp in the sidecar, 250 lm, 2900 K, spot downwards) |
 | v_over_open_90 | .90 x .26 x .34 | the same as an open shelf with a rail and folded blankets, books, a basket |
 | v_bed_cross_135 | 1.35 (x, along the van) x 1.70 (z, wall to wall) x .98 | rear bed over a garage: aluminium frame, plywood slats, 12 cm mattress with its top at .98, duvet, two pillows at the -Z end, a plywood front at the +X end with two cubbies, open towards -X so that the garage under it (.78 high) is seen from the rear doors |
@@ -32,7 +32,7 @@ A van moves: worktops have a low rim, shelves a rail, drawers and doors push-but
 | v_seat_cab | .54 x .60 x 1.20 | captain's chair on a swivel base, arm rests, head rest; cloth @c; front +Z; seat top .52 |
 | v_table_lagun | .78 x .48 x .72 | table on a swing arm: the post stands at z = 0 against a cabinet, the top reaches out to +Z |
 | v_table_post | .70 x .62 x .72 | table on a round floor post |
-| v_bath_80 | .80 x .76 x 1.90 | wet bath: closed box with leaning back, door side +Z with a tambour door slid half open, white or tinted @a panels, shower head on a rail, small corner basin, toilet, wooden floor grate, a light in its ceiling |
+| v_bath_80 | .80 x .66 x 1.90 | wet bath: closed box with leaning back, door side +Z with a tambour door slid half open, white or tinted @a panels, shower head on a rail, small corner basin, toilet, wooden floor grate, a light in its ceiling |
 | v_toilet_box | .46 x .44 x .46 | wooden box seat with a lid, a separating toilet inside, lid up |
 | v_desk_110 | 1.10 x .46 x .74 | folding desk against a wall with a monitor on an arm, keyboard, lamp |
 | v_bench_work_150 | 1.50 x .50 x .92 | workbench: butcher block, vice, drawers, bins |

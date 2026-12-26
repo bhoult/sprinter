@@ -78,9 +78,9 @@ def garment(s, x, y, z, hw, ln, mat, seed=0, th=.020):
     s.grid(f, 18, len(rows) - 1, mat, ang=80); s.tube([(x, y - .002, z - hw * .3), (x, y + .008, z), (x, y + .03, z), (x, y + .045, z + .012), (x, y + .055, z), (x, y + .047, z - .010)], .0016, BLK, 4)
 @model
 def v_wardrobe_60():
-    s = Fit('v_wardrobe_60', 'storage', ['wardrobe', 'clothes', 'tall'], (.60, 1.90, .50), tints=dict(a='#dfe3dc', c='#8d7a62'), proxy=600, over={'+z': 'open door'}); W = .60; o = s.unit(W, .50, 1.90, [(W, [('open', None), ('drawer', .235), ('drawer', .235)])], tall=True); _, a, b, y0, y1, *_ = o[0]; y0 += P15 / 2 - .009; zf = s.zf
+    s = Fit('v_wardrobe_60', 'storage', ['wardrobe', 'clothes', 'tall'], (.60, 1.90, .50), tints=dict(a='#dfe3dc', c='#8d7a62'), proxy=600); W = .60; o = s.unit(W, .50, 1.90, [(W, [('open', None), ('drawer', .235), ('drawer', .235)])], tall=True); _, a, b, y0, y1, *_ = o[0]; y0 += P15 / 2 - .009; zf = s.zf
     s.front('Door', -W / 2, 0, y0, y1, zf, 'r'); s.quad(-W / 2 + .002, -.03, y0, y1, zf - .003, BLK); s.hinge('hinge_door', W / 2 - .002, 0, zf + .002)
-    with s.at(T(W / 2 - .002, 0, zf + .002), R('Y', 62), T(-W / 2 + .002, 0, -zf - .002)): s.front('Door', 0, W / 2, y0, y1, zf, 'l', dark=False, rec=False)
+    with s.at(T(W / 2 - .002, 0, zf + .002), R('Y', 0), T(-W / 2 + .002, 0, -zf - .002)): s.front('Door', 0, W / 2, y0, y1, zf, 'l', dark=False, rec=False)
     s.endhinge(); s.front('Door', 0, W / 2, y0, y1, zf, 'l', dark=False, show=False); s.hw('Concealed hinge, 110 degrees', 6); s.hw('Push latch for a finger hole, 15 mm front', 2); s.hw('Clothes rail 570 mm with end sockets')
     yr = 1.60; zr = .30; s.cyl(.0125, b - a, BLK, a, yr, zr, 12, axis='x'); x = a + .04; i = 0; M_ = ['lib_linen@c', '#3c4a58', '#cfc6b4', '#6d7358', 'lib_linen@c', '#26292d', '#a65f3e', '#8fa0a8', '#e3ddd0', '#50443a']
     while x < b - .03: garment(s, x, yr - .052, zr, s.r.uniform(.148, .166), (.62, .78, .70, .88, .66)[i % 5], M_[i % len(M_)], th=s.r.uniform(.016, .024)); x += s.r.uniform(.048, .062); i += 1
