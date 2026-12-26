@@ -1,6 +1,6 @@
-# container: brief for everyone working on it
+# sprinter: brief for everyone working on it
 
-A browser app that lets a couple planning a **shipping-container home** see how different layouts would really look. A gallery shows homes made of 1 to 5 containers (20 ft and 40 ft). Picking one moves into a **photorealistic, real-time 3D fly-through**, outside and in, in a chosen setting (thick pine forest, desert, mountain creek and others), season (summer, winter), weather (sun, rain or snow) and time of day. The viewer can take the camera at any moment and hand it back. A toggle switches between photoreal and wireframe.
+A browser app that lets people planning a **camper van in a Mercedes-Benz Sprinter** see how different layouts would really look. A gallery shows builds in every factory panel-van body of the three generations (`vans/bodies.json`, `docs/VANS.md`). Picking one moves into a **photorealistic, real-time 3D fly-through**, outside and in, in a chosen setting (thick pine forest, desert, mountain creek and others), season (summer, winter), weather (sun, rain or snow) and time of day. The viewer can take the camera at any moment and hand it back. A toggle switches between photoreal and wireframe.
 
 The test for everything: **would it pass for a photo in an architecture magazine, and would it help two people decide what to build?** Real dimensions matter: these are people who may build one.
 
@@ -20,7 +20,7 @@ The test for everything: **would it pass for a photo in an architecture magazine
 ## Conventions
 - Metres, Y up, right-handed. Ground is y = 0. A home's front faces **+Z**; +X is right when looking at the front. North is −Z.
 - TypeScript, three.js **0.187**, `WebGLRenderer` on **WebGL2** (WebGPU is not available in the owner's Chrome). Rust 1.90 for wasm. Keep code compact and commented where the reason is not obvious.
-- ISO containers, outside: 20 ft = 6.058 × 2.438 m, 40 ft = 12.192 × 2.438 m; high-cube height 2.896 m (all homes here use high cubes unless a design says otherwise). Finished inside width is about 2.24 m, finished ceiling about 2.50 m. **Furniture must fit that:** depth and clearance matter.
+- Vans: exact sizes in `vans/bodies.json`. The nose points to +X, the sliding door faces +Z (the viewer), the origin is at mid-length on the ground. Finished inside width 1.68 to 1.74 m, finished ceiling 1.55 to 2.17 m, walls that lean in above 1.00 m: `docs/VAN-KIT.md`.
 
 ## Models (`public/assets/models/`)
 `<name>.glb` plus `<name>.json` sidecar plus `<name>.prx` proxy (written by the packer).
