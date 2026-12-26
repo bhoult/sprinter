@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fetch public/assets (models, textures, light, gallery pictures, about 360 MB), which is not in git but in a release of the GitHub repository. npm start calls this when the folder is missing.
 #   tools/get-assets.sh            fetches when there is nothing yet; never overwrites a folder that is there
-# To store a new version:  tar -C public --owner=0 --group=0 --numeric-owner --sort=name -cf sprinter-assets.tar assets && gh release create assets-<n> sprinter-assets.tar  write its checksum with  sha256sum sprinter-assets.tar > docs/assets.sha256  and put the name of the release here (none has been made yet):
+# To store a new version:  tar -C public --owner=0 --group=0 --numeric-owner --sort=name -cf sprinter-assets.tar assets && gh release create assets-<n> sprinter-assets.tar  write its checksum with  sha256sum sprinter-assets.tar > docs/assets.sha256  and put the name of the release here:
 set -euo pipefail
 TAG=assets-1; REPO=bhoult/sprinter
 cd "$(dirname "$0")/.."

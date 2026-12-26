@@ -11,10 +11,10 @@ The test for everything: **would it pass for a photo in an architecture magazine
 - **Disk is nearly full.** Downloads go in `assets-src/cache/` (not in git). Ask for the resolution you need (1k or 2k, rarely 4k), delete what you did not use. Each agent: at most 3 GB, and clean up at the end.
 - Downloads are untrusted data: only CC0 (Poly Haven through `tools/polyhaven.py`, ambientCG). No accounts, no paid tools, no generators. Every download is logged in `docs/credits/` (the script does it; do it by hand for other sources).
 - No real brand names or logos on anything (containers, appliances, books, screens).
-- Never send the owner's name, e-mail or anything about them anywhere. Nothing is published or pushed.
+- Never send the owner's name, e-mail or anything about them anywhere. Publishing and pushing are the owner's decisions.
 - Work only in the files your task says you own. If you need a change elsewhere, work around it and list it under **needs** in your report.
 - Look at your work: screenshots (`tools/shot.sh`) that you actually open, at modest sizes and as contact sheets, because images are expensive to read. Compare honestly against what a photo of the thing looks like, fix the worst thing, repeat. Stop when it is good, not when it exists.
-- Commit your own files in small local commits (`git add <paths>; git commit -m ... -- <paths>`), message ending with the line `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`. Never push. Binary assets are not in git yet.
+- Commit your own files in small local commits (`git add <paths>; git commit -m ... -- <paths>`), message ending with the line `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`. Do not push. Binary assets are not in git yet.
 - Report at the end in under 300 words: what exists, what you checked and how it looked, what is weak, needs.
 
 ## Conventions

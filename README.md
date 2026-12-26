@@ -1,6 +1,6 @@
 # sprinter
 
-Walk through camper builds in every Sprinter panel van, in the browser, in real time.
+Walk through camper builds in every Sprinter panel van, in the browser, in real time: **https://sprinter.hoult.co**
 
 ![Full Time, a camper in a 170 in high-roof van of 2014 to 2018](docs/sprinter.jpg)
 
@@ -13,7 +13,7 @@ npm install
 npm start
 ```
 
-Then open http://localhost:4190. The first start builds the program, later ones build only when something has changed. It runs on this computer only; nothing is sent anywhere.
+Then open http://localhost:4190. The first start fetches the models and textures (about 360 MB) and builds the program, later ones build only when something has changed. It runs on this computer only; nothing about you is sent anywhere.
 
 - `npm start -- --lan` also lets phones, tablets and televisions on the home network open it. The address is printed.
 - `npm start -- --no-build` starts at once with the last build.
@@ -62,7 +62,7 @@ It needs a browser with WebGL 2 and a graphics card. Chrome is what it was teste
 
 The bodies follow the maker's sheets, and beds, doors and aisles were checked against common sizes. The sums behind wires, weights and gas are simple ones that anybody can follow, and no engineer or inspector has seen them. Measure your own van before you cut: vans of one kind differ. Have windows, gas and seats with belts done, or at least checked, by people who do it for a living. `docs/PLANS.md` says how the sizes were found and what was left out.
 
-This is a private project. It has nothing to do with Mercedes-Benz, Dodge or Freightliner, and nobody paid for a mention. "Sprinter" names the van the plans are for. The models carry no star, no badges and no lettering.
+This is a hobby project. It has nothing to do with Mercedes-Benz, Dodge or Freightliner, and nobody paid for a mention. "Sprinter" names the van the plans are for. The models carry no star, no badges and no lettering.
 
 ## How it is made
 
@@ -80,6 +80,18 @@ This is a private project. It has nothing to do with Mercedes-Benz, Dodge or Fre
 | Models of the vans, the furniture and the rest (Blender, Python) | `assets-src`, `tools`, `docs/VAN-KIT.md` |
 
 After changing a camper, `npm start` calculates its light again, about a minute for each. `target/release/bake --check` tells whether a plan holds together, `target/release/bake --tour-check` whether the camera bumps into anything, `tools/run.sh build 6G cargo test --release` runs the tests.
+
+`public/assets` (models, textures, light, gallery pictures) is not in git but in the release `assets-1` of this repository; `tools/get-assets.sh` fetches it. After changing a van, a model or a texture, store a new version (the script says how): making everything again takes hours and needs Blender 5.3.
+
+Building needs Linux with systemd, Node 24, Rust 1.90 with the `wasm32-unknown-unknown` target, and wasm-bindgen 0.2.130 in `~/.local/opt/wasm-bindgen`.
+
+## Publishing
+
+```
+node tools/web.mjs && npx wrangler deploy
+```
+
+This builds `dist-web/` and sends it to sprinter.hoult.co, a Cloudflare Worker with static files only (`wrangler.jsonc`). `tools/web-check.mjs` then visits the site like a person and reports errors, missing files and how much is downloaded.
 
 The engine was made for [container](https://github.com/bhoult/container), a program about homes built from shipping containers. Some of its parts are still named after that.
 
