@@ -63,7 +63,7 @@ class Fit(Model):
         if show: s.extrude(poly, t, (face, rim, axis), axis, at={'x': (at, 0, 0), 'y': (0, at, 0), 'z': (0, 0, at)}[axis], b=b, holes=[circle(h['r'], 18, *h['c']) if 'c' in h else h['poly'] for h in holes], grain={'x': 'zy', 'y': 'xz', 'z': 'xy'}[axis]['xy'.index(grain)] if grain else None)
         return s
     def record(s, name, axis, poly, at, t, cut, holes=(), grain=None, edges=(), note=None):
-        x0, y0 = min(p[0] for p in poly), min(p[1] for p in poly); q = lambda v: (lambda r: int(r) if r == int(r) else r)(round(v * 1000, 1)); mm = lambda p: [q(p[0] - x0), q(p[1] - y0)]; ol = []
+        poly = ccw(poly); x0, y0 = min(p[0] for p in poly), min(p[1] for p in poly); q = lambda v: (lambda r: int(r) if r == int(r) else r)(round(v * 1000, 1)); mm = lambda p: [q(p[0] - x0), q(p[1] - y0)]; ol = []
         for p in poly:
             m = mm(p)
             if not ol or m != ol[-1]: ol.append(m)
@@ -227,6 +227,7 @@ class Fit(Model):
             a = np.zeros((64, 64, 3))
             for i, h in enumerate(s.pal): a[i // 8 * 8:i // 8 * 8 + 8, i % 8 * 8:i % 8 * 8 + 8] = [int(h[j:j + 2], 16) / 255 for j in (1, 3, 5)]
             matdef('props', 'b0a89a', rough=.6, tex=png(s.name + '_props', a))
+        if 'tints' in s.meta: used = {p[1][-1] for p in s.parts if '@' in p[1]}; s.meta['tints'] = {k: v for k, v in s.meta['tints'].items() if k in used}
         super().save(); DONE.append(s)
 DONE = []
 
