@@ -12,6 +12,7 @@ pub mod plan;
 pub mod shell;
 pub mod spec;
 pub mod tall;
+pub mod van;
 pub mod upright;
 #[cfg(target_arch = "wasm32")]
 mod wasm;

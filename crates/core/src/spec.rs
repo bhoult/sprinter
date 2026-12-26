@@ -43,6 +43,7 @@ pub struct Container {
     #[serde(skip)] pub cell: Option<Cell>, // one storey of such a box
     #[serde(skip)] pub link: Option<[f32; 2]>, // not a container but a glazed passage of this outside size (from `links`)
     #[serde(skip)] pub crown: bool, // the room inside a hat: no walls or ceiling of its own, the hat brings a round lining (upright.rs)
+    #[serde(skip)] pub van: Option<crate::van::Part>, // not a container but the inside of a van (van.rs)
     #[serde(skip)] pub tall: bool, // a glazed room without a ceiling of its own, open up to the roof over it
 }
 /// A storey of a box on end: which one of `Design::towers`, the storey from 0, how many there are, and the piece of the steel box that belongs to it.
@@ -60,9 +61,9 @@ impl Container {
     pub fn tall_m(&self) -> f32 { if self.stand.is_none() { H } else if self.size == 20 { L20 } else { L40 } }
     pub fn steel_y(&self) -> [f32; 2] { self.cell.map_or([self.y, self.y + self.tall_m()], |c| [c.y0, c.y1]) }
     pub fn floor(&self) -> f32 { self.y + FLOOR }
-    pub fn ceil(&self) -> f32 { self.y + CEIL }
+    pub fn ceil(&self) -> f32 { self.van.map_or(self.y + CEIL, |v| self.floor() + v.head) }
     /// Outer face to finished inside face. Behind closed cargo doors the wall stands further in, clear of their frame.
-    pub fn inset(&self, s: Side) -> f32 { if self.doors == Some(s) && !self.doors_open { 0.20 } else { self.wall(s) } }
+    pub fn inset(&self, s: Side) -> f32 { if self.van.is_some() { 0.0 } else if self.doors == Some(s) && !self.doors_open { 0.20 } else { self.wall(s) } }
     /// Thickness of a finished wall. On its old floor a box on end keeps its cross members, so the wall there is as thick as a floor.
     pub fn wall(&self, s: Side) -> f32 { if self.stand == Some(s) { FLOOR } else { INSET } }
     /// The finished inside in plan: x0, z0, x1, z1.
@@ -267,7 +268,8 @@ pub struct Design {
     #[serde(default)] pub order: i32,
     #[serde(default)] pub cost: Option<[u32; 2]>, // rough build cost range in thousands of USD
     pub palette: Palette,
-    pub containers: Vec<Container>,
+    #[serde(default)] pub containers: Vec<Container>,
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub van: Option<crate::van::Van>,
     #[serde(default)] pub openings: Vec<Opening>,
     #[serde(default)] pub partitions: Vec<Partition>,
     pub rooms: Vec<Room>,
@@ -288,8 +290,9 @@ impl Design {
         for c in std::mem::take(&mut d.containers) { let Some(s) = c.stand else { d.containers.push(c); continue }; // a box on end: one container for each storey
             let whole = Container { dir: if matches!(s, Side::East | Side::West) { Dir::X } else { Dir::Z }, ..c }; let l = whole.tall_m(); let of = ((l - BASE - CEIL) / H).floor() as u32 + 1; let tower = d.towers.len();
             for n in 0..of { let y = whole.y + BASE + n as f32 * H; let cell = Cell { tower, n, of, y0: if n == 0 { whole.y } else { y }, y1: if n + 1 == of { whole.y + l } else { y + H } }; d.containers.push(Container { id: format!("{}{}", whole.id, n + 1), y, cell: Some(cell), doors: None, skirt: None, ..whole.clone() }); } d.towers.push(whole); }
+        if let Some(v) = &d.van { let b = crate::van::bodies().get(&v.body).ok_or_else(|| format!("there is no van body called \"{}\" in vans/bodies.json", v.body))?; d.containers.extend(crate::van::parts(b)); }
         for c in &mut d.containers { c.open_air |= c.store; }
-        for l in &d.links { d.containers.push(Container { id: l.id.clone(), size: 0, x: l.x, z: l.z, y: l.y, dir: if l.size[0] >= l.size[1] { Dir::X } else { Dir::Z }, color: None, doors: None, doors_open: false, clad: vec![], open_air: false, store: false, skirt: None, stand: None, cell: None, link: Some(l.size), tall: false, crown: false }); }
+        for l in &d.links { d.containers.push(Container { id: l.id.clone(), size: 0, x: l.x, z: l.z, y: l.y, dir: if l.size[0] >= l.size[1] { Dir::X } else { Dir::Z }, color: None, doors: None, doors_open: false, clad: vec![], open_air: false, store: false, skirt: None, stand: None, cell: None, link: Some(l.size), tall: false, crown: false, van: None }); }
         for i in 0..d.containers.len() { let c = &d.containers[i]; let m = ((c.x + c.x1()) / 2.0, (c.z + c.z1()) / 2.0); if d.links.iter().any(|l| l.tall && l.id == c.id) && d.roofs.iter().any(|r| r.kind == "hat" && (r.y - c.y).abs() < 0.6 && m.0 > r.rect[0] && m.0 < r.rect[2] && m.1 > r.rect[1] && m.1 < r.rect[3]) { d.containers[i].crown = true; continue; }
             if d.links.iter().any(|l| l.tall && l.id == c.id) { let q = [(c.x, c.z), (c.x1(), c.z), (c.x, c.z1()), (c.x1(), c.z1())]; let mid = d.roof_over(c, (c.x + c.x1()) / 2.0, (c.z + c.z1()) / 2.0); /* one roof over all of it */ d.containers[i].tall = mid.is_some_and(|m| q.iter().all(|&(x, z)| d.roof_over(c, x, z).is_some_and(|r| std::ptr::eq(r, m)))); } } Ok(d)
     }
@@ -314,7 +317,7 @@ impl Design {
     pub fn room_ceil_at(&self, r: &Room, x: f32, z: f32) -> Option<f32> { let own = self.container(&r.c)?; let over = self.containers.iter().filter(|c| (c.y - own.y).abs() < 0.1 && !c.open_air && x > c.x && x < c.x1() && z > c.z && z < c.z1()); Some(over.map(|c| self.ceil_at(c, x, z)).max_by(f32::total_cmp).unwrap_or_else(|| self.ceil_at(own, x, z))) }
     /// The room that holds a point (height in world metres), rooms indoors first.
     pub fn room_at(&self, x: f32, y: f32, z: f32) -> Option<usize> {
-        let hit = |r: &Room| { let f = self.room_floor(r); x >= r.rect[0] && x <= r.rect[2] && z >= r.rect[1] && z <= r.rect[3] && y > f - 0.3 && y < self.container(&r.c).filter(|c| (c.tall || c.crown) && !r.outdoor).map_or(f + 2.7, |c| self.ceil_at(c, x, z)) };
+        let hit = |r: &Room| { let f = self.room_floor(r); x >= r.rect[0] && x <= r.rect[2] && z >= r.rect[1] && z <= r.rect[3] && y > f - 0.3 && y < self.container(&r.c).filter(|c| (c.tall || c.crown) && !r.outdoor).map_or(f + self.container(&r.c).and_then(|c| c.van).map_or(2.7, |v| v.head + 0.05), |c| self.ceil_at(c, x, z)) };
         self.rooms.iter().position(|r| !r.outdoor && hit(r)).or_else(|| self.rooms.iter().position(|r| r.outdoor && hit(r)))
     }
 }

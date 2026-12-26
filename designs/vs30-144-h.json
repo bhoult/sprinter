@@ -1,0 +1,3 @@
+{"id":"vs30-144-h","name":"Test","tagline":"t","description":"d","sleeps":2,"palette":{"shell":"#8c9a92","wall":{"set":"plaster","tint":"#efece6"},"floor":{"set":"floor_oak"},"ceiling":{"set":"pine_boards"}},
+"van":{"body":"vs30-144-h","paint":"#8c9a92","rear_open":true,"rear_glass":true,"door_glass":true,"windows":[{"side":"north","span":[-0.9,0.1],"y":[0.98,1.46]},{"side":"south","span":[-2.45,-1.35],"y":[1.05,1.46]}]},
+"rooms":[{"id":"live","name":"Living space","type":"studio","c":"V","rect":[-2.8,-1,0.62,1]},{"id":"cab","name":"Cab","type":"cab","c":"C","rect":[0.62,-1,1.8,1],"floor":{"set":"rubber_black"}}],"items":[]}

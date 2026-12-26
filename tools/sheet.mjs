@@ -1,3 +1,4 @@
-// Contact sheet, so several screenshots cost one look: node tools/sheet.mjs out.png in1.png in2.png ... [--w 800] [--cols 2]
-import sharp from 'sharp'; const a = process.argv.slice(2); const o = {}; const f = []; for (let i = 0; i < a.length; i++) a[i].startsWith('--') ? o[a[i].slice(2)] = +a[++i] : f.push(a[i]); const out = f.shift(); const cols = o.cols || Math.min(2, f.length), w = o.w || 800; const m = await sharp(f[0]).metadata(); const h = Math.round(w * m.height / m.width);
-const c = await Promise.all(f.map(async (p, i) => ({ input: await sharp(p).resize(w, h, { fit: 'contain' }).toBuffer(), left: (i % cols) * w, top: Math.floor(i / cols) * h }))); await sharp({ create: { width: w * cols, height: h * Math.ceil(f.length / cols), channels: 3, background: '#222' } }).composite(c).png().toFile(out); console.log(out, f.map((n, i) => `${i + 1}:${n.split('/').pop()}`).join(' '));
+// Several pictures on one sheet, to look at them together: node tools/sheet.mjs out.jpg columns width a.jpg b.jpg ...
+import sharp from 'sharp';
+const [out, cols, w, ...files] = process.argv.slice(2), C = +cols, W = +w, tiles = await Promise.all(files.map(f => sharp(f).resize(W).toBuffer({ resolveWithObject: true }))), H = Math.max(...tiles.map(t => t.info.height));
+await sharp({ create: { width: C * (W + 4), height: Math.ceil(files.length / C) * (H + 4), channels: 3, background: '#fff' } }).composite(tiles.map((t, i) => ({ input: t.data, left: (i % C) * (W + 4), top: Math.floor(i / C) * (H + 4) }))).jpeg({ quality: 88 }).toFile(out);

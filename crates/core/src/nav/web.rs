@@ -37,7 +37,7 @@ impl Planner {
     pub fn route(&self, from: &[f32], to: &[f32], hurry: f32) -> Vec<f32> { self.nav.as_ref().map_or(vec![], |n| keys(&n.route(pose(from), pose(to), hurry))) }
     pub fn room(&self, id: &str) -> Vec<f32> { self.nav.as_ref().and_then(|n| n.room_pose(id)).map_or(vec![], |p| flat(&p)) }
     /// The nearest place to stand near a point on the floor, as an eye position; empty when there is none.
-    pub fn stand(&self, x: f32, y: f32, z: f32, reach: f32) -> Vec<f32> { self.nav.as_ref().and_then(|n| n.m.find(Vec3::new(x, y, z), reach, 0.3).map(|i| n.m.at(i) + Vec3::Y * EYE)).map_or(vec![], |p| p.to_array().to_vec()) }
+    pub fn stand(&self, x: f32, y: f32, z: f32, reach: f32) -> Vec<f32> { self.nav.as_ref().and_then(|n| n.m.find(Vec3::new(x, y, z), reach, 0.3).map(|i| n.m.at(i) + Vec3::Y * eye_h())).map_or(vec![], |p| p.to_array().to_vec()) }
 }
 
 #[wasm_bindgen]

@@ -6,7 +6,7 @@ use std::{cmp::Reverse, collections::{BinaryHeap, VecDeque}};
 
 pub const CELL: f32 = 0.05;
 pub const NONE: u32 = u32::MAX;
-const HEAD: f32 = 1.72; // headroom needed: eyes at 1.55 and a little above
+const HEAD: f32 = 1.72; // headroom needed in a house: eyes at 1.55 and a little above
 const RISE: f32 = 0.235; // the highest riser
 const HOP: f32 = 0.75; // a threshold without steps: possible, at a price
 const HOP_PRICE: f32 = 6.0; // metres of walking that a hop is worth
@@ -28,7 +28,7 @@ fn split(p: &[Vec3], ax: usize, at: f32, below: &mut Vec<Vec3>, above: &mut Vec<
 }
 impl Map {
     pub fn new(h: &House, s: &Solid) -> Map {
-        let (x0, z0) = (h.lo.x - MARGIN, h.lo.z - MARGIN); let (nx, nz) = (((h.hi.x + MARGIN - x0) / CELL).ceil() as i32, ((h.hi.z + MARGIN - z0) / CELL).ceil() as i32); let cols = (nx * nz) as u32;
+        let (x0, z0) = (h.lo.x - MARGIN, h.lo.z - MARGIN); let (nx, nz) = (((h.hi.x + MARGIN - x0) / CELL).ceil() as i32, ((h.hi.z + MARGIN - z0) / CELL).ceil() as i32); let cols = (nx * nz) as u32; let need = h.design.containers.iter().filter_map(|c| c.van).filter(|v| !v.cab).map(|v| v.head - 0.03).fold(HEAD, f32::min); // under a low roof one stoops
         // 1. cut every solid triangle into the columns it stands in
         let mut cut: Vec<Cut> = vec![]; let (mut poly, mut row, mut rest, mut one) = (vec![], vec![], vec![], vec![]);
         for (i, t) in s.tris.iter().enumerate() {
@@ -45,7 +45,7 @@ impl Map {
         let (mut start, mut col, mut floor, mut ceil) = (vec![], vec![], vec![], vec![]); let mut k = 0;
         for c in 0..cols { start.push(floor.len() as u32); let (mut top, mut firm) = (0f32, 0f32); // of the pile so far; `firm` leaves furniture out
             loop { let q = cut.get(k).filter(|q| q.col == c); let up = q.map_or(1e9, |q| q.lo);
-                if up - top > 0.08 { if up - top >= HEAD && top - firm < 0.07 { col.push(c); floor.push(top); ceil.push(up); } firm = -1e9; }
+                if up - top > 0.08 { if up - top >= need && top - firm < 0.07 { col.push(c); floor.push(top); ceil.push(up); } firm = -1e9; }
                 let Some(q) = q else { break }; top = if up - top > 0.08 { q.hi } else { top.max(q.hi) }; if !q.loose { firm = firm.max(q.hi); } k += 1; } }
         start.push(floor.len() as u32); let n = floor.len();
         // 3. link neighbours that differ by no more than a step

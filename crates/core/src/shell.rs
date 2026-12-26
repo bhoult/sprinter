@@ -53,7 +53,7 @@ impl Gen<'_> {
     /// How far the outside face of a wall stands in front of the steel at an opening: cladding, or nothing.
     pub fn proud(&self, ci: usize, s: Side, a: [f32; 2]) -> f32 { if self.d.containers[ci].clad.iter().any(|k| k.side == s && k.span.is_none_or(|q| q[0].min(q[1]) < a[1] && q[0].max(q[1]) > a[0])) { CLAD } else { 0.0 } }
     pub fn shell(&mut self, ci: usize) {
-        let c = self.d.containers[ci].clone(); if c.link.is_some() { return self.link(ci); } if c.cell.is_some() { return self.upright(ci); }
+        let c = self.d.containers[ci].clone(); if c.van.is_some() { return; } if c.link.is_some() { return self.link(ci); } if c.cell.is_some() { return self.upright(ci); }
         let steel = Finish { set: "steel_painted".into(), tint: Some(self.paint(&c)) }; let al = self.lib.albedo(&steel); let k = self.key(&steel, -1, LIGHT_AO, "shell"); let (y0, y1) = (c.y, c.y + H);
         for s in SIDES {
             let f = Frame::of(&c, s); let (r0, r1) = c.range(s); let hs = holes(self.d, ci, s); let long = long_side(&c, s); let is_doors = c.doors == Some(s); let nb: Vec<_> = neighbours(self.d, ci, s).into_iter().filter(|n| c.open_air || !self.d.containers[n.0].open_air).collect(); // a wall towards an open-air box stays visible

@@ -1,6 +1,6 @@
 //! From a rough way to camera motion: routes through the air, an elastic band that rounds and centres the way, timing with limits on speed and
 //! turning, and a uniform cubic B-spline in time, so that position, direction and field of view all have continuous acceleration.
-use super::{map::Map, solid::{EYE, Leaf, Solid}};
+use super::{map::Map, solid::{eye_h, Leaf, Solid}};
 use crate::{house::House, spec::H};
 use glam::Vec3;
 use std::{cmp::Reverse, collections::BinaryHeap, f32::consts::{PI, TAU}};
@@ -28,7 +28,7 @@ pub fn smooth01(t: f32) -> f32 { let t = t.clamp(0.0, 1.0); t * t * (3.0 - 2.0 *
 #[derive(Clone, Copy, Debug)]
 pub struct Pt { pub p: Vec3, pub y: f32, pub walk: bool, pub pin: f32, pub home: Vec3, pub tag: i16 } // tag: a place to find again after smoothing
 impl Pt {
-    pub fn floor(f: Vec3) -> Pt { let p = f + Vec3::Y * EYE; Pt { p, y: f.y, walk: true, pin: 0.0, home: p, tag: -1 } }
+    pub fn floor(f: Vec3) -> Pt { let p = f + Vec3::Y * eye_h(); Pt { p, y: f.y, walk: true, pin: 0.0, home: p, tag: -1 } }
     pub fn air(p: Vec3, pin: f32) -> Pt { Pt { p, y: 0.0, walk: false, pin, home: p, tag: -1 } }
 }
 /// Even spacing along a way.
@@ -45,7 +45,7 @@ pub fn band(v: &mut [Pt], s: &Solid, m: &Map, g: &Ground, ajar: &[Ajar], rounds:
     let n = v.len(); if n < 3 { return; }
     for _ in 0..rounds { for i in 1..n - 1 {
         let q = v[i]; if q.pin > 1.0 { continue; } let mut d = ((v[i - 1].p + v[i + 1].p) * 0.5 - q.p) * 0.9; d += (q.home - q.p) * q.pin; for a in ajar { if i >= a.first && i <= a.last { let (c, away) = a.leaf.from(q.p, a.side); if c < 0.34 { d += away * (0.34 - c) * 0.5; } } }
-        if q.walk { d.y = 0.0; let feet = Vec3::new(q.p.x, q.y, q.p.z); if let Some((c, away)) = m.room_for(feet) && c < 0.42 { d += away * (0.42 - c) * 0.3; } let mut to = feet + d.clamp_length_max(0.05); to.y = q.y; if let Some(k) = m.under(to) && m.ok[k as usize] && m.clear[k as usize] > super::map::SLIM { let f = m.floor[k as usize]; v[i].p = Vec3::new(to.x, f + EYE, to.z); v[i].y = f; } }
+        if q.walk { d.y = 0.0; let feet = Vec3::new(q.p.x, q.y, q.p.z); if let Some((c, away)) = m.room_for(feet) && c < 0.42 { d += away * (0.42 - c) * 0.3; } let mut to = feet + d.clamp_length_max(0.05); to.y = q.y; if let Some(k) = m.under(to) && m.ok[k as usize] && m.clear[k as usize] > super::map::SLIM { let f = m.floor[k as usize]; v[i].p = Vec3::new(to.x, f + eye_h(), to.z); v[i].y = f; } }
         else { if let Some((c, at)) = s.near(q.p, 0.8, true) && c > 1e-4 { d += (q.p - at) / c * (0.8 - c) * 0.4; } let mut p = q.p + d.clamp_length_max(0.12); p.y = p.y.max(g.at(p.x, p.z) + 0.9); v[i].p = p; } } }
     // the push of walls leaves small wiggles: average them out where there is room
     for _ in 0..4 { let c: Vec<Vec3> = v.iter().map(|q| q.p).collect(); for i in 1..n - 1 { let r = 4.min(i).min(n - 1 - i); if !v[i].walk || (i - r..=i + r).any(|k| v[k].pin > 1.0) { continue; } let a = c[i - r..=i + r].iter().sum::<Vec3>() / (2 * r + 1) as f32; if m.under(Vec3::new(a.x, v[i].y, a.z)).is_some_and(|k| m.ok[k as usize] && m.clear[k as usize] > 0.24 && (m.floor[k as usize] - v[i].y).abs() < 0.12) { v[i].p.x = a.x; v[i].p.z = a.z; } } }
@@ -53,7 +53,7 @@ pub fn band(v: &mut [Pt], s: &Solid, m: &Map, g: &Ground, ajar: &[Ajar], rounds:
     let y: Vec<f32> = v.iter().map(|q| q.p.y).collect(); let mut h = y.clone(); let w = 6; for _ in 0..3 { let c = h.clone(); for i in 1..n - 1 { let r = w.min(i).min(n - 1 - i); h[i] = c[i - r..=i + r].iter().sum::<f32>() / (2 * r + 1) as f32; } } for i in 0..n { v[i].p.y = h[i]; }
 }
 /// Is a point inside one of the closed containers (or within `m` of it)?
-pub fn indoors(h: &House, p: Vec3, m: f32) -> bool { h.design.containers.iter().any(|c| !c.open_air && p.x > c.x - m && p.x < c.x1() + m && p.z > c.z - m && p.z < c.z1() + m && p.y > c.y - m && p.y < if c.tall || c.crown { h.design.ceil_at(c, p.x, p.z) } else { c.y + H } + m) }
+pub fn indoors(h: &House, p: Vec3, m: f32) -> bool { h.design.containers.iter().any(|c| !c.open_air && p.x > c.x - m && p.x < c.x1() + m && p.z > c.z - m && p.z < c.z1() + m && p.y > c.y - m && p.y < if c.tall || c.crown { h.design.ceil_at(c, p.x, p.z) } else if c.van.is_some() { c.ceil() } else { c.y + H } + m) }
 
 /// A way through the open air round the house, not through it. Coarse A*, then shortened.
 pub fn air(h: &House, s: &Solid, g: &Ground, a: Vec3, b: Vec3) -> Option<Vec<Vec3>> {

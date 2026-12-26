@@ -1,4 +1,5 @@
 // Facts about a home worked out from its design file. Pure, so that tools/design-index.mjs (Node) and the page share it.
+import { body, GENS, parts, type DVan, type Row } from '../van.ts';
 import { store, type Store } from './storage.ts';
 export type Rect = [number, number, number, number]; // x0 z0 x1 z1
 export type Side = 'north' | 'south' | 'east' | 'west';
@@ -10,7 +11,7 @@ export interface DRoom { id: string; name: string; type: string; c: string; rect
 export interface DItem { m: string; p: [number, number, number]; r?: number; s?: [number, number, number]; on?: string }
 export interface DDeck { rect: Rect; y: number; boards?: 'x' | 'z'; steps?: Side[]; rail?: Side[]; on_roof?: boolean }
 export interface Design {
-  id: string; name: string; tagline: string; description: string; sleeps?: number; order?: number; cost?: [number, number]; palette: { shell: string }; containers: DContainer[]; openings?: DOpening[]; partitions?: DPartition[]; rooms: DRoom[]; links?: { id: string; x: number; z: number; y: number; size: [number, number] }[]; items?: DItem[]; decks?: DDeck[]; roofs?: { type: string; rect: Rect; y: number; rise?: number; solar?: { cols: number; rows?: number }[] }[];
+  id: string; name: string; tagline: string; description: string; sleeps?: number; order?: number; cost?: [number, number]; palette: { shell: string }; /** which Sprinter it is */ van: DVan; /** what the build is meant for */ use?: string; /** people who may ride along, belts and all */ seats?: number; containers: DContainer[]; openings?: DOpening[]; partitions?: DPartition[]; rooms: DRoom[]; links?: { id: string; x: number; z: number; y: number; size: [number, number] }[]; items?: DItem[]; decks?: DDeck[]; roofs?: { type: string; rect: Rect; y: number; rise?: number; solar?: { cols: number; rows?: number }[] }[];
   hero?: { eye: [number, number, number]; look: [number, number, number]; fov?: number };
 }
 export interface Setting { biome: string; season: string; weather: string; hour: string }
@@ -21,6 +22,7 @@ export interface Summary {
   id: string; name: string; tagline: string; description: string; order: number; n: number; n20: number; n40: number; area: number; outdoor: number; beds: number; baths: number; sleeps: number; levels: number; size: [number, number, number]; cost: [number, number] | null; /** the estimate for each region (cost.ts), dollars; tools/design-index.mjs adds it */ est?: Record<string, [number, number]>;
   boxes: { x: number; y: number; z: number; w: number; d: number; color: string; open: boolean; glass: boolean; /** height, of a box on end */ h?: number }[]; /** a pointed roof: its brim, height and rise */ hat?: [number, number, number, number, number, number]; /** the middle of a big star on the roof */ star?: [number, number, number]; decks: [number, number, number, number, number][]; shot: Shot | null; every?: Record<string, Shot>; // pictures in every place: 'desert-winter'
   store: Store; // closets and pantry
+  gen: 1 | 2 | 3; body: string; row: Row; use: string; seats: number; /** metres, over the finished floor */ head: number; paint: string;
 }
 export const W = 2.438, H = 2.896, L20 = 6.058, L40 = 12.192, INSET = 0.1, FLOOR = 0.17, BASE = 0.438;
 /** A box that stands on end becomes one container for each storey, as in Design::parse (spec.rs): <id>1, <id>2 and so on from below. */
@@ -30,7 +32,7 @@ export function storeys<T extends { containers: DContainer[] }>(d: T): T {
 /** Real boxes, each one once: of a box on end its lowest storey. */
 export const boxes = <C extends DContainer>(d: { containers: C[] }) => d.containers.filter(c => c.size && !c.cell?.n);
 /** Glazed passages between containers count as containers in everything but their number. Call once on a file just read. */
-export function ready(d: Design): Design { storeys(d); for (const l of d.links ?? []) if (!d.containers.some(c => c.id === l.id)) d.containers.push({ id: l.id, size: 0, link: l.size, x: l.x, z: l.z, y: l.y, dir: 'x' }); return d; }
+export function ready(d: Design): Design { if (d.van && !d.containers?.length) { const p = parts(d.van); d.containers = p.containers; d.openings = [...(d.openings ?? []), ...p.openings]; } storeys(d); for (const l of d.links ?? []) if (!d.containers.some(c => c.id === l.id)) d.containers.push({ id: l.id, size: 0, link: l.size, x: l.x, z: l.z, y: l.y, dir: 'x' }); return d; }
 export const cw = (c: DContainer) => c.link ? c.link[0] : c.dir === 'x' ? (c.stand ? H : c.size === 20 ? L20 : L40) : W;
 export const cd = (c: DContainer) => c.link ? c.link[1] : c.dir === 'x' ? W : c.stand ? H : (c.size === 20 ? L20 : L40);
 /** How far a finished wall stands in from the container's outer face. Behind cargo doors that stay shut there is a second wall. */
@@ -56,15 +58,15 @@ export function summary(d: Design, shot: Shot | null = null): Summary {
   ready(d); const cs = d.containers, inside = d.rooms.filter(r => !r.outdoor); const has = (t: string) => inside.filter(r => r.type === t).length;
   // Floor area as the trade counts it: the containers' outside footprint on every level, plus any indoor room built between them.
   const covered = (x: number, z: number, y: number) => cs.some(c => !c.open_air && Math.abs(c.y - y) < 1 && x > c.x - 0.06 && x < c.x + cw(c) + 0.06 && z > c.z - 0.06 && z < c.z + cd(c) + 0.06);
-  let between = 0; for (const r of inside) { const y = cs.find(c => c.id === r.c)?.y ?? 0; const [x0, z0, x1, z1] = r.rect, k = 0.1; for (let x = x0 + k / 2; x < x1; x += k) for (let z = z0 + k / 2; z < z1; z += k) if (!covered(x, z, y)) between += k * k; }
-  const area = cs.filter(c => !c.open_air).reduce((s, c) => s + cw(c) * cd(c), 0) + (between > 0.6 ? between : 0);
+  let between = 0; for (const r of [] as DRoom[]) { const y = cs.find(c => c.id === r.c)?.y ?? 0; const [x0, z0, x1, z1] = r.rect, k = 0.1; for (let x = x0 + k / 2; x < x1; x += k) for (let z = z0 + k / 2; z < z1; z += k) if (!covered(x, z, y)) between += k * k; }
+  const area = rectArea(body(d.van.body).plan[0]);
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const c of cs) { [c.x, 0, c.z].forEach((v, i) => lo[i] = Math.min(lo[i], v)); [c.x + cw(c), c.y + H, c.z + cd(c)].forEach((v, i) => hi[i] = Math.max(hi[i], v)); }
   const r2 = (v: number) => Math.round(v * 100) / 100;
   return {
     id: d.id, name: d.name, tagline: d.tagline, description: d.description, order: d.order ?? 0, n: boxes(d).length, n20: boxes(d).filter(c => c.size === 20).length, n40: boxes(d).filter(c => c.size === 40).length, area: r2(area), outdoor: r2((d.decks?.length ? d.decks : d.rooms.filter(r => r.outdoor)).reduce((s, r) => s + rectArea(r.rect), 0)),
     beds: has('bedroom') + has('kids'), baths: has('bath'), sleeps: d.sleeps ?? 0, levels: new Set(cs.map(c => Math.round(c.y / H))).size, size: [r2(hi[0] - lo[0]), r2(hi[2] - lo[2]), r2(hi[1])], cost: d.cost ?? null,
     boxes: cs.filter(c => !c.cell?.n).map(c => ({ x: c.x, y: c.cell?.foot ?? c.y, z: c.z, w: cw(c), d: cd(c), color: c.color ?? d.palette.shell, open: !!c.open_air && !c.store, glass: !!c.link, ...(c.cell ? { h: c.size === 20 ? L20 : L40 } : {}) })), ...hat(d), ...star(d), decks: (d.decks ?? []).map(k => [...k.rect.map(r2), k.y] as [number, number, number, number, number]), shot,
-    store: store(d),
+    store: store(d), gen: body(d.van.body).row.gen, body: d.van.body, row: body(d.van.body).row, use: d.use ?? '', seats: d.seats ?? 2, head: r2(body(d.van.body).head), paint: d.van.paint,
   };
 }
 

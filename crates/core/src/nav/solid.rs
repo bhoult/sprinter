@@ -8,7 +8,11 @@ pub const SOLID: u8 = 0;
 pub const GLASS: u8 = 1; // solid, but one sees through it
 pub const SOFT: u8 = 2; // seen, not bumped into: rugs, curtains, things out of reach
 pub const LIGHT: u8 = 3; // chairs and other low things that people move out of their way: one can pass, but would rather not
-pub const EYE: f32 = 1.42; // of the tour: a level lens at the middle of a container's height keeps walls upright and shows floor and ceiling alike
+const EYE: f32 = 1.42; // of the tour: a level lens at the middle of a container's height keeps walls upright and shows floor and ceiling alike
+thread_local! { static LOW: std::cell::Cell<f32> = const { std::cell::Cell::new(EYE) }; }
+/// Height of the tour's lens over the floor: lower where the roof is too low to stand upright. Each home sets its own when its `Nav` is made.
+pub fn eye_h() -> f32 { LOW.get() }
+pub fn stoop(h: &House) { LOW.set(h.design.containers.iter().filter_map(|c| c.van).filter(|v| !v.cab).map(|v| v.head - 0.30).fold(EYE, f32::min)); }
 pub const BODY: f32 = 0.22; // half the width of a person, a little slim so that doors feel wide
 pub const STEP: f32 = 0.26; // the highest step taken without jumping (stairs are at most 0.21)
 
