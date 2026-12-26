@@ -6,13 +6,11 @@ import type { BiomeDef, Spot } from './biomes/types';
 import { farMesh } from './far';
 import { groundShared, makeGround, MAP_N, NEAR, SNOW, WIDE, type GroundMat, type GroundShared } from './ground';
 import { clamp, fbm, mix, noise, pace, rectDist, smooth } from './noise';
-import { layoutParking, Parked } from '../extras/parking-layout';
-import type { ParkingKind } from '../state';
 import { Plot, Way, wayHome, type Rect } from './plot';
 import type { Relief } from './relief';
 
-/** What the land needs to know besides the home: the place's own picture of it, its water and stones, and what the visitor wants for the cars. */
-export interface Around { parking?: ParkingKind; hero?(): { eye: number[]; look: number[] } | null | undefined; water?(x: number, z: number): number; rocks?(): ArrayLike<number> }
+/** What the land needs to know besides the home: the place's own picture of it, its water and stones. */
+export interface Around { hero?(): { eye: number[]; look: number[] } | null | undefined; water?(x: number, z: number): number; rocks?(): ArrayLike<number> }
 const sizeOf = new Map<string, Record<string, { size?: number[] }>>();
 /** Width and depth of the models, from the list that came with the home. */
 function sizes(h: Home) { const t = h.source?.models; if (!t) return undefined; let m = sizeOf.get(t); if (!m) { sizeOf.clear(); sizeOf.set(t, m = JSON.parse(t)); } return (n: string): [number, number] | null => { const q = m![n]?.size; return q ? [q[0], q[2]] : null; }; }
@@ -75,17 +73,16 @@ export class Terrain {
   }
   private farGeo: THREE.BufferGeometry[] = []; private still: Float32Array | null = null;
   private add(g: THREE.BufferGeometry, name: string) { const q = new THREE.Mesh(g, this.material); q.name = `land:${name}`; q.receiveShadow = name !== 'far'; q.userData = { cat: 'land' }; q.matrixAutoUpdate = false; this.group.add(q); }
-  /** Fit pad, way, painted maps and snow to a home and to the cars' place beside it. */
+  /** Fit pad, way, painted maps and snow to a home. */
   setHome(home: Home | null, o: Around = {}) { for (const m of this.made) m.setHome(home); this.fit(home, o); this.paint(); }
-  /** The first half of setHome: shape of the land, the way, and where the cars stand. */
+  /** The first half of setHome: shape of the land and the way. */
   fit(home: Home | null, o: Around = {}) {
     const p = this.plot = new Plot(home); const P = this.def.pad, S = p.stuff; const moved = P ? p.hi.z - 3.5 : 0; const need: Rect = P ? [Math.min(p.lo.x, ...S.map(r => r[0])) - P.side, p.lo.z - P.back, Math.max(p.hi.x, ...S.map(r => r[2])) + P.side, Math.max(p.hi.z, ...S.map(r => r[3])) + P.front] : [Math.min(-PAD, p.lo.x - 15), Math.min(-PAD, p.lo.z - 15), Math.max(PAD, p.hi.x + 15), Math.max(PAD, p.hi.z + 15)];
     if (Math.abs(moved - this.moved) > 0.01 || need.some((v, i) => Math.abs(v - this.pad[i]) > 0.01)) { this.pad = need; this.moved = moved; for (const _ of this.shaping()); }
     const v = o.hero?.(); if (v) p.hero = { eye: v.eye, look: v.look }; const way = wayHome(this.def.way(p), p.door, this.def.footpath, P ? 1.4 : 4); this.way = new Way(way);
-    if (home && o.parking && o.parking !== 'none') { const l = layoutParking({ plot: p, design: home.design, lo: home.info.lo, hi: home.info.hi, way, level: need, height: (x, z) => this.heightAt(x, z), water: o.water ?? (() => -Infinity), rocks: o.rocks?.() ?? [], size: sizes(home) }, o.parking, this.def.id); if (l) p.park = new Parked(l); }
   }
-  /** Metres from the edge of the way, or of the cars' place if that is nearer. */
-  pathDist(x: number, z: number, far = 8) { const d = this.way.dist(x, z, far), p = this.plot.park; return p ? Math.min(d, p.dist(x, z, far)) : d; }
+  /** Metres from the edge of the way. */
+  pathDist(x: number, z: number, far = 8) { return this.way.dist(x, z, far); }
   private paint() {
     const N = MAP_N, a = this.all, d = this.def, p = this.plot, out = new Float32Array(4); const spot: Spot = { h: 0, plot: p, way: this.way, house: 0, path: 0 };
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (j * N + i) * 4; const x = ((i + 0.5) / N - 0.5) * NEAR, z = ((j + 0.5) / N - 0.5) * NEAR; if (this.still) for (let k = 0; k < 4; k++) out[k] = this.still[o + k]; else out.fill(0); spot.path = this.pathDist(x, z); spot.house = p.dist(x, z); out[0] = spot.path; if (d.paintNear) { spot.h = this.heightAt(x, z); d.paintNear(x, z, out, spot); } a.set(out, o); }
@@ -99,8 +96,7 @@ export class Terrain {
       const o = (2 * N * N + j * N + i) * 4; const x = ((i + 0.5) / N - 0.5) * SNOW, z = ((j + 0.5) / N - 0.5) * SNOW; let house = 1e9, deck = 1e9; for (const r of p.solid) house = Math.min(house, rectDist(x, z, r)); for (const r of p.decks) deck = Math.min(deck, rectDist(x, z, r)); const d = Math.min(house, deck);
       let s = drift![j * N + i]; if (d < 0.25) s *= smooth(-0.55, 0.12, d + 0.12 * noise(x * 1.3, z * 1.3)); // blown a little way under the floor
       if (d < 1.7) { const lee = 0.55 + 0.45 * fbm(x * 0.12 - 7, z * 0.12 + 2, 2) + (z < p.lo.z ? 0.25 : 0); s += clamp(lee) * 0.9 * smooth(1.7, 0.25, d) * smooth(-0.25, 0.1, d); } // drift against the walls
-      let tread = 0; let path = this.way.dist(x, z, 4, q); if (p.park) { const e = p.park.lane(x, z, 4, q2); if (e < path) { path = e; q[0] = q2[0]; q[1] = q2[1]; q[2] = q2[2]; } } if (path < 3.5) { const w = q[2]; if (w > 1) { const c = Math.abs(Math.abs(q[0]) - 0.78), rut = smooth(0.24, 0.12, c + 0.05 * noise(x * 0.9, z * 0.9)); s *= 1 - 0.8 * rut; tread = rut; s += 0.22 * smooth(0.12, 0, Math.abs(c - 0.3)); } else { const e = path + 0.16 * noise(x * 2.2, z * 2.2), t = smooth(0.1, -0.2, e); s = mix(s, 0.32 + 0.16 * noise(x * 3.7, z * 3.7) + 0.12 * noise(x * 9, z * 9), t); tread = t; s += 0.25 * smooth(0.3, 0, Math.abs(e - 0.14)); } }
-      if (p.park) { const k = p.park.snow(x, z, noise(x * 1.7, z * 1.7)); if (k < 1) { s *= k; tread = Math.max(tread, 0.6 * (1 - k)); } }
+      let tread = 0; let path = this.way.dist(x, z, 4, q); if (path < 3.5) { const w = q[2]; if (w > 1) { const c = Math.abs(Math.abs(q[0]) - 0.78), rut = smooth(0.24, 0.12, c + 0.05 * noise(x * 0.9, z * 0.9)); s *= 1 - 0.8 * rut; tread = rut; s += 0.22 * smooth(0.12, 0, Math.abs(c - 0.3)); } else { const e = path + 0.16 * noise(x * 2.2, z * 2.2), t = smooth(0.1, -0.2, e); s = mix(s, 0.32 + 0.16 * noise(x * 3.7, z * 3.7) + 0.12 * noise(x * 9, z * 9), t); tread = t; s += 0.25 * smooth(0.3, 0, Math.abs(e - 0.14)); } }
       a[o] = Math.max(0, s); a[o + 1] = tread; a[o + 2] = 0; a[o + 3] = 0;
     }
   }

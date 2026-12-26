@@ -10,25 +10,24 @@ export type Hour = 'morning' | 'noon' | 'golden' | 'dusk' | 'night';
 export type Mode = 'gallery' | 'tour' | 'walk' | 'orbit' | 'fly';
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 /** Strings of lights outside: none, warm white, or coloured. */ export type Xmas = 'off' | 'warm' | 'colour'; /** How many: along the front; all round with icicles and lit posts; or the yard as well. */ export type XmasLevel = 'low' | 'medium' | 'high';
-/** Where the cars stand: as the design has it, a gravel place, under a roof on posts, or in a closed bay between two 20 ft containers. */ export type ParkingKind = 'none' | 'pad' | 'carport' | 'garage';
-export const XMAS: Xmas[] = ['off', 'warm', 'colour'], XMAS_LEVELS: XmasLevel[] = ['low', 'medium', 'high'], PARKING: ParkingKind[] = ['none', 'pad', 'carport', 'garage'];
+export const XMAS: Xmas[] = ['off', 'warm', 'colour'], XMAS_LEVELS: XmasLevel[] = ['low', 'medium', 'high'];
 /** The light of sky and sun can be made brighter or darker by so many stops. */ export const AMBIENT = 3;
 /** The same list for the tools: tools/places.mjs. */ export const BIOMES: Biome[] = ['forest', 'desert', 'creek', 'meadow', 'lake', 'ozark', 'buffalo', 'aspen', 'redrock'];
 export const HOURS: Hour[] = ['morning', 'noon', 'golden', 'dusk', 'night'];
 /** What an address may say. It can come from anywhere, so nothing else is taken from it. */
-const KNOWN: Record<string, readonly string[]> = { biome: BIOMES, season: ['summer', 'winter'], weather: ['sun', 'cloud', 'rain'], hour: HOURS, mode: ['tour', 'walk', 'orbit', 'fly'], lamps: ['auto', 'on', 'off'], fire: ['auto', 'on', 'off'], quality: ['auto', 'low', 'medium', 'high', 'ultra'], xmas: XMAS, xmasLevel: XMAS_LEVELS, parking: PARKING };
+const KNOWN: Record<string, readonly string[]> = { biome: BIOMES, season: ['summer', 'winter'], weather: ['sun', 'cloud', 'rain'], hour: HOURS, mode: ['tour', 'walk', 'orbit', 'fly'], lamps: ['auto', 'on', 'off'], fire: ['auto', 'on', 'off'], quality: ['auto', 'low', 'medium', 'high', 'ultra'], xmas: XMAS, xmasLevel: XMAS_LEVELS };
 export const known = (k: string, v: string | null): v is string => v !== null && (KNOWN[k]?.includes(v) ?? true);
 
 export interface State {
   design: string | null; biome: Biome; season: Season; weather: Weather; hour: Hour;
   lamps: 'auto' | 'on' | 'off'; fire: 'auto' | 'on' | 'off'; wire: boolean; quality: Quality | 'auto'; mode: Mode;
   /** Colours and materials other than the design's, like "steel-rust,floor-walnut" (house/finishes.ts); '' is as designed. It belongs to the home: another design starts with '' unless it is given along with it. */ finish: string;
-  /** Extras that a visitor adds to any home. They are no part of the design and change nothing in its baked light. */ xmas: Xmas; xmasLevel: XmasLevel; parking: ParkingKind;
+  /** Extras that a visitor adds to any home. They are no part of the design and change nothing in its baked light. */ xmas: Xmas; xmasLevel: XmasLevel;
   /** Light of the sky and the sun, in stops above or below what the hour and the weather give (0). Lamps, fires and Christmas lights keep theirs. */ ambient: number;
 }
 /** Only for tests and thumbnails: pin the camera. Coordinates are world metres. */
 export interface Pin { eye?: [number, number, number]; look?: [number, number, number]; fov?: number }
-export const DEFAULTS: State = { design: null, biome: 'forest', season: 'summer', weather: 'sun', hour: 'morning', lamps: 'auto', fire: 'auto', wire: false, quality: 'auto', mode: 'gallery', finish: '', xmas: 'off', xmasLevel: 'low', parking: 'none', ambient: 0 };
+export const DEFAULTS: State = { design: null, biome: 'forest', season: 'summer', weather: 'sun', hour: 'morning', lamps: 'auto', fire: 'auto', wire: false, quality: 'auto', mode: 'gallery', finish: '', xmas: 'off', xmasLevel: 'low', ambient: 0 };
 
 /** What every module gets to work with. */
 export interface Ctx {

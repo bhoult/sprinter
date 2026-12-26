@@ -1,7 +1,6 @@
 // The house as the land sees it: footprint, front door, the way to it, the view of it.
 import { body } from '../van';
 import type { Home } from '../house/home';
-import type { Parked } from '../extras/parking-layout';
 import { clamp, rectDist } from './noise';
 export type Rect = [number, number, number, number]; // x0 z0 x1 z1
 
@@ -40,7 +39,6 @@ export class Plot {
   /** the home's design */ id = '';
   /** footprints at ground level */ solid: Rect[] = [[-6.1, -1.22, 6.1, 1.22]]; decks: Rect[] = []; /** one slab under the whole home */ slab: Rect | null = null; /** garden furniture */ stuff: Rect[] = [];
   lo = { x: -6.1, z: -1.3 }; hi = { x: 6.1, z: 4 };
-  /** the place for the cars that a visitor has added (extras/parking.ts) */ park: Parked | null = null;
   /** where the way to the front door ends, and the direction it comes from */ door = { x: 0.3, z: 4.8, dx: 0, dz: 1 }; hero = { eye: [9.5, 2.1, 10.5], look: [0.5, 1.6, 0] }; /** so tall that one looks at it from far off */ high = false; /** where its tour begins and ends, for a tall home */ from: [number, number] | null = null;
   constructor(home: Home | null) {
     if (!home) return; const d = home.design; this.id = d.id; const box = (c: any): Rect => { if (c.link) return [c.x, c.z, c.x + c.link[0], c.z + c.link[1]]; const L = c.stand ? 2.896 : c.size === 20 ? 6.058 : 12.192; return c.dir === 'x' ? [c.x, c.z, c.x + L, c.z + 2.438] : [c.x, c.z, c.x + 2.438, c.z + L]; };
@@ -63,10 +61,9 @@ export class Plot {
   /** Distance to the nearest container or deck at ground level; negative inside. */
   dist(x: number, z: number) { let d = 1e9; for (const r of this.solid) d = Math.min(d, rectDist(x, z, r)); for (const r of this.decks) d = Math.min(d, rectDist(x, z, r)); if (this.slab) d = Math.min(d, rectDist(x, z, this.slab) + 0.1); return d; }
   /** The same including garden furniture: what a plant must keep off. */
-  clear(x: number, z: number) { let d = this.dist(x, z); for (const r of this.stuff) d = Math.min(d, rectDist(x, z, r)); return this.park ? Math.min(d, this.park.clear(x, z)) : d; }
+  clear(x: number, z: number) { let d = this.dist(x, z); for (const r of this.stuff) d = Math.min(d, rectDist(x, z, r)); return d; }
   /** 0..1: how much a point lies in the picture between the hero camera and the house (a wedge). */
-  inView(x: number, z: number) { const v = this.before(x, z); return this.park && v < 1 ? Math.max(v, this.park.inView(x, z, this.hero.eye)) : v; }
-  private before(x: number, z: number) {
+  inView(x: number, z: number) {
     const [ex, , ez] = this.hero.eye, [lx, , lz] = this.hero.look; const vx = lx - ex, vz = lz - ez, L = Math.hypot(vx, vz) || 1, px = x - ex, pz = z - ez; const a = (px * vx + pz * vz) / L, b = Math.abs(px * -vz + pz * vx) / L;
     if (a < (this.high ? -8 : -1.5) || a > L + 2) return 0; /* seen from far off, trees at the edge of the picture lean into it as well */ return clamp(1 - (b - ((this.high ? 7 : 1.2) + Math.max(0, a) * (this.high ? 0.6 : 0.42))) / 1.5);
   }
