@@ -6,13 +6,14 @@ from life import wheel
 REG.clear()   # life.py registers its own models
 G = 'lib_steel_galvanized'; K = 'lib_rubber_black'; B = 'lib_steel_black'; PB = 'lib_plastic_black'; PW = 'lib_plastic_white'; BR = 'lib_steel_brushed'; PLY = 'lib_plywood_birch'
 matdef('cable_red', 'a3201b', .5); matdef('hose_blue', '2f6d98', .45); matdef('device_grey', '5c6266', .55); matdef('pv_cell', '0c1322', .16); matdef('insect_net', '23262a', .8, alpha=.34, double=True); matdef('fan_dark', '30353a', .6); matdef('lid_smoke', '34383b', .22); matdef('emit_led', '66e39a', emit=3.); matdef('rope_orange', 'c8622a', .85); matdef('webbing', '26282b', .92)
-WEB = 'webbing'; RED = 'cable_red'; LEAN = .176; AWG = -2.31   # AWG: the ground under the awning, 1.95 below its front bar
+WEB = 'webbing'; RED = 'cable_red'; LEAN = .176; AWG = -2.31   # AWG: the ground under the awning, 1.95 below the front edge of its cloth
 H = lambda w: (-w / 2, w / 2)
 def bx(x, y, z): f = lambda q: q if isinstance(q, tuple) else H(q); return tuple(zip(f(x), f(y), f(z)))
+# The net's own depth is .06 plus the lean; the helmet in it needs the .21.
 SIZE = dict(v_step_2=bx(.62, (0, .487), (0, .52)), v_step_3=bx(.62, (0, .61), (0, .78)), v_fan=bx(.42, (-.03, 0), .42), v_fan_out=bx(.60, (0, .20), .48), v_rack_300=bx(3.0, (0, .16), 1.36), v_rack_400=bx(4.0, (0, .16), 1.36),
   v_solar_175=bx(1.48, (0, .035), .67), v_deck_120=bx(1.20, (0, .03), 1.30), v_ac_roof=bx(.98, (0, .23), .66), v_dish_flat=bx(.59, (0, .04), .38), v_awning_300=bx(3.0, (AWG, .14), (0, 2.30)), v_awning_case_300=bx(3.0, (0, .14), (0, .13)),
   v_ladder_rear=bx(.36, (0, 1.75), (0, .10)), v_carrier_box=bx(.80, (0, .62), (0, .36)), v_carrier_bike=bx(1.75, (0, 1.05), (0, .50)), v_electric_80=bx(.80, (0, .62), (0, .42)), v_tank_80=bx(.90, (0, .42), (0, .36)), v_garage_slide=bx(1.15, (0, .34), 1.05),
-  v_heater_vent=bx(.12, (0, .12), (0, .05)), v_gear_net_90=bx(.90, (0, .60), (0, .06 + .60 * LEAN)), v_surfboards=bx(2.10, (-.30, 0), .55), v_skis=bx(1.80, (0, .30), .30), v_dog_bed_80=bx(.80, (0, .22), .55), v_lantern_puck=bx(.07, (-.008, 0), .07),
+  v_heater_vent=bx(.12, (0, .12), (0, .05)), v_gear_net_90=bx(.90, (0, .60), (0, .21)), v_surfboards=bx(2.10, (-.30, 0), .55), v_skis=bx(1.80, (0, .30), .30), v_dog_bed_80=bx(.80, (0, .22), .55), v_lantern_puck=bx(.07, (-.008, 0), .07),
   v_camp_set=bx(1.6, (0, .84), 1.2), v_outdoor_shower=bx(.20, (0, .30), (0, .12)))
 def gear(cat, anchor='floor', tags='', tints=None, same=None, **k):
     """Register a model; the function only adds the parts. same: materials that are drawn as another one here, to stay within six per model."""
@@ -83,9 +84,9 @@ def steps(m, D, tops):
     fl = round(top + tops[0], 3); m.meta['treads'] = [[y] + [round(c, 4) for q in p for c in q] for y, p in st]; m.meta['steps'] = [dict(y=y, poly=[[round(c, 4) for c in q] for q in p]) for y, p in st]
     path = [[0, 0, round(D + .30, 3)]] + [[0, y, round(D - i * (d + g) - d / 2, 3)] for i, y in enumerate(tops)] + [[0, fl, -.30]]
     m.meta.update(rise=top, footprint=[-W / 2, 0, W / 2, D], entry=path[0], exit=path[-1], entryDir=[0, -1], exitDir=[0, -1], path=path, width=W, run=D, note='Under a sliding door: back at z=0, down towards +Z.')
-@gear('stairs', 'floor', 'steps entry outside aluminium', proxy=300, top=.487)
+@gear('stairs', 'wall', 'steps entry outside aluminium', proxy=300, top=.487)
 def v_step_2(m): steps(m, .52, [.243, .487])
-@gear('stairs', 'floor', 'steps entry outside aluminium', proxy=400, top=.61)
+@gear('stairs', 'wall', 'steps entry outside aluminium', proxy=400, top=.61)
 def v_step_3(m): steps(m, .78, [.203, .407, .61])
 
 # ---- roof
@@ -188,9 +189,9 @@ def leadbar(m, z, y):
     for s in (-1, 1): m.extrude(rpoly([(z, y), (z + .034, y, .012), (z + .050, y + .030, .02), (z + .050, y + .066, .014), (z + .040, y + .082, .008), (z, y + .082, .004)], 0, 3), .026, PB, 'x', at=(-W / 2 if s < 0 else W / 2 - .026, 0, 0), b=.003)
 @gear('awning', 'wall', 'shade outside closed', tints={'b': '#3b3e41', 'c': '#5f7068'}, proxy=200, extra=dict(note='The awning rolled in. Origin at the middle of its lower back edge.'))
 def v_awning_case_300(m): cassette(m, False); leadbar(m, .080, .004)
-@gear('awning', 'wall', 'shade outside', tints={'a': '#e6dfd0', 'b': '#3b3e41', 'c': '#5f7068'}, proxy=420, extra=dict(ground=AWG, note='Origin at the middle of the lower back edge of the case; the feet of the legs are at y=-2.31, 1.95 below the front bar.'), same={G: BR, B: PB})
+@gear('awning', 'wall', 'shade outside', tints={'a': '#e6dfd0', 'b': '#3b3e41', 'c': '#5f7068'}, proxy=420, extra=dict(ground=AWG, note='Origin at the middle of the lower back edge of the case; the feet of the legs are at y=-2.31, 1.95 below the front edge of the cloth, which slopes 12 degrees.'), same={G: BR, B: PB})
 def v_awning_300(m):
-    cassette(m, True); zf, yf = 2.245, -.40; leadbar(m, zf, yf); a = Vec((0, .100, .080)); b = Vec((0, yf + .076, zf + .004)); W = 2.90
+    cassette(m, True); zf, yf = 2.245, -.437; leadbar(m, zf, yf); a = Vec((0, .100, .080)); b = Vec((0, yf + .076, zf + .004)); W = 2.90
     f = lambda x: lambda u, v: (x[0] + (x[1] - x[0]) * u, a.y + (b.y - a.y) * v - .022 * sin(pi * v) - .003 * sin(pi * v) * cos((x[0] + (x[1] - x[0]) * u) * 9), a.z + (b.z - a.z) * v)
     n = 7; p = W / (n + (n - 1) * .42); x = -W / 2
     for i in range(2 * n - 1): q = p if i % 2 == 0 else p * .42; g = f((x, x + q)); m.grid(lambda u, v: g(u, 1 - v), 2, 9, 'lib_linen@c' if i % 2 == 0 else 'lib_linen@a', thick=.0016, ang=70); x += q
@@ -313,7 +314,7 @@ def v_tank_80(m):
     HB = 'hose_blue'; cable(m, [(cx + w / 2 - .004, .055, .10), (.235, .055, .115), (.258, .072, .125), (.272, .093, .128), (.280, .095, .105)], .0085, HB, 8); cable(m, [(.280, .095, .036), (.262, .10, .026), (.246, .16, .030), (.250, .29, .050), (.275, .302, .066), (.31, .302, .068)], .0085, HB, 8); cable(m, [(.400, .302, .068), (.425, .302, .070), (.432, .33, .068), (.430, .40, .060), (.430, .418, .060)], .0085, HB, 8)
     m.cyl(.018, .016, PB, cx + w / 2 - .003, .055, .10, seg=12, axis='x'); [m.lathe([(.0095, -.004), (.0105, -.004), (.0105, .004), (.0095, .004)], BR, 12, at=p) for p in ((.250, .20, .036), (.432, .345, .066))]; loom(m, [(cx + .16, .386, .11), (cx + .17, .404, .10), (cx + .22, .404, .07), (cx + .30, .39, .035), (cx + .36, .36, .03)], .013); cable(m, [(X + .08, .10, .06), (.435, .13, .035), (.44, .22, .022), (.436, .30, .02)], .003, RED); cable(m, [(X + .08, .09, .06), (.442, .12, .035), (.446, .22, .022), (.442, .30, .02)], .003)
 matdef('tank_white', 'dfe3e2', .42)
-@gear('energy', 'wall', 'heating vent inside', proxy=60)
+@gear('energy', 'wall', 'heating vent inside', proxy=200)
 def v_heater_vent(m):
     with m.at(T(0, .06, 0), R('X', 90)):
         m.lathe([(.0600, 0), (.0600, .005), (.0575, .009), (.0480, .014), (.0445, .014), (.0445, .004)], PB, 36, ang=40); m.lathe([(.0460, .0145), (.0452, .0155), (.0440, .0145)], BR, 36, ang=80); m.lathe([(.044, .003), (0, .003)], 'fan_dark', 28)
@@ -433,7 +434,7 @@ def v_dog_bed_80(m):
         with m.at(T(x, .098, z), R('Y', a)): m.cushion(L, .078, .078, C, 0, 0, 0, r=.036, crown=.0, n=9)
     m.grid(lambda u, v: (bc - .06 + .27 * u + .012 * sin(v * 7), .137 + .007 * sin(u * 9 + v * 3) - .018 * abs(2 * v - 1) ** 3 + .004 * sin(v * 17), bz + .17 - .25 * v), 12, 12, 'lib_knit@b', thick=.007, ang=70)
     hx = cx + .045; zz = zf + t; m.box(.034, .050, .003, B, cx, .082, zz + .0015, b=.001); m.tube(fillet([(cx, .075, zz + .002), (cx, .062, zz + .009), (cx, .070, zz + .012), (cx, .082, zz + .0115)], .006, 3), .003, B, seg=6); strap(m, spline([(cx, .074, zz + .007), (cx + .018, .060, zz + .006), (cx + .030, .035, zz + .005), (cx + .012, .020, zz + .005), (cx - .018, .022, zz + .006), (cx - .030, .042, zz + .007), (cx - .012, .066, zz + .008), (cx, .075, zz + .0075)], 4), .009, RED, up=(0, 1, 0), t=.002); [m.screw(cx + s * .011, .098, zz + .003, .003, .001, BR) for s in (-1, 1)]
-@gear('lighting', 'ceiling', 'recessed spot inside', proxy=12, lights=[{'p': [0, -.012, 0], 'lm': 180, 'k': 2900, 'type': 'spot', 'dir': [0, -1, 0], 'cone': 100}])
+@gear('lighting', 'ceiling', 'recessed spot inside', proxy=200, lights=[{'p': [0, -.012, 0], 'lm': 180, 'k': 2900, 'type': 'spot', 'dir': [0, -1, 0], 'cone': 100}])
 def v_lantern_puck(m):
     with m.at(R('X', 180)): m.lathe([(.035, 0), (.035, .0025), (.0335, .0055), (.0300, .0078), (.0275, .0080), (.0262, .0060), (.0262, .0035)], BR, 40, ang=50); m.lathe([(.0262, .0045), (.018, .0056), (0, .0062)], 'emit_panel', 32, ang=60)
 def camp_chair(m):
