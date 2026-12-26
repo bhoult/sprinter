@@ -6,7 +6,7 @@
 | `p_tall` | 6 ft 1 in = 1.8542 m | the same |
 | `p_lab` | 110 lb = 49.9 kg, 25 in = 0.635 m at the withers | volume of the mesh, 50 litres at 1 kg per litre (`dog.py` prints it) |
 
-The breed standard wants 22 1/2 to 24 1/2 in and 65 to 80 lb for a male, so a Labrador of 110 lb is a big, heavy one. His height is our choice, his weight was given.
+The breed standard wants 22 1/2 to 24 1/2 in and 65 to 80 lb for a male, so a Labrador of 110 lb is a big, heavy one. Its height is our choice, its weight was given.
 
 ```
 assets-src/people/get.sh                                   # MakeHuman's data, CC0, into assets-src/cache/mh

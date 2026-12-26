@@ -25,15 +25,15 @@ function path(w: Way | null): number[][] { const t = w?.tour as { duration: numb
 export function arrange(home: Home, where: People, way: number[][], ground: (x: number, z: number) => number): Figure[] {
   if (where === 'off' || !home.design.van) return []; const b = body(home.design.van.body), at = new Places(new Plan(home), home), out: Figure[] = [], taken: [number, number, number][] = [];
   const hero = home.design.hero?.eye ?? [5, 1.5, 5], clear = (x: number, z: number, r: number) => taken.every(q => Math.hypot(q[0] - x, q[1] - z) > q[2] + r), passed = (x: number, z: number, r: number) => way.some(w => w[1] > 0.4 && Math.hypot(w[0] - x, w[2] - z) < r + 0.42);
-  const side = b.width / 2, [d0, d1] = b.door;
-  /** The best place outside: close to the van, a step to the front of the sliding door. */
+  const side = b.width / 2, [d0, d1] = b.door, to = hero[0] < -1 ? -1 : 1, edge = to > 0 ? d1 : d0; /* on the side of the door from which the van is first seen */
+  /** The best place outside: close to the van, a step beside the sliding door. */
   const outside = (who: Who, dx: number, dz: number) => {
-    const dog = who === 'p_lab', half = dog ? SIZE.stand[0] : 0, r = dog ? SIZE.stand[1] : SIZE[who][0], yaw0 = dog ? -Math.PI / 2 + 0.35 : 0; let best: { x: number; z: number; c: number } | null = null;
+    const dog = who === 'p_lab', half = dog ? SIZE.stand[0] : 0, r = dog ? SIZE.stand[1] : SIZE[who][0], yaw0 = dog ? to * (-Math.PI / 2 + 0.35) : 0; let best: { x: number; z: number; c: number } | null = null;
     for (let x = -b.length / 2 - 0.4; x <= b.length / 2 + 0.6; x += 0.1) for (let z = side + r + 0.12; z < side + 3.2; z += 0.1) {
       if (x > d0 - 0.15 && x < d1 + 0.1 + r && z < side + 1.6 || !clear(x, z, dog ? 0.62 : r + 0.04) || passed(x, z, dog ? 0.5 : r) || free(at, x, z, yaw0, half, r, ground(x, z), dog ? 0.8 : 1.9) < 0.06) continue;
-      const c = Math.abs(x - (d1 + dx)) + Math.abs(z - side - dz) * 1.4; if (!best || c < best.c) best = { x, z, c };
+      const c = Math.abs(x - (edge + to * dx)) + Math.abs(z - side - dz) * 1.4; if (!best || c < best.c) best = { x, z, c };
     }
-    if (!best) return; taken.push([best.x, best.z, dog ? 0.62 : r + 0.04]); const to = Math.atan2(hero[0] - best.x, hero[2] - best.z); out.push({ who, pose: 'stand', p: V(best.x, ground(best.x, best.z), best.z), yaw: dog ? yaw0 : to * 0.75, inside: false });
+    if (!best) return; taken.push([best.x, best.z, dog ? 0.62 : r + 0.04]); const look = Math.atan2(hero[0] - best.x, hero[2] - best.z); out.push({ who, pose: 'stand', p: V(best.x, ground(best.x, best.z), best.z), yaw: dog ? yaw0 : look * 0.75, inside: false });
   };
   if (where === 'outside') { outside('p_tall', 1.0, 0.42); outside('p_short', 1.62, 0.42); outside('p_lab', 2.45, 0.6); return out; }
   // inside: the shorter one on the turned front seat, the taller one on their feet if the ceiling allows it, the dog on the floor

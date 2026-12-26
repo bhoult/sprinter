@@ -8,6 +8,7 @@ The plans are drawn from the same design file you walk through, each time you op
 |---|---|
 | G1 | The van from its door side, all sheets, order of work, what is dangerous |
 | A1 to A3 | Floor plan, inside views of both sides, the maker's figures of this body |
+| A4 | Who fits: people of 5 ft 4 in and 6 ft 1 in under the ceiling and in the longest bed, a 110 lb Labrador on the floor |
 | H1 to H3 | Holes in the skin: side windows, roof, floor and doors, each with its place from the rear edge; one list of all |
 | B1 | Floor, walls and roof layer by layer |
 | R1 | What stands on the roof, where, and its weight against what the roof may carry |
