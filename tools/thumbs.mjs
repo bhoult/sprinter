@@ -23,5 +23,5 @@ let bad = 0; const per = every ? 15 : 6; for (let i = 0; i < jobs.length; i += p
   }
   const err = said.split('\n').filter(l => /^\[(pageerror|error|shot failed)/.test(l)); if (err.length) { console.log(err.slice(0, 6).join('\n')); if (part.every(j => !existsSync(`${T}/${j.name}.webp`))) break; }
 }
-const live = new Set(ids); for (const f of readdirSync(T)) { const id = f.replace(/(@[a-z]+-[a-z]+)?(-s|-l)?\.(webp|json)$/, ''); if (!id.startsWith('place-') && !live.has(id)) rmSync(`${T}/${f}`); }
+const live = new Set(ids); for (const f of readdirSync(T)) { const own = f.replace(/(@[a-z]+-[a-z]+)?\.(webp|json)$/, ''), id = live.has(own) ? own : own.replace(/(-s|-l)$/, ''); /* a van's own name may end in -s */ if (!id.startsWith('place-') && !live.has(id)) rmSync(`${T}/${f}`); }
 spawnSync('node', ['tools/design-index.mjs'], { stdio: 'inherit' }); process.exit(bad ? 1 : 0);
