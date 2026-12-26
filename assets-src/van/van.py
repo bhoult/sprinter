@@ -94,6 +94,7 @@ def van(design):
             if v.get('rear_glass'): lf = minus(lf, prism(rr(*q, .06), 'z', -L - .4, -L + .4)); m.add_object(moved(both(film, prism(rr(q[0] - .01, q[1] - .01, q[2] + .01, q[3] + .01, .06), 'z', -L - .3, -L + .3)), *M), 'glass_tint', yup=True, ang=30)
             m.add_object(moved(soft(lf, .005, 1), *M), P, yup=True, ang=38); card = both(minus(solidbody(g, r, L, .043), solidbody(g, r, L, .058)), prism(rr(*sorted((s * .05, s * (rw - .06)))[:1], .03 - drop, sorted((s * .05, s * (rw - .06)))[1], .70, .05), 'z', -L - .3, -L + .3)); m.add_object(moved(card, *M), 'car_card', yup=True, ang=38)
     for l in lens: put(l, 'glass_lamp')
+    for l in lp: put(minus(both(both(S1, l), prism(PLANBACK(g, .112), 'y', -.5, 1.)), prism(PLANBACK(g, .102), 'y', -.6, 1.1)), 'car_dark')
     for t in tails: put(soft(t, .004, 1), 'car_tail')
     # what one sees through grille and lamps
     m.stack.append(T(0, Y, L / 2)); ga = {3: (-.02, .37), 2: (.12, .42), 1: (-.06, .23)}[g]; gw = {3: 1.10, 2: 1.08, 1: .94}[g]; dz = {3: .012, 2: .03, 1: .04}[g]; m.box(gw + .1, ga[1] - ga[0] + .02, .02, 'car_dark', 0, (ga[0] + ga[1]) / 2, -.125, b=.002)
@@ -112,7 +113,7 @@ def van(design):
     m.box(.024, .034, .20, P if g == 3 else 'car_trim', -(wide + .062), .47, z1 - .16 - sw - .015, b=.010)   # of the open sliding door
     m.box(.030, .026, L + z0 - .42, 'car_dark', -(wide - .055 if g > 1 else wide - .03), ry, (z0 - .04 - L + .42) / 2, b=.004)   # its rail
     if v.get('rear_open') is not True: m.box(.17, .05, .026, 'car_trim', .15, .30 if g > 1 else .36, -L + .098 if g > 1 else -L + .035, b=.010); [m.box(.05, .09, .04, 'car_trim', s * (rw + .035), y, -L + .15 if g > 1 else -L + .08, b=.008) for s in (-1, 1) for y in (.35, 1.05)]
-    m.box(.42, .025, .03, 'car_tail', 0, head - (.10 if r == 's' else .13), -L + (.222 if g > 1 else .15), b=.006)
+    m.box(.42, .025, .03, 'car_tail', 0, head - (.10 if r == 's' else .13), -L + (.200 if g > 1 else .112), b=.006)
     m.box(1.35, .03, L - .8, 'car_dark', 0, -.33, -L / 2, b=.004); m.cyl(.045, .5, 'car_disc', -.55, -.36, -L + .8, seg=14) if False else None
     m.stack.pop(); tx = [b['track'][0] / 2000, b['track'][1] / 2000]; wy = rad_ - .012
     for s in (-1, 1):

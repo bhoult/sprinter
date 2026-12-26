@@ -21,6 +21,7 @@ export class Body {
   /** finished floor over the ground */ get deck() { return this.floor + DECK; }
   /** finished floor to finished ceiling */ get head() { return this.clear - DECK - LID; }
   /** half the finished width between the upright parts of the walls */ get half() { return this.inner / 2 - SKIN; }
+  /** Half the outside width at a height above the finished floor. */ skin(y: number) { const w = this.width / 2, v = y + DECK - this.drop; return v < 0.55 ? w - 0.02 : Math.max(0.5, w - 0.02 - 0.146 * (v - 0.55)); }
   get high() { return this.row.roof === 'super high'; }
   /** Half the finished width at a height above the finished floor. */
   wall(y: number) { const S = this.section; for (let i = 0; i + 1 < S.length; i++) if (y <= S[i + 1][1]) { const [a, b] = [S[i], S[i + 1]]; return a[0] + (b[0] - a[0]) * Math.min(1, Math.max(0, (y - a[1]) / (b[1] - a[1]))); } return S.at(-1)![0]; }

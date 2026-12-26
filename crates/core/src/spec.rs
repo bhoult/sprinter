@@ -268,6 +268,8 @@ pub struct Design {
     #[serde(default)] pub order: i32,
     #[serde(default)] pub cost: Option<[u32; 2]>, // rough build cost range in thousands of USD
     pub palette: Palette,
+    #[serde(rename = "use", default, skip_serializing_if = "String::is_empty")] pub purpose: String, // what the build is meant for
+    #[serde(default)] pub seats: u32,
     #[serde(default)] pub containers: Vec<Container>,
     #[serde(default, skip_serializing_if = "Option::is_none")] pub van: Option<crate::van::Van>,
     #[serde(default)] pub openings: Vec<Opening>,
