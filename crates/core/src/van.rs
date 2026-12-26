@@ -23,7 +23,7 @@ pub struct Van {
 pub struct VanWindow { pub side: Side, pub span: [f32; 2], pub y: [f32; 2] } // south: the sliding door's side; span in world x; y above the finished floor
 
 #[derive(Deserialize)]
-struct Row { id: String, #[serde(rename = "gen")] era: u8, length: f32, wheelbase: f32, height: f32, clear: f32, width: f32, inner: f32, arches: f32, front: f32, floor: f32, load: f32, start: f32, roof: String, slider: [f32; 2], rear: [f32; 2], tyre: [f32; 2], drive: String }
+struct Row { id: String, #[serde(rename = "gen")] era: u8, length: f32, wheelbase: f32, height: f32, clear: f32, width: f32, inner: f32, arches: f32, front: f32, floor: f32, start: f32, roof: String, slider: [f32; 2], rear: [f32; 2], tyre: [f32; 2], drive: String }
 #[derive(Deserialize)]
 struct Table { bodies: Vec<Row> }
 /// One van body in metres. Heights are above the ground, `clear` is between bare floor and bare roof.

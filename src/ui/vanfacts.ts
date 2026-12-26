@@ -4,7 +4,7 @@ import { ft2, ftin, m2, type Design, type Summary } from './summary.ts';
 export const lb = (kg: number) => `${Math.round(kg / 0.45359237 / 10) * 10}`.replace(/(\d)(?=(\d{3})+$)/g, '$1,') + ' lb', mm = (v: number) => `${ftin(v / 1000)} (${v.toLocaleString('en-US')} mm)`;
 export const genName = (g: number) => { const e = GENS[String(g) as '1']; return `${e.name}, ${e.years}`; };
 /** "144 in, high roof" */
-export const short = (s: { row: Row }) => { const r = s.row; return `${r.size.replace(' extended', ' extended')} in, ${r.roof} roof`; };
+export const short = (s: { row: Row }) => { const r = s.row; return `${r.size.replace(/^(\d+)/, '$1 in')}, ${r.roof} roof`; };
 export const makeup = (s: { row: Row }) => { const r = s.row; return `Sprinter ${bodyName(r).replace(',', ' in,').replace(' extended in,', ' in extended,')}, ${r.years}`; };
 export const sleepsText = (s: { sleeps: number; seats: number }) => `Sleeps ${s.sleeps}, seats ${s.seats}`;
 const has = (d: Design, r: RegExp) => (d.items ?? []).some(i => r.test(i.m));

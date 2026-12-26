@@ -6,7 +6,7 @@ export type Wish = Pick<State, 'design' | 'biome'> & Partial<Pick<State, 'season
 const wait = (ms = 0) => new Promise<void>(f => setTimeout(f, ms)), CALM = 700;
 
 export class Warmup {
-  /** a phone: battery, memory and data count for more than the first seconds */ private touch = matchMedia('(pointer: coarse)').matches; private touched = performance.now(); private turn = 0; done = ''; private wish: Wish = { design: 'c2-20-ell', biome: 'forest', season: 'summer', weather: 'sun', hour: 'noon' };
+  /** a phone: battery, memory and data count for more than the first seconds */ private touch = matchMedia('(pointer: coarse)').matches; private touched = performance.now(); private turn = 0; done = ''; private wish: Wish = { design: 'vs30-144-h', biome: 'forest', season: 'summer', weather: 'sun', hour: 'noon' };
   constructor(private app: App) { for (const e of ['pointerdown', 'wheel', 'scroll', 'touchmove', 'keydown', 'resize']) addEventListener(e, () => { this.touched = performance.now(); }, { passive: true, capture: true }); void this.run(); }
   /** Not on test pages that measure something else, or where data are dear. */
   static wanted() { const q = new URLSearchParams(location.search); return q.has('warm') || !(navigator.webdriver || q.has('ui') || q.has('noui') || (navigator as any).connection?.saveData); }

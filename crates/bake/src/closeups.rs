@@ -93,13 +93,13 @@ pub fn run() {
 mod tests {
     use super::*;
     use container_core::nav::path::Move;
-    /// Through these poses (seconds, x, z, yaw in degrees) at eye height in the Family Tee.
+    /// Through these poses (seconds, x, z, yaw in degrees) at eye height in the 144 in van with the high roof: a wardrobe stands on the passenger side of the aisle.
     fn found(way: &[[f32; 4]]) -> Vec<Episode> {
-        std::env::set_current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../..")).unwrap(); let (n, px) = load(&fs::read_to_string("designs/c3-40-tee.json").unwrap()).unwrap();
-        let end = way.last().unwrap()[0]; let k = (0..=(end / 0.1) as usize + 3).map(|i| { let t = (i as f32 * 0.1).min(end); let j = way.iter().rposition(|w| w[0] <= t).unwrap().min(way.len() - 2); let (a, b) = (way[j], way[j + 1]); let f = (t - a[0]) / (b[0] - a[0]); let l = |c: usize| a[c] + (b[c] - a[c]) * f; [l(1), 2.04, l(2), l(3).to_radians(), 0.0, 62.0, 1.0] }).collect();
-        episodes("tee", &n, &px, &Tour { mv: Move { k }, ..Tour::default() }, NEAR, false)
+        std::env::set_current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../..")).unwrap(); let (n, px) = load(&fs::read_to_string("designs/vs30-144-h.json").unwrap()).unwrap();
+        let end = way.last().unwrap()[0]; let k = (0..=(end / 0.1) as usize + 3).map(|i| { let t = (i as f32 * 0.1).min(end); let j = way.iter().rposition(|w| w[0] <= t).unwrap().min(way.len() - 2); let (a, b) = (way[j], way[j + 1]); let f = (t - a[0]) / (b[0] - a[0]); let l = |c: usize| a[c] + (b[c] - a[c]) * f; [l(1), 2.15, l(2), l(3).to_radians(), 0.0, 62.0, 1.0] }).collect();
+        episodes("van", &n, &px, &Tour { mv: Move { k }, ..Tour::default() }, NEAR, false)
     }
-    #[test] fn a_post_in_front_of_the_lens_is_found() { let e = found(&[[0.0, 0.23, 0.03, -95.0], [2.0, 0.23, 0.03, -95.0]]); assert!(e.len() == 1 && e[0].share > 0.4 && e[0].what.starts_with("steel"), "{:?}", e.iter().map(|e| &e.what).collect::<Vec<_>>()); }
-    #[test] fn a_glance_at_it_is_not() { assert!(found(&[[0.0, 0.23, 0.03, 90.0], [1.0, 0.23, 0.03, 90.0], [1.01, 0.23, 0.03, -95.0], [1.4, 0.23, 0.03, -95.0], [1.41, 0.23, 0.03, 90.0], [3.0, 0.23, 0.03, 90.0]]).is_empty()); }
-    #[test] fn nor_is_walking_through_a_door() { assert!(found(&[[0.0, 5.4, 1.2, 180.0], [3.0, 5.4, 3.9, 180.0]]).is_empty()); }
+    #[test] fn a_wardrobe_in_front_of_the_lens_is_found() { let e = found(&[[0.0, -1.06, 0.1, 180.0], [2.0, -1.06, 0.1, 180.0]]); assert!(e.len() == 1 && e[0].share > 0.4 && e[0].what.starts_with("v_wardrobe"), "{:?}", e.iter().map(|e| (&e.what, e.share)).collect::<Vec<_>>()); }
+    #[test] fn a_glance_at_it_is_not() { assert!(found(&[[0.0, -1.06, 0.1, -90.0], [1.0, -1.06, 0.1, -90.0], [1.01, -1.06, 0.1, 180.0], [1.4, -1.06, 0.1, 180.0], [1.41, -1.06, 0.1, -90.0], [3.0, -1.06, 0.1, -90.0]]).is_empty()); }
+    #[test] fn nor_is_climbing_in() { assert!(found(&[[0.0, 0.0, 3.0, 0.0], [3.0, 0.0, 0.45, 0.0]]).is_empty()); }
 }

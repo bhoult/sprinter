@@ -56,7 +56,7 @@ fn stairs(n: &Nav) {
 
 /// A place may show a home from its own side, far out over a creek: the tour begins and ends there, clears the bank and the water, and is otherwise as good.
 #[test] fn a_far_hero_view() {
-    for (id, json) in designs().into_iter().filter(|d| ["c1-40-longhouse", "c3-20-court", "c5-40-cantilever"].contains(&d.0.as_str())) { let mut n = build(&json).unwrap(); let own = n.hero(); let c = (n.h.lo + n.h.hi) * 0.5; let near = n.tour().mv.duration();
+    for (id, json) in designs().into_iter().filter(|d| ["vs30-144-h", "t1n-118-s", "ncv3-170-h"].contains(&d.0.as_str())) { let mut n = build(&json).unwrap(); let own = n.hero(); let c = (n.h.lo + n.h.hi) * 0.5; let near = n.tour().mv.duration();
         for turn in [0.0f32, 1.1, 2.6] { let d = glam::Quat::from_rotation_y(turn) * Vec3::new(own.p.x - c.x, 0.0, own.p.z - c.z).normalize(); let eye = Vec3::new(c.x, 0.0, c.z) + d * 34.0; let k = 121; // the creek: 1.5 m deep, 14 to 20 m out; beyond it the far bank
             n.g = Ground { half: 60.0, n: k, h: (0..k * k).map(|i| { let p = Vec3::new((i % k) as f32 - 60.0, 0.0, (i / k) as f32 - 60.0); let a = (p - Vec3::new(c.x, 0.0, c.z)).dot(d); if (14.0..20.0).contains(&a) { -1.2 } else if a > 20.0 { 0.03 * (a - 20.0) } else { 0.0 } }).collect() };
             n.view = Some((eye + Vec3::Y * 2.1, Vec3::new(c.x, 1.6, c.z), 28.0)); let t = n.tour(); let r = measure(&n, &t); println!("{id} from {:.0} m, turned {turn}: {:.0} s (near {near:.0}), clearance {:.2}, out {:.2} m/s, turn {:.0}, ends off {:.3}, {} stops", eye.distance(Vec3::new(c.x, 0.0, c.z)), r.time, r.clear, r.fast_out, r.turn.to_degrees(), r.ends, t.stops.len());

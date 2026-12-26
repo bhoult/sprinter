@@ -2,6 +2,7 @@
 // decks and the posts of a porch. The front first, then what the hero view sees. The shapes follow crates/core/src/outside.rs and shell.rs (roof_h, roof_t, gutter, rail, steel).
 import * as THREE from 'three';
 import type { Home } from '../house/home';
+import { body } from '../van';
 
 const H = 2.896, W = 2.438, V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 /** A straight string. `out` is the way it faces (level), `back` how far behind it a wall stands (99: none), `sag` how deep it hangs between two clips, `clip` the distance of the clips. */
@@ -83,9 +84,15 @@ export class Plan {
     } return res;
   }
   private pool?: { runs: Run[]; rails: Run[]; others: Run[]; ridges: Run[] };
+  /** A van has no eaves: strings run along both edges of its roof, across the tail and over the windscreen, and at the greatest along its flanks too. */
+  private van(): { runs: Run[]; rails: Run[]; others: Run[]; ridges: Run[] } {
+    const b = body((this.home.design.van as { body: string }).body), y = b.head - 0.12, Y = b.deck + y, w = b.skin(y) + 0.015, x0 = -b.length / 2 + 0.24, x1 = b.x(2.3), low = 0.42, run = (a: THREE.Vector3, e: THREE.Vector3, out: THREE.Vector3, score: number): Run => ({ a, b: e, out, kind: 'box', back: 0.1, sag: 0.008, clip: 0.3, score });
+    const side = (s: number, h: number, k: number) => { const z = s * (b.skin(h) + 0.015); return run(V(x0, b.deck + h, z), V(h > 1 ? x1 : b.door[0] - (s > 0 ? b.door[1] - b.door[0] + 0.06 : 0), b.deck + h, z), V(0, 0, s), k); }; void w;
+    return { runs: [side(1, y, 5), run(V(x0 - 0.03, Y, -w + 0.12), V(x0 - 0.03, Y, w - 0.12), V(-1, 0, 0), 3), side(-1, y, 2)], rails: [], others: [side(-1, low, 0.4)], ridges: [] };
+  }
   /** Every line where a string could hang, each with its worth; `others` are rails that nobody sees from the front. */
   private every() {
-    if (this.pool) return this.pool; const eye = this.hero, seen = (r: Run) => { const m = r.a.clone().lerp(r.b, 0.5); return r.out.dot(eye.clone().sub(m).setY(0).normalize()); };
+    if (this.pool) return this.pool; if (this.home.design.van) return this.pool = this.van(); const eye = this.hero, seen = (r: Run) => { const m = r.a.clone().lerp(r.b, 0.5); return r.out.dot(eye.clone().sub(m).setY(0).normalize()); };
     const score = (r: Run) => (r.out.z > 0.5 ? 3 : r.out.z < -0.5 ? -1.2 : 0.6) + (r.kind === 'rake' ? 0.6 : 0) + 2 * Math.max(0, seen(r)) + (r.kind === 'rail' ? -0.3 : 0);
     const others: Run[] = [], rails = this.railLines().flatMap(({ l, own }) => { const r: Run = { ...l, back: 99, score: 0 }; r.score = score(r); if (!(r.score > 0.9) && !this.solid(r.a.clone().lerp(r.b, 0.5)) && own) others.push(r); return r.score > 0.9 && !this.solid(r.a.clone().lerp(r.b, 0.5)) && own ? [r] : []; });
     const small = (r: any) => this.roofs.some(o => o !== r && o.y < r.y + 0.4 && within(o.rect, r.rect[0], r.rect[1], 0.05) && within(o.rect, r.rect[2], r.rect[3], 0.05) && r.y < under(o, (r.rect[0] + r.rect[2]) / 2, (r.rect[1] + r.rect[3]) / 2) + 1.6); // a lantern or a second skin on a roof

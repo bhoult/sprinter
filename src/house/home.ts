@@ -42,7 +42,7 @@ export class Home {
     h.relate(JSON.parse(models)); own(h.mats); h.makeRooms(); h.finishes = new Finishes(h.design, h.info, h.rooms); h.structure(core.vertices(), core.indices()); core.free(); h.veil = new Veil(h.info.panes, shared.indoor); h.group.add(h.veil.mesh);
     const have = JSON.parse(models), names = [...new Set(h.info.items.map(i => i.m))], good = names.filter(n => have[n]); h.missing = names.filter(n => !have[n]); if (h.missing.length) console.warn(`no model yet: ${h.missing.join(', ')}`);
     const light = h.startWorker(id, design, sets, models); light.catch(() => {}); /* it is waited for further down */ let done = 0; const loaded = new Map<string, THREE.Object3D>(); await Promise.all(good.map(async n => { try { loaded.set(n, (await loadGLB(`models/${n}.glb`)).scene); } catch (e) { console.warn(`model ${n}: ${e}`); } progress(0.1 + 0.6 * ++done / good.length); }));
-    own(h.mats); h.info.items.forEach((it, i) => { const o = loaded.get(it.m); if (o) h.place(it, i, o, have[it.m]); }); own(null); await h.join(); await libraryReady(); refreshMaterials(); progress(0.85); await light; progress(1);
+    own(h.mats); h.info.items.forEach((it, i) => { const o = loaded.get(it.m); if (o) h.place(it, i, o, have[it.m]); if (o && h.design.van && it.m.startsWith('van_') && !it.m.startsWith('van_cab')) h.veil.fit(o, new THREE.Matrix4().fromArray(it.mat), h.design.van.body, true); }); own(null); await h.join(); await libraryReady(); refreshMaterials(); progress(0.85); await light; progress(1);
   }
   /** Which lamp belongs to which item (the generator lists them item by item), which doors lead outside. */
   private relate(models: any) {

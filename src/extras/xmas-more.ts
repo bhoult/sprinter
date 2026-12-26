@@ -1,6 +1,7 @@
 // What medium and high add to the Christmas lights of xmas.ts: icicles under the eaves, frames round doors and windows, and in the yard lights along the path, trees made of nothing but
 // light, and deer of bent wire. Only shapes and places are worked out here, as bulbs on wires; xmas.ts makes them shine.
 import * as THREE from 'three';
+import { body } from '../van';
 import type { World } from '../world/world';
 import type { Home } from '../house/home';
 import { under, type Plan, type Run } from './xmas-route';
@@ -32,6 +33,7 @@ export function icicles(out: Shape, plan: Plan, r: Run): number {
 export interface Frame { pts: THREE.Vector3[]; out: THREE.Vector3; front: boolean }
 /** Round every door and window in an outside wall of a container, on its casing. Round and pointed ones are left as they are. */
 export function frames(plan: Plan, home: Home): Frame[] {
+  if (home.design.van) { /* round the open sliding door, on the skin in front of it and on the leaf behind it */ const b = body((home.design.van as { body: string }).body), [x0, x1, h] = b.door, at = (x: number, y: number, o: number) => new THREE.Vector3(x, b.deck + y, b.skin(y) + o); return [{ pts: [at(x1 + 0.05, 0.06, 0.02), at(x1 + 0.05, h * 0.5, 0.02), at(x1 + 0.05, h + 0.02, 0.02), at(x0 - 0.04, h - 0.02, 0.10), at(x0 - 0.04, h * 0.5, 0.10), at(x0 - 0.04, 0.06, 0.10)], out: new THREE.Vector3(0, 0, 1), front: true }]; }
   const res: Frame[] = [], M = 0.075, d = home.design as any; const N: Record<string, [number, number]> = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
   for (const o of d.openings ?? []) {
     if (o.type === 'open' || o.type === 'garage' || /arched|round|clerestory|barn/.test(o.style ?? '')) continue; const b = plan.boxes.find(q => q.id === o.c), n = N[o.side]; if (!b || b.link || b.c.stand || !n || b.c.doors === o.side) continue;

@@ -7,6 +7,7 @@ const D = Math.PI / 180, ASPECT = 16 / 10, /* as in camera/track.ts and the gall
 export interface Found extends View { /** shares of the picture: the home's width, the water's area */ home: number; wet: number; turned: number; score: number }
 export function bankView(o: Bank): Found | null {
   const cx = (o.lo[0] + o.hi[0]) / 2, cz = (o.lo[2] + o.hi[2]) / 2; const own = Math.atan2(o.eye[0] - o.look[0], o.eye[2] - o.look[2]); let best: Found | null = null;
+  /* a van is short: a longer lens, and it fills more of the picture than a house would */ const van = Math.hypot(o.hi[0] - o.lo[0], o.hi[2] - o.lo[2]) < 10, SHARE = van ? [0.66, 0.60, 0.72] : [0.52, 0.47, 0.57], LEAST = Math.tan((van ? 8 : 11) * D), [SMALL, BIG, WANT, LONG] = van ? [0.54, 0.78, 0.66, 0.165] : [0.44, 0.6, 0.52, 0.23];
   const top = new Float32Array(AZ), seg: number[][] = Array.from({ length: AZ }, () => []);
   for (const turn of [0, -5, 5, -10, 10, -16, 16, -22, 22, -30, 30]) {
     const a = own + turn * D, dx = Math.sin(a), dz = Math.cos(a); let crossed = false, since = 0;
@@ -21,12 +22,12 @@ export function bankView(o: Bank): Found | null {
           const b = toHome + mid + ((i + 0.5) / AZ - 0.5) * 62 * D, sx = Math.sin(b), sz = Math.cos(b); let m = -1.5; const list = seg[i]; list.length = 0;
           for (let d = 0.8; d < FAR; d += 0.25 + d * 0.012) { const px = x + sx * d, pz = z + sz * d; const w = o.water(px, pz), isWet = w > -99; const h = isWet ? w : o.ground(px, pz) + 0.12; const e = (h - ey) / d; if (e > m) { if (isWet) list.push(m, e); m = e; } } top[i] = m;
         }
-        for (const share of [0.52, 0.47, 0.57]) {
-          const T = Math.min(Math.tan(17 * D), Math.max(Math.tan(11 * D), half / share / ASPECT)), home = half / (T * ASPECT); if (home < 0.44 || home > 0.6) continue;
+        for (const share of SHARE) {
+          const T = Math.min(Math.tan(17 * D), Math.max(LEAST, half / share / ASPECT)), home = half / (T * ASPECT); if (home < SMALL || home > BIG) continue;
           for (const at of [0.05, 0.18, 0.31, 0.44, 0.56]) { // where the middle of the home sits above the picture's middle, in half heights
             const pitch = (o.lo[1] * 0.5 + o.hi[1] * 0.5 - ey) / dist - at * T; const roof = ((o.hi[1] - ey) / (dist - 4) - pitch) / T; if (roof > 0.8) continue;
             let area = 0; for (let i = 0; i < AZ; i++) { const q = Math.tan(((i + 0.5) / AZ - 0.5) * 62 * D) / (T * ASPECT); if (Math.abs(q) > 1) continue; const dq = 62 * D / AZ / (T * ASPECT) / 2; for (let k = 0; k < seg[i].length; k += 2) { const lo = Math.max(-1, (seg[i][k] - pitch) / T), hi = Math.min(1, (seg[i][k + 1] - pitch) / T); if (hi > lo) area += (hi - lo) / 2 * dq; } }
-            const short = Math.max(0, 0.105 - area) + Math.max(0, area - 0.18); const score = short * 14 + Math.abs(turn) * 0.022 + Math.abs(home - 0.52) * 3 + Math.max(0, up - 2.3) * 0.22 + Math.max(0, at - 0.12) * 1.6 + dist * 0.004 + Math.max(0, 0.23 - T) * 12; // a very long lens flattens the place
+            const short = Math.max(0, 0.105 - area) + Math.max(0, area - 0.18); const score = short * 14 + Math.abs(turn) * 0.022 + Math.abs(home - WANT) * 3 + Math.max(0, up - 2.3) * 0.22 + Math.max(0, at - 0.12) * 1.6 + dist * 0.004 + Math.max(0, LONG - T) * 12; // a very long lens flattens the place
             if (!best || score < best.score) { const b = toHome + mid, R = dist; best = { eye: [x, ey, z], look: [x + Math.sin(b) * R, ey + pitch * R, z + Math.cos(b) * R], fov: 2 * Math.atan(T) / D, home, wet: area, turned: turn, score }; }
           }
         }

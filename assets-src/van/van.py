@@ -62,7 +62,8 @@ def van(design):
     else: grille = mirror([(0, -.08), (.42, -.08), (.47, -.03), (.52, .18), (.49, .235), (0, .25)]); lamp = [(.535, .02), (.62, -.005), (1.0, .06), (1.0, .345), (.90, .335), (.64, .25), (.555, .20)]; lz = -.60
     gr = prism(rpoly(ccw(grille), .02, 2), 'z', -.16, .3); beside = {3: [(.3, -.2), (-.40, -.2), (-.42, .30), (-.62, .54), (-.62, .7), (.3, .7)], 2: [(.3, -.2), (-.40, -.2), (-.43, .16), (-.60, .36), (-.80, .57), (-.80, .7), (.3, .7)], 1: [(.3, -.3), (-.35, -.3), (-.37, .05), (-.50, .33), (-.50, .5), (.3, .5)]}[g]
     def lampshape(d=0.): k = prism(rpoly(shrink(ccw(beside), d) if d else ccw(beside), .02, 2), 'x', -1.3, 1.3); return [both(prism(rpoly(shrink(ccw([(s * x, y) for x, y in lamp]), d) if d else ccw([(s * x, y) for x, y in lamp]), .025, 3), 'z', lz, .3), k) for s in (-1, 1)]
-    lp = lampshape(); grdeep = both(whole, gr); lens = [both(minus(whole, S1), l) for l in lp]; back1, back2 = solidbody(g, r, L, .095), solidbody(g, r, L, .105); lampdeep = [minus(both(whole, l), back2) for l in lp]
+    lp = lampshape(); grdeep = gr; lens = [both(minus(whole, S1), l) for l in lp]; inward = lambda d: moved(solidbody(g, r, L), T(0, 0, -d), Matrix.Diagonal(((wide - d) / wide, 1, 1, 1)));   # the body drawn inwards by d at front and sides, without the folds an offset of the outline gets in its corners
+    back1, back2 = inward(.095), inward(.105); lampdeep = [minus(l, back2) for l in lp]   # past the skin on purpose: faces that lie on each other leave slivers
     ty0, ty1 = {3: (.10, .72), 2: (.10, .74), 1: (.04, .50)}[g]; tl = [prism(rpoly(ccw([(s * .895, ty0), (s * 1.1, ty0), (s * 1.1, ty1), (s * .905, ty1 - .02)]), .02, 2), 'z', -L - .1, -L + (.30 if g > 1 else .20)) for s in (-1, 1)]; tails = [both(minus(whole, solidbody(g, r, L, .03)), t) for t in tl]
     opening = [prism(door, 'x', -1.4, -.45)] + ([prism(back, 'z', -L - .3, -L + .30)] if v.get('rear_open') else [])
     shell = minus(body, *opening, *cuts, *pw, prism(ws, 'z', *wz), grdeep, *lampdeep, *tl)
@@ -96,7 +97,7 @@ def van(design):
             if v.get('rear_glass'): lf = minus(lf, prism(rr(*q, .06), 'z', -L - .4, -L + .4)); m.add_object(moved(both(film, prism(rr(q[0] - .01, q[1] - .01, q[2] + .01, q[3] + .01, .06), 'z', -L - .3, -L + .3)), *M), 'glass_tint', yup=True, ang=30)
             m.add_object(moved(soft(lf, .005, 1), *M), P, yup=True, ang=17); card = both(minus(solidbody(g, r, L, .043), solidbody(g, r, L, .058)), prism(rr(*sorted((s * .05, s * (rw - .06)))[:1], .03 - drop, sorted((s * .05, s * (rw - .06)))[1], .70, .05), 'z', -L - .3, -L + .3)); m.add_object(moved(card, *M), 'car_card', yup=True, ang=17)
     for l in lens: put(l, 'glass_lamp')
-    for l, k in zip(lp, lampshape(.007)): put(both(minus(solidbody(g, r, L, .012), solidbody(g, r, L, .110)), minus(l, minus(k, back1))), 'car_dark')
+    for l, k in zip(lp, lampshape(.007)): put(both(minus(solidbody(g, r, L, .012), inward(.112)), minus(l, minus(k, back1))), 'car_dark')
     for t in tails: put(soft(t, .004, 1), 'car_tail')
     # what one sees through grille and lamps
     m.stack.append(T(0, Y, L / 2)); ga = {3: (-.02, .37), 2: (.12, .42), 1: (-.06, .23)}[g]; gw = {3: 1.10, 2: 1.08, 1: .94}[g]; dz = {3: .012, 2: .03, 1: .04}[g]; m.box(gw + .1, ga[1] - ga[0] + .02, .02, 'car_dark', 0, (ga[0] + ga[1]) / 2, -.125, b=.002)

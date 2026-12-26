@@ -1,4 +1,4 @@
-// The building plans of one home without the 3D view, for pictures and checks: plans.html?d=vs30-144-h [&no=C1,S1: only these sheets] [&print: as from the printer] [&night] [&place=hillside]
+// The building plans of one home without the 3D view, for pictures and checks: plans.html?d=vs30-144-h [&no=C1,S1: only these sheets] [&print: as from the printer] [&night] [&place=creek]
 import '../style.css';
 import { context, layOut } from '../plans/index';
 import { ready, summary, type Design } from '../ui/summary';

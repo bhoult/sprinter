@@ -1,4 +1,4 @@
-//! Things that must hold for any arrangement of containers: every file in designs/ and in crates/core/tests/designs/ is built and looked over with rays.
+//! Things that must hold for any arrangement of boxes, which the vans share their walls, doors and light with: every file in crates/core/tests/designs/ is built and looked over with rays. The vans themselves: vans.rs.
 //! Uses its own small library, so that it does not depend on which models are finished. Set HOUSE=part-of-a-name to try one, VERBOSE=1 to see where rays go astray.
 use container_core::{bvh::Bvh, gi::Rng, house::*, mesh::*, spec::*};
 use glam::{Mat4, Vec3};
@@ -8,7 +8,7 @@ fn library() -> Library { Library::parse(include_str!("textures.json"), include_
 /// All designs that parse; an author's half-written file is the checker's business, not this test's.
 fn designs() -> Vec<(String, Design)> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")); let only = std::env::var("HOUSE").unwrap_or_default(); let mut out = vec![];
-    for dir in [root.join("tests/designs"), root.join("../../designs")] { let Ok(es) = fs::read_dir(dir) else { continue }; let mut es: Vec<_> = es.filter_map(|e| Some(e.ok()?.path())).filter(|p| p.extension().is_some_and(|x| x == "json") && p.file_stem().is_some_and(|s| s != "index" && s.to_string_lossy().contains(&only))).collect(); es.sort();
+    for dir in [root.join("tests/designs")] { let Ok(es) = fs::read_dir(dir) else { continue }; let mut es: Vec<_> = es.filter_map(|e| Some(e.ok()?.path())).filter(|p| p.extension().is_some_and(|x| x == "json") && p.file_stem().is_some_and(|s| s != "index" && s.to_string_lossy().contains(&only))).collect(); es.sort();
         for p in es { let n = p.file_stem().unwrap().to_string_lossy().to_string(); match fs::read_to_string(&p).map_err(|e| e.to_string()).and_then(|t| Design::parse(&t)) { Ok(d) => out.push((n, d)), Err(e) => { assert!(!n.starts_with("t-"), "{n}: {e}"); println!("{n}: {e}"); } } } }
     assert!(!out.is_empty()); out
 }
@@ -80,7 +80,7 @@ fn look(n: &str, h: &House, tris: &[[Vec3; 3]], what: &dyn Fn(u32) -> (String, b
         for o in p.openings.iter().filter(|o| o.sill < 0.01 && matches!(o.kind, PartKind::Door | PartKind::Pocket | PartKind::Barn | PartKind::Glass)) { let s = [o.span[0].min(o.span[1]), o.span[0].max(o.span[1])]; if s[1] - s[0] < 0.1 { continue; } let (mut wide, mut high) = ([f32::MAX, f32::MIN], 0.0f32); // reach across the line and height of what lies fixed in the doorway
             for (k, b) in &h.b.parts { if k.mover >= 0 || k.cat != "trim" { continue; } for v in b.pos.chunks_exact(3) { let (a, e) = if along_x { (v[0], v[2] - q) } else { (v[2], v[0] - q) }; let y = v[1] - c.floor(); let ends = (a - s[0]).abs() < 0.001 || (a - s[1]).abs() < 0.001; if (ends || a > s[0] + 0.06 && a < s[1] - 0.06) /* the edge of a stair well may touch the door post */ && e.abs() < 0.03 && y > -0.001 && y < 0.1 && k.tint.as_deref() != Some("#ece8e0") { wide = [wide[0].min(e), wide[1].max(e)]; high = high.max(y); } } }
             n += 1; assert!(wide[1] - wide[0] > 0.039 && wide[1] - wide[0] < 0.061 && high > 0.002 && high < 0.006, "{name}: {:?} at {s:?} in the wall at {q}: {wide:?} wide, {high} high", o.kind); } } }
-    assert!(n > 40, "only {n} doors seen");
+    assert!(n > 2, "only {n} doors seen");
 }
 #[test] fn the_longest_name_colours_a_model() {
     let mut d = designs().into_iter().find(|(n, _)| n == "t-stairs").unwrap().1; let t = |c: &str| BTreeMap::from([("a".to_string(), c.to_string())]); d.palette.item_tints = BTreeMap::from([("stair_".into(), t("#111111")), ("stair_spiral".into(), t("#222222"))]); let h = build(&d, &library());
@@ -130,7 +130,7 @@ fn look(n: &str, h: &House, tris: &[[Vec3; 3]], what: &dyn Fn(u32) -> (String, b
                 if got { through += 1; } else { shut += 1; } if got != want { bad.push(format!("{n}: {} {} at u {u:.3} v {v:.3} ({w:.3}): {}", b.id, fc.face, if got { "open, but not on the list" } else { "listed, but closed" })); } } } }
         // every pipe that goes through a roof or a floor has its hole, right in the middle
         for it in h.items.iter().filter(|i| i.m == "flue_1m") { let m = Mat4::from_cols_array(&it.mat); let (a, z) = (m.transform_point3(Vec3::ZERO), m.transform_point3(Vec3::Y)); for c in d.containers.iter().filter(|c| c.link.is_none() && a.x > c.x && a.x < c.x1() && a.z > c.z && a.z < c.z1()) { let b = p.boxes.iter().find(|b| b.id == c.id).unwrap(); for (name, y) in [("roof", c.y + H - 0.03), ("floor", c.y + 0.02)] { if y < a.y || y > z.y + 0.001 { continue; } let (u, v) = if c.dir == Dir::X { (a.x - c.x, c.z1() - a.z) } else { (a.z - c.z, a.x - c.x) }; if !b.faces.iter().find(|f| f.face == name).unwrap().cuts.iter().any(|q| q.kind == "flue" && ((q.clear[0] + q.clear[2]) as f32 / 2.0 - u).abs() < 0.002 && ((q.clear[1] + q.clear[3]) as f32 / 2.0 - v).abs() < 0.002) { bad.push(format!("{n}: a flue through the {name} of {} without a hole", b.id)); } } } } }
-    assert!(through > 3000 && shut > 20000 && cuts > 300, "{through} {shut} {cuts}"); let k = bad.len(); bad.truncate(40); assert!(bad.is_empty(), "{k}\n{}", bad.join("\n"));
+    assert!(through > 3000 && shut > 20000 && cuts > 100, "{through} {shut} {cuts}"); let k = bad.len(); bad.truncate(40); assert!(bad.is_empty(), "{k}\n{}", bad.join("\n"));
 }
 fn ci(d: &Design, c: &Container) -> usize { d.containers.iter().position(|k| k.id == c.id).unwrap() }
 /// No line to cut runs through a corner post or a rail, and cuts in one wall stay apart. Where a design's own opening stands in a post, the home is named here until its design is put right.
@@ -157,7 +157,7 @@ fn ci(d: &Design, c: &Container) -> usize { d.containers.iter().position(|k| k.i
             if !d.containers.iter().any(|b| (b.y - c.y).abs() < 0.1 && { let q = b.inner(); o.x > q[0] + 0.02 && o.x < q[2] - 0.02 && o.z > q[1] + 0.02 && o.z < q[3] - 0.02 }) { continue; }
             for s in [1.0f32, -1.0] { let dir = if dx { Vec3::X * s } else { Vec3::Z * s }; let Some(m) = wall.closest(o, dir, 30.0) else { continue }; let e = o + dir * m.t; let (v, u) = if dx { (e.x as f64, e.z as f64) } else { (e.z as f64, e.x as f64) }; let near = |x: f64| (v - x).abs() < 0.036; let i = 1 - k; if m.t > 13.0 || !d.containers.iter().any(|b| (b.y - c.y).abs() < 0.1 && { let q = b.inner(); u > q[i] as f64 && u < q[i + 2] as f64 && v > q[k] as f64 - 0.12 && v < q[k + 2] as f64 + 0.12 }) { continue; } across += 1;
                 let known = p.parts.iter().any(|w| same(w.y0, c.floor() as f64) && if (w.along == Dir::X) != dx { u > w.a - 0.01 && u < w.b + 0.01 && (near(w.q - w.t / 2.0) || near(w.q + w.t / 2.0)) } else { (u - w.q).abs() < w.t / 2.0 + 0.036 }) || d.containers.iter().any(|b| (b.y - c.y).abs() < 0.1 && { let q = b.inner(); let o = [b.x, b.z, b.x1(), b.z1()]; near(q[k] as f64) || near(q[k + 2] as f64) || (v > o[k] as f64 - 0.1 && v < q[k] as f64) || (v < o[k + 2] as f64 + 0.1 && v > q[k + 2] as f64) }); if !known { bad.push(format!("{n}: in {} a wall at {e:.3} is not on the list", r.name)); } } } } } }
-    assert!(solid > 20000 && open > 2000 && across > 2000, "{solid} {open} {across}"); let k = bad.len(); bad.truncate(40); assert!(bad.is_empty(), "{k}\n{}", bad.join("\n"));
+    assert!(solid > 1000 && open > 500 && across > 1000, "{solid} {open} {across}"); let k = bad.len(); bad.truncate(40); assert!(bad.is_empty(), "{k}\n{}", bad.join("\n"));
 }
 /// Writes the cut lists of all homes for the checks of the drawings (tools/plans.mts): PLANS=folder cargo test ... --test house cut_lists -- --ignored
 #[test] #[ignore] fn cut_lists() { let models = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../public/assets/models/index.json")).unwrap(); let lib = Library::parse("{}", &models).unwrap(); let dir = std::env::var("PLANS").unwrap(); fs::create_dir_all(&dir).unwrap(); for (n, d) in designs() { if !n.starts_with("t-") { fs::write(format!("{dir}/{n}.json"), serde_json::to_string(&container_core::plan::plan(&d, &lib)).unwrap()).unwrap(); } } }
