@@ -130,14 +130,14 @@ def v_seat_cab():
     with s.at(T(.13, .30, f + .20)): s.tube([(0, 0, 0), (0, .004, .05), (.03, .004, .06)], .005, BLK, 6)
     with s.at(T(0, .372, .045)): s.cush('', .335, .47, .138, r=.045, n=(6, 7, 2), crown=(.002, .012, .010), corner=.06, rec=False, seed=1)
     for k in (-1, 1):
-        with s.at(T(k * .203, .355, .040), R('Z', 5 * k)): s.cush('', .088, .50, .172, M2, r=.040, n=(2, 7, 2), crown=(.006, .010, .008), corner=.04, rec=False, seed=2)
+        with s.at(T(k * .200, .368, .034), R('Z', 7 * k), R('X', -2)): s.cush('', .080, .47, .146, M2, r=.036, n=(2, 7, 2), crown=(.006, .010, .010), corner=.036, rec=False, seed=2)
     with s.at(T(0, .43, -.152), R('X', -8)):   # the back, leaning
         s.box(.42, .58, .056, BLK, 0, .27, -.036, b=.024)
         with s.at(T(0, .02, -.010), R('X', 90), T(0, 0, -.28)): s.cush('', .315, .56, .098, r=.042, n=(5, 7, 2), crown=(.002, .006, .020), corner=.07, rec=False, seed=3)
         for k in (-1, 1):
             with s.at(T(k * .190, .02, -.012), R('Y', -12 * k), R('X', 90), T(0, 0, -.27)): s.cush('', .100, .54, .130, M2, r=.045, n=(2, 7, 2), crown=(.004, .010, .010), corner=.05, rec=False, seed=4)
             s.cyl(.0065, .12, STEEL, k * .055, .56, .012, 8)
-        with s.at(T(0, .612, -.022), R('X', 90), T(0, 0, -.0775)): s.cush('', .275, .158, .100, r=.044, n=(5, 4, 2), crown=(.006, .006, .014), corner=.065, rec=False, seed=5)
+        with s.at(T(0, .600, -.022), R('X', 90), T(0, 0, -.0775)): s.cush('', .275, .158, .100, r=.044, n=(5, 4, 2), crown=(.006, .006, .014), corner=.065, rec=False, seed=5)
     for k in (-1, 1):   # arm rests, folded down
         x = k * .238; s.cyl(.026, .034, BLK, x - .017, .672, -.150, 16, axis='x', b=.004); s.beam((x, .668, -.150), (x, .662, .150), .024, .022, BLK, b=.006)
         with s.at(T(x, .668, .020)): s.cush('', .062, .34, .052, M2, r=.024, n=(1, 6, 1), crown=(.001, .004, .005), corner=.028, rec=False, seam=False, seed=6)

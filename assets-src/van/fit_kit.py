@@ -27,13 +27,14 @@ def edge_texture():
         for j in range(k):
             s = (line * .012 + rg.normal(0, .008, W)) if long else rg.normal(0, .045, W); g = .72 if j in (0,) else 1; px[i * k + j] = (base * g)[None] + s[:, None]
     return png('van_ply_edge', px)
+matdef('screen_monitor', '0b0d10', rough=.15)
 matdef('black_glass', '17191b', rough=.2)
 
 class Fit(Model):
     def __init__(s, name, category, tags, size, wall=True, tints=None, lights=None, proxy=450, top=None, anchor='floor', box=True, over=None, extra=None, seed=1):
         """size: (x, y, z) of the table; wall: back at z = 0, else the footprint is centred; box: outside size must come out of the cut parts; over: {'+y': 'tap'}: what may stand out of the table's box."""
         super().__init__(name, category, anchor=anchor, tags=['van', *tags], tints=tints, lights=lights, proxy=proxy, top=top, extra=extra, seed=seed)
-        s.size, s.wall, s.isbox, s.over = size, wall, box, over or {}; s.cuts, s.hard, s.steps, s.pal = [], {}, [], []; MATDEF.pop('props', None)
+        s.size, s.wall, s.isbox, s.over = size, wall, box, over or {}; s.cuts, s.hard, s.steps, s.pal, s.keeps = [], {}, [], [], []; MATDEF.pop('props', None)
         if EDGE not in MATDEF: matdef(EDGE, 'c9ac7c', rough=.62, tex=edge_texture())
     # ---- materials: a tuple (face, rim, axis) splits an extrusion; '#rrggbb' is a swatch of the model's one small colour chart
     def mesh(s, V, F, mat, **k):
@@ -71,6 +72,9 @@ class Fit(Model):
         d = dict(name=name, mat=cut, t=q(t), qty=1, outline=ol, holes=hs, grain=grain, edges=list(edges));
         if note: d['note'] = note
         s.cuts.append((d, s.stack[-1].copy(), axis, (x0, y0), at))
+    def keep(s, name, poly, y0, y1):
+        """Room that a bought part (sink, cooktop) needs below the worktop: the check lets no cut part into it."""
+        s.record(name, 'y', poly, y0, y1 - y0, 'keep'); s.keeps.append(s.cuts.pop())
     def hw(s, name, n=1): s.hard[name] = s.hard.get(name, 0) + n
     def step(s, text): text in s.steps or s.steps.append(text)
     def alu(s, name, p, q, note=None, mat=STEEL):
@@ -146,9 +150,9 @@ class Fit(Model):
         i0, i1 = -W / 2 + P15, W / 2 - P15; s.ply('Bottom', 'y', box4(i0, bk, i1, BD), k, edges=['front'], grain='x')
         if tall: s.ply('Top panel', 'y', box4(i0, bk + zb(U), i1, BD), U - P15, edges=['front'], grain='x')
         elif rails:
-            for z in (bk, BD - .06): s.ply('Top rail', 'y', box4(i0, z, i1, z + .06), U - P15, grain='x', edges=['front'])
-        for x in xs[1:-1]: s.ply('Divider', 'x', [(bk, k + P15), (BD, k + P15), (BD, U - P15)] + ([(bk + zb(U - P15), U - P15), (bk, 1.)] if U > 1 else [(bk, U - P15)]), x - P15 / 2, edges=['front'])
-        s.step('Cut all parts, label them with their letters and round every edge that stays visible with a 2 mm bit.'); s.step('Glue and screw the bottom {Bottom} ' + ('and the top panel {Top panel} ' if tall else 'and the top rails {Top rail} ' if rails else '') + 'between the sides {Side}' + (', then slide in and screw the dividers {Divider}.' if len(cols) > 1 else '.'))
+            s.ply('Top rail', 'y', box4(i0, BD - .06, i1, BD), U - P15, grain='x', edges=['front']); s.ply('Back rail', 'z', box4(i0, U - .08, i1, U), bk, grain='x')
+        for x in xs[1:-1]: s.ply('Divider', 'x', [(bk, k + P15), (BD, k + P15), (BD, U - P15)] + ([(bk + zb(U - P15), U - P15), (bk, 1.)] if U > 1 else [(bk + P15, U - P15), (bk + P15, U - .08), (bk, U - .08)] if rails else [(bk, U - P15)]), x - P15 / 2, edges=['front'])
+        s.step('Cut all parts, label them with their letters and round every edge that stays visible with a 2 mm bit.'); s.step('Glue and screw the bottom {Bottom}' + (' and the top panel {Top panel} ' if tall else ', the front rail {Top rail} and the upright back rail {Back rail} ' if rails else ' ') + 'between the sides {Side}' + (', then slide in and screw the dividers {Divider}.' if len(cols) > 1 else '.'))
         out = []; boards = []
         for i, (w, cells) in enumerate(cols):
             x0, x1 = xs[i], xs[i + 1]; a = x0 + (P15 if i == 0 else P15 / 2); b = x1 - (P15 if i == len(cols) - 1 else P15 / 2); lo, hi = k + (.0015 if kick else .0035), U - (.0015 if topped and not tall else 0); free = hi - lo - sum(c[1] or 0 for c in cells); sh = free / max(1, sum(c[1] is None for c in cells)); y1 = hi
@@ -166,7 +170,7 @@ class Fit(Model):
         if kick: s.ply('Kick board', 'z', box4(i0, 0, i1, KICK), BD - KICKZ - P12, P12, 'ply12', BLK, grain='x', rim=BLK); s.step('Fix the kick board {Kick board} behind the toe notch.')
         dr = False
         for kind, a, b, y0, y1, x0, x1, c in out:
-            if kind == 'drawer': s.drawer(x0, x1, a, b, y0, y1, zf, BD - bk, *c[2:]); dr = True
+            if kind == 'drawer': s.drawer(x0, x1, a, b, y0, y1, zf, BD - bk - (P15 if rails and not tall else 0), *c[2:]); dr = True
             elif kind == 'door':
                 s.front('Door', x0, x1, y0, y1, zf, c[2]); s.hw('Concealed hinge, 110 degrees', 2 if y1 - y0 < .9 else 3); s.hw('Push latch for a finger hole, 15 mm front')
                 if y1 - y0 > .5: s.ply('Loose shelf', 'y', box4(a + .001, bk + .002 + zb((y0 + y1) / 2 + .02), b - .001, BD - .03), (y0 + y1) / 2, P12, 'ply12', grain='x', edges=['front'], show=False)
@@ -205,7 +209,7 @@ class Fit(Model):
                     with s.at(R('Y', 45 + 90 * a)): s.tube(fillet([(.098, 0, 0), (.098, .026, 0), (.022, .026, 0)], .008, 2), .0032, BLK, 6)
                 s.tube([(.098 * cos(q * pi / 8), .003, .098 * sin(q * pi / 8)) for q in range(16)], .0032, BLK, 5, closed=True)
             s.cyl(.015, .018, STEEL, x + (-.045, .045)[i], y + .006, z + d / 2 - .035, 14, b=.002)
-        s.hw('Two-burner gas cooktop with glass plate, 480 x 320 mm'); s.hw('Gas locker connection with shut-off valve')
+        s.keep('cooktop body', rect(.45, .29, .02, 2, x, z), y - .065, y - TOPT); s.hw('Two-burner gas cooktop with glass plate, 480 x 320 mm'); s.hw('Gas locker connection with shut-off valve')
     # ---- output
     def letters(s):
         """Equal parts become one entry; letters follow the building order."""
@@ -265,6 +269,10 @@ def check(s):
             if i == j or np.any(np.minimum(B[i][1], B[j][1]) - np.maximum(B[i][0], B[j][0]) < .0016): continue
             k = isin((Q @ frame(f, True).T)[:, :3], f[0], 1.6).sum()
             if k > 2: hit.add(tuple(sorted((d['name'], f[0]['name']))))
+    for e in s.keeps:
+        d = e[0]; o = np.array(d['outline'], float); g = np.stack(np.meshgrid(np.linspace(1, o[:, 0].max() - 1, 40), np.linspace(1, o[:, 1].max() - 1, 40), np.linspace(1.6, d['t'] - 1.6, 12)), -1).reshape(-1, 3); g = g[isin(g, d)]; Q = np.c_[g, np.ones(len(g))] @ frame(e).T
+        for f in s.cuts:
+            if isin((Q @ frame(f, True).T)[:, :3], f[0], .5).any(): hit.add((d['name'], f[0]['name']))
     bad += [f'{x} runs into {y}' for x, y in sorted(hit)]; return bad, got
 def finish():
     """Merge the cut lists of what was built into vans/cuts.json and print what is wrong."""
