@@ -37,5 +37,5 @@ export function extrasPicker(set: (c: Partial<Extras>) => void, dim: (stops: num
   const plain = h('button', { type: 'button', class: 'text', onclick: () => { range.value = '0'; tell(); set({ ambient: 0 }); range.focus(); } }, 'Back to normal') as HTMLButtonElement;
   const ambient = h('div', { class: 'ambient' }, h('div', { class: 'top' }, h('label', { for: 'ambient' }, 'Ambient light'), plain), range, h('div', { class: 'ends', 'aria-hidden': 'true' }, h('span', null, 'Darker'), h('span', null, 'Brighter')));
   const note = h('p', { class: 'fine', hidden: true }); const show = (s: Extras) => { xmas.value = s.xmas; much.value = s.xmasLevel; many.hidden = s.xmas === 'off'; what.textContent = WHAT[s.xmasLevel]; parking.value = s.parking; if (!held) { range.value = String(s.ambient); tell(); } }; show(first);
-  return { el: h('div', { class: 'extras' }, ambient, xmas, many, parking, note), note, show };
+  return { el: h('div', { class: 'extras' }, ambient, xmas, many, note), note, show };
 }

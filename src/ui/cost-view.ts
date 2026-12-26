@@ -17,7 +17,7 @@ export const priceOf = (s: Summary): [number, number] | null => s.est?.[region()
 export const priceText = (s: Summary) => { const p = priceOf(s); return p ? span(p) : ''; };
 export const priceTitle = () => `An estimate, not a quote. Prices for: ${REGION[region()]}`;
 /** Budgets of the gallery: up to so many dollars, by the middle of the range. */
-export const BUDGETS = [200000, 300000, 400000, 600000];
+export const BUDGETS = [75000, 100000, 150000, 200000];
 export const within = (s: Summary, budget: number) => { const p = priceOf(s); return !budget || !!p && (p[0] + p[1]) / 2 <= budget; };
 
 const total = (e: { low: number; high: number }): [number, number] => [about(e.low), about(e.high)], perFt = (e: Estimate) => `${usd(e.perFt2[0])} to ${usd(e.perFt2[1])} for each square foot`;

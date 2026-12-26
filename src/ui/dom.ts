@@ -22,7 +22,7 @@ export function icon(n: string): SVGSVGElement { const t = document.createElemen
 export function svg(s: string): SVGSVGElement { const t = document.createElement('template'); t.innerHTML = s; return t.content.firstChild as SVGSVGElement; }
 
 /** One value in local storage. Fails quietly where storage is off (private windows). */
-export function kept<T>(key: string, first: T) { const k = `container.${key}`; let v = first; try { const s = localStorage.getItem(k); if (s) v = JSON.parse(s); } catch { /* start fresh */ } return { get: () => v, set(n: T) { v = n; try { localStorage.setItem(k, JSON.stringify(n)); } catch { /* not kept */ } } }; }
+export function kept<T>(key: string, first: T) { const k = `sprinter.${key}`; let v = first; try { const s = localStorage.getItem(k); if (s) v = JSON.parse(s); } catch { /* start fresh */ } return { get: () => v, set(n: T) { v = n; try { localStorage.setItem(k, JSON.stringify(n)); } catch { /* not kept */ } } }; }
 /** A set of choices where one is on, built on real radio buttons so that arrow keys and screen readers work. */
 export function radios<T extends string>(name: string, legend: string, opts: { v: T; label: string; look?: Kid; cls?: string; style?: string }[], value: T, pick: (v: T) => void, cls = ''): HTMLFieldSetElement & { value: T } {
   const uid = `${name}-${Math.random().toString(36).slice(2, 7)}`; const f = h('fieldset', { class: `radios ${cls}` }, h('legend', null, legend), h('div', { class: 'opts' }, opts.map(o => h('label', { class: o.cls, title: o.look ? o.label : undefined, style: o.style }, h('input', { type: 'radio', name: uid, value: o.v, checked: o.v === value, onchange: () => pick(o.v) }), o.look ?? null, h('span', null, o.label))))) as any;

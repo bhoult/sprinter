@@ -1,6 +1,6 @@
 {"id":"vs30-144-s","name":"City Quiet","tagline":"A plain van with a desk inside",
 "description":"From outside a delivery van, inside a room of your own: bed, desk, kitchen, closet. The standard roof slips under most car-park bars, and there is no window in the sliding door to give you away.","use":"Work","sleeps":1,"seats":2,"order":16,
-"palette":{"shell":"#e6e7e4","wall":{"set":"plywood_birch"},"floor":{"set":"floor_cork"},"ceiling":{"set":"plywood_birch"},"item_tints":{"v_":{"a":"#f1eee7","b":"#c9a877","c":"#3f5b6b"},"v_awning":{"a":"#3b3d3f","b":"#d9d5cb","c":"#3f5b6b"},"v_camp":{"b":"#8a6a48","c":"#3f5b6b"},"throw_":{"c":"#3f5b6b"}}},
+"palette":{"shell":"#e6e7e4","wall":{"set":"plywood_birch"},"floor":{"set":"floor_cork"},"ceiling":{"set":"plywood_birch"},"item_tints":{"v_":{"a":"#f1eee7","b":"#c9a877","c":"#3f5b6b"},"v_seat":{"b":"#33373a","c":"#3f5b6b"},"v_awning":{"a":"#3b3d3f","b":"#d9d5cb","c":"#3f5b6b"},"v_camp":{"b":"#8a6a48","c":"#3f5b6b"},"throw_":{"c":"#3f5b6b"}}},
 "van":{"body":"vs30-144-s","paint":"#e6e7e4","windows":[{"side":"north","span":[-2.226,-1.276],"y":[0.98,1.46]},{"side":"north","span":[-0.726,0.274],"y":[1.08,1.46]}],"door_glass":false,"rear_open":false,"rear_glass":false},
 "rooms":[{"id":"live","name":"Living space","type":"studio","c":"V","rect":[-2.726,-0.872,0.62,0.872]},{"id":"cab","name":"Cab","type":"cab","c":"C","rect":[0.62,-0.872,1.746,0.872],"floor":{"set":"rubber_black"},"wall":{"set":"plaster","tint":"#b9b8b3"}}],
 "items":[

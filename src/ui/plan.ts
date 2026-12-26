@@ -1,4 +1,5 @@
 // Floor plans drawn from the design file, as an architect would: cut walls solid, doors with their swing, stairs, furniture outlines in their real sizes, room names, a scale bar.
+import { vanPlan } from './vanplan.ts';
 import type { ParkingLayout } from '../extras/parking-layout.ts';
 import { type Design, type DContainer, type DItem, type DRoom, type Rect, type Side, clear, cw, cd, ftin, FT, H, inset, INSET } from './summary.ts';
 
@@ -11,6 +12,7 @@ type Iv = [number, number];
 
 /** Storeys from the ground up; a roof deck counts as one when nothing else is on its height. */
 export function levels(d: Design): Level[] {
+  if (d.van) return [{ name: 'Floor plan', y: d.containers[0].y, containers: d.containers, rooms: d.rooms, decks: [] }];
   const L: Level[] = []; const at = (y: number) => L.find(l => Math.abs(l.y - y) < 1.2);
   for (const c of [...d.containers].sort((a, b) => a.y - b.y)) { let l = at(c.y); if (!l) L.push(l = { name: '', y: c.y, containers: [], rooms: [], decks: [] }); l.containers.push(c); }
   (d.decks ?? []).forEach((k, i) => { let l = at(k.y); if (!l) { if (k.y < 1.6) l = L[0]; else L.push(l = { name: 'Roof deck', y: k.y, containers: [], rooms: [], decks: [] }); } l.decks.push(i); });
@@ -27,7 +29,7 @@ const ci = (x: number, z: number, r: number, cls = '') => `<circle cx="${n(x)}" 
 const ln = (...p: number[]) => `<path d="M${n(p[0])} ${n(p[1])}${Array.from({ length: p.length / 2 - 1 }, (_, i) => `L${n(p[i * 2 + 2])} ${n(p[i * 2 + 3])}`).join('')}" class="no"/>`;
 
 /** Outline of one piece in its own metres, back towards -z. Empty: not shown on a plan. */
-function glyph(m: string, i: ModelInfo): string {
+export function glyph(m: string, i: ModelInfo): string { if (m.startsWith('v_')) return fitted(m, i);
   const x0 = i.min[0], x1 = i.max[0], z0 = i.min[2], z1 = i.max[2], w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; const is = (r: RegExp) => r.test(m), box = (r = 0.02) => rc(x0, z0, x1, z1, r);
   if (is(/^(closet|pantry|shoe_cabinet|dressing_table)_/)) { // closets with their rail, food on shelves, a cross line for a closed cupboard; the corner ones are an L about (x0, z0)
     const food = is(/^pantry/), dash = (s: string) => `<g class="dash">${s}</g>`; if (is(/_corner_/)) { const g = food ? 0.35 : 0.56, q = `<path d="M${n(x0)} ${n(z0)}H${n(x1)}V${n(z0 + g)}H${n(x0 + g)}V${n(z1)}H${n(x0)}z"/>`, l = ln(x1 - 0.04, z0 + g / 2, x0 + g / 2, z0 + g / 2, x0 + g / 2, z1 - 0.04); return q + (food ? l : dash(l)); }
@@ -50,7 +52,18 @@ function glyph(m: string, i: ModelInfo): string {
   if (is(/^(sun_lounger|planter|bbq|pergola|screen_slats|pots_group|hammock|umbrella|coffee)/)) return is(/pergola/) ? `<g class="dash">${box(0)}</g>` : is(/umbrella/) ? `<g class="dash">${ci(cx, cz, w / 2)}</g>` : is(/hammock/) ? el(cx, cz, w / 2, d / 3) : box(0.05); if (is(/^stepping/)) { let s = ''; for (let j = 0; j < 5; j++) s += el(cx + (j % 2 ? 0.12 : -0.12), z0 + d * (j + 0.5) / 5, 0.25, 0.2); return s; } return '';
 }
 
+/** The van's own furniture. */
+function fitted(m: string, i: ModelInfo): string {
+  const x0 = i.min[0], x1 = i.max[0], z0 = Math.max(i.min[2], /galley|base|fridge|tall|pantry|wardrobe|bath|bed_side|bunks|electric|tank/.test(m) ? 0 : -9), z1 = i.max[2], w = x1 - x0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, is = (r: RegExp) => r.test(m), box = (r = 0) => rc(x0, z0, x1, z1, r);
+  if (is(/galley/)) { const [s, c, f] = is(/160/) ? [-0.555, -0.03, 1] : is(/120/) ? [-0.365, 0.235, 0] : [-0.235, 0.225, 0]; return box() + (f ? rc(s - 0.18, 0.125, s + 0.18, 0.425, 0.045) : ci(s, 0.23, 0.15)) + ci(s + (is(/120/) ? 0.115 : 0), 0.058, 0.018) + rc(c - (is(/90/) ? 0.145 : 0.23), 0.08, c + (is(/90/) ? 0.145 : 0.23), 0.4, 0.02) + (is(/90/) ? ci(c, 0.23, 0.09) : ci(c - 0.11, 0.24, 0.07) + ci(c + 0.11, 0.24, 0.07)); }
+  if (is(/bed_cross/)) return box(0.03) + rc(x0 + 0.08, z0 + 0.06, cx - 0.03, z0 + 0.42, 0.06) + rc(cx + 0.03, z0 + 0.06, x1 - 0.08, z0 + 0.42, 0.06) + ln(x0, z0 + 0.62, x1, z0 + 0.62); if (is(/bed_side|bunks/)) return box(0.03) + rc(x0 + 0.05, z0 + 0.08, x0 + 0.42, z1 - 0.08, 0.06) + ln(x0 + 0.62, z0, x0 + 0.62, z1);
+  if (is(/sofa_bed/)) return box(0.04) + ln(x0 + 0.24, z0, x0 + 0.24, z1) + ln(x0 + 0.24, cz, x1, cz); if (is(/bench_side/)) return box(0.04) + ln(x0, z0 + 0.13, x1, z0 + 0.13) + ln(cx, z0 + 0.13, cx, z1); if (is(/bench_belt/)) return box(0.04) + ln(x0, z0 + 0.14, x1, z0 + 0.14) + ln(cx, z0, cx, z1); if (is(/seat_cab/)) return rc(-0.25, -0.24, 0.25, 0.3, 0.08) + rc(-0.25, -0.33, 0.25, -0.2, 0.05);
+  if (is(/bath/)) return box() + el(cx + 0.16, z0 + 0.34, 0.17, 0.22) + rc(cx + 0.0, z0 + 0.02, cx + 0.33, z0 + 0.14, 0.02) + rc(x0 + 0.03, z0 + 0.03, x0 + 0.28, z0 + 0.25, 0.05) + ln(x0 + 0.05, z1 - 0.03, cx, z1 - 0.03); if (is(/wardrobe/)) return rc(x0, z0, x1, 0.5) + `<g class="dash">${ln(x0 + 0.04, 0.25, x1 - 0.04, 0.25)}</g>`; if (is(/tall|pantry/)) return box() + ln(x0, z0, x1, z1) + ln(x1, z0, x0, z1); if (is(/desk/)) return box(0.02) + rc(cx - 0.3, z0 + 0.06, cx + 0.3, z0 + 0.1);
+  if (is(/toilet/)) return box(0.02) + el(cx, cz + 0.03, 0.13, 0.16); if (is(/step/)) return (i.treads ?? []).map(t => `<path d="M${t.slice(1).map(n).join(' ')}z"/>`).join('') || box(0); if (is(/table/)) return box(0.06); if (is(/base|fridge|work/)) return box() + ln(x0, z1 - 0.04, x1, z1 - 0.04); if (is(/electric|tank|garage|skis|dog/)) return is(/dog/) ? box(0.08) : `<g class="dash">${box()}</g>`; if (is(/camp_set/)) return ''; void w; return is(/carrier/) ? box(0.03) : '';
+}
+
 export function drawPlan(d: Design, models: Models, L: Level[], li: number, o: PlanOpts): Plan {
+  if (d.van) return vanPlan(d, models, L[li], o);
   const l = L[li], decks = d.decks ?? []; const lo = [1e9, 1e9], hi = [-1e9, -1e9]; const grow = (x0: number, z0: number, x1: number, z1: number) => { lo[0] = Math.min(lo[0], x0); lo[1] = Math.min(lo[1], z0); hi[0] = Math.max(hi[0], x1); hi[1] = Math.max(hi[1], z1); }; for (const c of d.containers) grow(c.x, c.z, c.x + cw(c), c.z + cd(c)); for (const k of decks) { const e = (q: Side) => k.steps?.includes(q) ? 0.6 : 0; grow(k.rect[0] - e('west'), k.rect[1] - e('north'), k.rect[2] + e('east'), k.rect[3] + e('south')); }
   /* the cars' place comes along unless the small plan would have to make the home much smaller for it */ const wide = (l: number[], h: number[]) => Math.min(o.w / (h[0] - l[0]), o.h / (h[1] - l[1])), alone = wide(lo, hi), P = li === 0 ? o.parking : null, park = P && (o.pxPerM || wide([Math.min(lo[0], P.bounds[0]), Math.min(lo[1], P.bounds[1])], [Math.max(hi[0], P.bounds[2]), Math.max(hi[1], P.bounds[3])]) > alone * 0.72) ? P : null; if (park) grow(...park.bounds);
   const fs = o.font ?? 11, padT = o.dims ? fs * 2.6 : 8, padL = o.dims ? fs * 2.6 : 8, padB = o.bar ? fs * 2.9 : 8, padR = 8; const bw = hi[0] - lo[0], bh = hi[1] - lo[1]; const k = o.pxPerM ?? Math.min((o.w - padL - padR) / bw, (o.h - padT - padB) / bh); const wpx = o.pxPerM ? bw * k + padL + padR : o.w, hpx = o.pxPerM ? bh * k + padT + padB : o.h; const ox = padL + (wpx - padL - padR - bw * k) / 2 - lo[0] * k, oz = padT + (hpx - padT - padB - bh * k) / 2 - lo[1] * k; const X = (x: number) => x * k + ox, Z = (z: number) => z * k + oz;

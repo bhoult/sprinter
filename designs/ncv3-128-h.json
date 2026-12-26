@@ -1,6 +1,6 @@
 {"id":"ncv3-128-h","name":"Snug","tagline":"Compact outside, upright inside",
 "description":"A van for narrow lanes that still lets most people stand up. The rear bench is sofa, dining place and bed in one, and white boards keep the small room light.","use":"Weekends for two","sleeps":2,"seats":2,"order":7,
-"palette":{"shell":"#2f4d68","wall":{"set":"shiplap","tint":"#f0ede6"},"floor":{"set":"floor_oak"},"ceiling":{"set":"shiplap","tint":"#f0ede6"},"item_tints":{"v_":{"a":"#dfe5e6","b":"#b98a5a","c":"#2f4d68"},"v_awning":{"a":"#3b3d3f","b":"#d9d5cb","c":"#2f4d68"},"v_camp":{"b":"#8a6a48","c":"#2f4d68"},"throw_":{"c":"#2f4d68"}}},
+"palette":{"shell":"#2f4d68","wall":{"set":"shiplap","tint":"#f0ede6"},"floor":{"set":"floor_oak"},"ceiling":{"set":"shiplap","tint":"#f0ede6"},"item_tints":{"v_":{"a":"#dfe5e6","b":"#b98a5a","c":"#2f4d68"},"v_seat":{"b":"#33373a","c":"#2f4d68"},"v_awning":{"a":"#3b3d3f","b":"#d9d5cb","c":"#2f4d68"},"v_camp":{"b":"#8a6a48","c":"#2f4d68"},"throw_":{"c":"#2f4d68"}}},
 "van":{"body":"ncv3-128-h","paint":"#2f4d68","windows":[{"side":"north","span":[-2.093,-1.292],"y":[1.03,1.44]},{"side":"south","span":[-2.093,-1.292],"y":[1.03,1.44]},{"side":"north","span":[-1.023,-0.023],"y":[1.08,1.44]}],"door_glass":true,"rear_open":false,"rear_glass":true},
 "rooms":[{"id":"live","name":"Living space","type":"studio","c":"V","rect":[-2.392,-0.868,0.178,0.868]},{"id":"cab","name":"Cab","type":"cab","c":"C","rect":[0.178,-0.868,1.403,0.868],"floor":{"set":"rubber_black"},"wall":{"set":"plaster","tint":"#b9b8b3"}}],
 "items":[

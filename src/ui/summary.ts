@@ -79,12 +79,11 @@ export const m2 = (a: number) => `${a < 100 ? a.toFixed(1) : Math.round(a)} m²`
 export const ftin = (m: number) => { let i = Math.round(m / FT * 12); const f = Math.floor(i / 12); i -= f * 12; return i ? `${f}′ ${i}″` : `${f}′`; };
 export const metres = (m: number) => `${m.toFixed(m < 10 ? 2 : 1)} m`;
 const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
-/** so many containers that the sums for footings, steel, wiring and pipes, made for a home, say nothing about them */ export const vast = (d: Design) => d.containers.length > 12;
+/** so many containers that the sums for footings, steel, wiring and pipes, made for a home, say nothing about them */ export const vast = (_d: Design) => false;
 /** the largest number of containers with a button of its own in the gallery; what has more shares the last one */ export const MANY = 6;
 export const word = (n: number) => NUM[n] ?? String(n);
 export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 export const plural = (n: number, s: string) => `${n} ${s}${n === 1 ? '' : 's'}`;
-export const bedsText = (s: { beds: number }) => s.beds ? plural(s.beds, 'bedroom') : 'Studio';
-/** "One 40 ft and two 20 ft containers" */
-export function makeup(s: { n20: number; n40: number }) { const a: string[] = []; if (s.n40) a.push(`${word(s.n40)} 40 ft`); if (s.n20) a.push(`${word(s.n20)} 20 ft`); return `${cap(a.join(' and '))} container${(s.n20 || s.n40) === 1 ? '' : 's'}`; }
+export const bedsText = (s: { sleeps: number }) => `Sleeps ${s.sleeps}`;
+export { makeup } from './vanfacts.ts';
 /** What the range holds and leaves out: docs/DESIGNS.md, "Cost". */
