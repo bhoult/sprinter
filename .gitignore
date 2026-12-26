@@ -1,0 +1,14 @@
+node_modules
+target
+dist
+dist-web
+.wrangler
+.vite
+shots
+assets-src/cache
+src/wasm/*
+!src/wasm/README.md
+public/assets
+*.blend1
+__pycache__
+designs/index.json

@@ -1,0 +1,1548 @@
+{
+ "generations": {
+  "1": {
+   "name": "First generation",
+   "code": "T1N",
+   "years": "1995 to 2006"
+  },
+  "2": {
+   "name": "Second generation",
+   "code": "NCV3",
+   "years": "2006 to 2018"
+  },
+  "3": {
+   "name": "Third generation",
+   "code": "VS30",
+   "years": "2018 to today"
+  }
+ },
+ "sheets": {
+  "us2006": {
+   "name": "Dodge Sprinter 2006, American specification sheet",
+   "years": "2003 to 2006"
+  },
+  "uk2011": {
+   "name": "Sprinter panel van 2011, British brochure",
+   "years": "2006 to 2013"
+  },
+  "us2016": {
+   "name": "Sprinter cargo van 2016, American brochure",
+   "years": "2014 to 2018"
+  },
+  "us2021": {
+   "name": "Sprinter 2021, American brochure",
+   "years": "2019 to 2022"
+  },
+  "uk2023": {
+   "name": "Sprinter panel van 2023, British brochure",
+   "years": "2018 to today"
+  }
+ },
+ "bodies": [
+  {
+   "id": "t1n-118-s",
+   "gen": 1,
+   "sheet": "us2006",
+   "years": "2003 to 2006",
+   "size": "118",
+   "roof": "standard",
+   "length": 5004,
+   "wheelbase": 2997,
+   "height": 2365,
+   "sill": 660,
+   "load": 2515,
+   "clear": 1631,
+   "gvw": 3878,
+   "note": "The shortest Sprinter of all",
+   "about": [
+    "clear",
+    "front",
+    "inner",
+    "mirrors",
+    "rear",
+    "slider"
+   ],
+   "width": 1933,
+   "mirrors": 2330,
+   "inner": 1735,
+   "arches": 1270,
+   "front": 950,
+   "track": [
+    1651,
+    1646
+   ],
+   "tyre": [
+    225,
+    696
+   ],
+   "rear": [
+    1560,
+    1540
+   ],
+   "drive": "rear",
+   "slider": [
+    1044,
+    1500
+   ],
+   "dual": false,
+   "overhang": 1057,
+   "floor": 664,
+   "skin": 70,
+   "start": 2359
+  },
+  {
+   "id": "t1n-118-h",
+   "gen": 1,
+   "sheet": "us2006",
+   "years": "2003 to 2006",
+   "size": "118",
+   "roof": "high",
+   "length": 5004,
+   "wheelbase": 2997,
+   "height": 2591,
+   "sill": 660,
+   "load": 2515,
+   "clear": 1854,
+   "gvw": 3878,
+   "note": "Short, and tall enough to stand in",
+   "about": [
+    "clear",
+    "front",
+    "inner",
+    "mirrors",
+    "rear",
+    "slider"
+   ],
+   "width": 1933,
+   "mirrors": 2330,
+   "inner": 1735,
+   "arches": 1270,
+   "front": 950,
+   "track": [
+    1651,
+    1646
+   ],
+   "tyre": [
+    225,
+    696
+   ],
+   "rear": [
+    1560,
+    1740
+   ],
+   "drive": "rear",
+   "slider": [
+    1044,
+    1720
+   ],
+   "dual": false,
+   "overhang": 1057,
+   "floor": 667,
+   "skin": 70,
+   "start": 2359
+  },
+  {
+   "id": "t1n-140-s",
+   "gen": 1,
+   "sheet": "us2006",
+   "years": "2003 to 2006",
+   "size": "140",
+   "roof": "standard",
+   "length": 5715,
+   "wheelbase": 3556,
+   "height": 2405,
+   "sill": 711,
+   "load": 3266,
+   "clear": 1631,
+   "gvw": 3878,
+   "note": "",
+   "about": [
+    "clear",
+    "front",
+    "inner",
+    "mirrors",
+    "rear",
+    "slider"
+   ],
+   "width": 1933,
+   "mirrors": 2330,
+   "inner": 1735,
+   "arches": 1270,
+   "front": 950,
+   "track": [
+    1651,
+    1646
+   ],
+   "tyre": [
+    225,
+    746
+   ],
+   "rear": [
+    1560,
+    1540
+   ],
+   "drive": "rear",
+   "slider": [
+    1044,
+    1500
+   ],
+   "dual": false,
+   "overhang": 1209,
+   "floor": 704,
+   "skin": 70,
+   "start": 2319
+  },
+  {
+   "id": "t1n-140-h",
+   "gen": 1,
+   "sheet": "us2006",
+   "years": "2003 to 2006",
+   "size": "140",
+   "roof": "high",
+   "length": 5715,
+   "wheelbase": 3556,
+   "height": 2631,
+   "sill": 711,
+   "load": 3266,
+   "clear": 1854,
+   "gvw": 3878,
+   "note": "The classic first camper van",
+   "about": [
+    "clear",
+    "front",
+    "inner",
+    "mirrors",
+    "rear",
+    "slider"
+   ],
+   "width": 1933,
+   "mirrors": 2330,
+   "inner": 1735,
+   "arches": 1270,
+   "front": 950,
+   "track": [
+    1651,
+    1646
+   ],
+   "tyre": [
+    225,
+    746
+   ],
+   "rear": [
+    1560,
+    1740
+   ],
+   "drive": "rear",
+   "slider": [
+    1044,
+    1720
+   ],
+   "dual": false,
+   "overhang": 1209,
+   "floor": 707,
+   "skin": 70,
+   "start": 2319
+  },
+  {
+   "id": "t1n-158-h",
+   "gen": 1,
+   "sheet": "us2006",
+   "years": "2003 to 2006",
+   "size": "158",
+   "roof": "high",
+   "length": 6680,
+   "wheelbase": 4013,
+   "height": 2631,
+   "sill": 711,
+   "load": 4214,
+   "clear": 1854,
+   "gvw": 3878,
+   "note": "The long one",
+   "about": [
+    "clear",
+    "front",
+    "inner",
+    "mirrors",
+    "rear",
+    "slider"
+   ],
+   "width": 1933,
+   "mirrors": 2330,
+   "inner": 1735,
+   "arches": 1270,
+   "front": 950,
+   "track": [
+    1651,
+    1646
+   ],
+   "tyre": [
+    225,
+    746
+   ],
+   "rear": [
+    1560,
+    1740
+   ],
+   "drive": "rear",
+   "slider": [
+    1044,
+    1720
+   ],
+   "dual": false,
+   "overhang": 1717,
+   "floor": 707,
+   "skin": 70,
+   "start": 2336
+  },
+  {
+   "id": "t1n-158-hd",
+   "gen": 1,
+   "sheet": "us2006",
+   "years": "2003 to 2006",
+   "size": "158",
+   "roof": "high",
+   "length": 6680,
+   "wheelbase": 4013,
+   "height": 2609,
+   "sill": 686,
+   "load": 4214,
+   "clear": 1854,
+   "gvw": 4531,
+   "note": "The 3500, with two wheels on each side at the back",
+   "about": [
+    "clear",
+    "front",
+    "inner",
+    "mirrors",
+    "rear",
+    "slider"
+   ],
+   "width": 1989,
+   "mirrors": 2330,
+   "inner": 1735,
+   "arches": 1021,
+   "front": 950,
+   "track": [
+    1646,
+    1552
+   ],
+   "tyre": [
+    225,
+    746
+   ],
+   "rear": [
+    1560,
+    1740
+   ],
+   "drive": "rear",
+   "slider": [
+    1044,
+    1720
+   ],
+   "dual": true,
+   "overhang": 1717,
+   "floor": 685,
+   "skin": 70,
+   "start": 2336
+  },
+  {
+   "id": "ncv3-128-s",
+   "gen": 2,
+   "sheet": "uk2011",
+   "years": "2006 to 2013",
+   "size": "128",
+   "roof": "standard",
+   "length": 5245,
+   "wheelbase": 3250,
+   "height": 2435,
+   "sill": 687,
+   "load": 2600,
+   "clear": 1650,
+   "gvw": 3500,
+   "note": "Compact; not sold in the United States",
+   "about": [
+    "track"
+   ],
+   "slider": [
+    1040,
+    1520
+   ],
+   "rear": [
+    1565,
+    1540
+   ],
+   "width": 1993,
+   "mirrors": 2426,
+   "inner": 1780,
+   "arches": 1350,
+   "front": 1005,
+   "track": [
+    1708,
+    1711
+   ],
+   "tyre": [
+    235,
+    703
+   ],
+   "drive": "rear",
+   "dual": false,
+   "overhang": 990,
+   "floor": 695,
+   "skin": 90,
+   "start": 2445
+  },
+  {
+   "id": "ncv3-128-h",
+   "gen": 2,
+   "sheet": "uk2011",
+   "years": "2006 to 2013",
+   "size": "128",
+   "roof": "high",
+   "length": 5245,
+   "wheelbase": 3250,
+   "height": 2720,
+   "sill": 690,
+   "load": 2600,
+   "clear": 1940,
+   "gvw": 3500,
+   "note": "Compact with a high roof; not sold in the United States",
+   "about": [
+    "track"
+   ],
+   "slider": [
+    1040,
+    1820
+   ],
+   "rear": [
+    1565,
+    1840
+   ],
+   "width": 1993,
+   "mirrors": 2426,
+   "inner": 1780,
+   "arches": 1350,
+   "front": 1005,
+   "track": [
+    1708,
+    1711
+   ],
+   "tyre": [
+    235,
+    703
+   ],
+   "drive": "rear",
+   "dual": false,
+   "overhang": 990,
+   "floor": 690,
+   "skin": 90,
+   "start": 2445
+  },
+  {
+   "id": "ncv3-144-sx",
+   "gen": 2,
+   "sheet": "uk2011",
+   "years": "2006 to 2013",
+   "size": "144",
+   "roof": "super high",
+   "length": 5910,
+   "wheelbase": 3665,
+   "height": 3050,
+   "sill": 790,
+   "load": 3265,
+   "clear": 2140,
+   "gvw": 3500,
+   "note": "Not sold in the United States",
+   "about": [
+    "track"
+   ],
+   "slider": [
+    1300,
+    1820
+   ],
+   "rear": [
+    1565,
+    1840
+   ],
+   "width": 1993,
+   "mirrors": 2426,
+   "inner": 1780,
+   "arches": 1350,
+   "front": 1005,
+   "track": [
+    1708,
+    1711
+   ],
+   "tyre": [
+    235,
+    703
+   ],
+   "drive": "rear",
+   "dual": false,
+   "overhang": 1240,
+   "floor": 790,
+   "skin": 120,
+   "start": 2445
+  },
+  {
+   "id": "ncv3-144-s",
+   "gen": 2,
+   "sheet": "us2016",
+   "years": "2014 to 2018",
+   "size": "144",
+   "roof": "standard",
+   "length": 5926,
+   "wheelbase": 3665,
+   "height": 2446,
+   "sill": 701,
+   "load": 3266,
+   "clear": 1651,
+   "gvw": 3878,
+   "note": "",
+   "about": [
+    "mirrors",
+    "track",
+    "width"
+   ],
+   "curb": 2285,
+   "slider": [
+    1300,
+    1519
+   ],
+   "rear": [
+    1565,
+    1539
+   ],
+   "width": 1993,
+   "mirrors": 2426,
+   "inner": 1781,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1708,
+    1711
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "rear",
+   "dual": false,
+   "overhang": 1240,
+   "floor": 705,
+   "skin": 90,
+   "start": 2362
+  },
+  {
+   "id": "ncv3-144-h",
+   "gen": 2,
+   "sheet": "us2016",
+   "years": "2014 to 2018",
+   "size": "144",
+   "roof": "high",
+   "length": 5926,
+   "wheelbase": 3665,
+   "height": 2730,
+   "sill": 701,
+   "load": 3266,
+   "clear": 1986,
+   "gvw": 3878,
+   "note": "",
+   "about": [
+    "mirrors",
+    "track",
+    "width"
+   ],
+   "curb": 2315,
+   "slider": [
+    1300,
+    1821
+   ],
+   "rear": [
+    1565,
+    1839
+   ],
+   "width": 1993,
+   "mirrors": 2426,
+   "inner": 1781,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1708,
+    1711
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "rear",
+   "dual": false,
+   "overhang": 1240,
+   "floor": 701,
+   "skin": 43,
+   "start": 2362
+  },
+  {
+   "id": "ncv3-144-h4",
+   "gen": 2,
+   "sheet": "us2016",
+   "years": "2015 to 2018",
+   "size": "144",
+   "roof": "high",
+   "length": 5926,
+   "wheelbase": 3665,
+   "height": 2758,
+   "sill": 729,
+   "load": 3266,
+   "clear": 1986,
+   "gvw": 3878,
+   "note": "The first Sprinter with four-wheel drive sold in America",
+   "about": [
+    "mirrors",
+    "sill",
+    "track",
+    "width"
+   ],
+   "slider": [
+    1300,
+    1821
+   ],
+   "rear": [
+    1565,
+    1839
+   ],
+   "width": 1993,
+   "mirrors": 2426,
+   "inner": 1781,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1708,
+    1711
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "all",
+   "dual": false,
+   "overhang": 1240,
+   "floor": 729,
+   "skin": 43,
+   "start": 2362
+  },
+  {
+   "id": "ncv3-170-h",
+   "gen": 2,
+   "sheet": "us2016",
+   "years": "2014 to 2018",
+   "size": "170",
+   "roof": "high",
+   "length": 6965,
+   "wheelbase": 4326,
+   "height": 2730,
+   "sill": 696,
+   "load": 4300,
+   "clear": 1986,
+   "gvw": 3878,
+   "note": "",
+   "about": [
+    "mirrors",
+    "track",
+    "width"
+   ],
+   "curb": 2464,
+   "slider": [
+    1300,
+    1821
+   ],
+   "rear": [
+    1565,
+    1839
+   ],
+   "width": 1993,
+   "mirrors": 2426,
+   "inner": 1781,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1708,
+    1711
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "rear",
+   "dual": false,
+   "overhang": 1618,
+   "floor": 696,
+   "skin": 48,
+   "start": 2367
+  },
+  {
+   "id": "ncv3-170-x",
+   "gen": 2,
+   "sheet": "us2016",
+   "years": "2014 to 2018",
+   "size": "170",
+   "roof": "super high",
+   "length": 6965,
+   "wheelbase": 4326,
+   "height": 2960,
+   "sill": 696,
+   "load": 4300,
+   "clear": 2141,
+   "gvw": 3878,
+   "note": "Seven feet of standing height",
+   "about": [
+    "height",
+    "mirrors",
+    "track",
+    "width"
+   ],
+   "curb": 2475,
+   "slider": [
+    1300,
+    1821
+   ],
+   "rear": [
+    1565,
+    1839
+   ],
+   "width": 1993,
+   "mirrors": 2426,
+   "inner": 1781,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1708,
+    1711
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "rear",
+   "dual": false,
+   "overhang": 1618,
+   "floor": 696,
+   "skin": 123,
+   "start": 2367
+  },
+  {
+   "id": "ncv3-170e-h",
+   "gen": 2,
+   "sheet": "us2016",
+   "years": "2014 to 2018",
+   "size": "170 extended",
+   "roof": "high",
+   "length": 7361,
+   "wheelbase": 4326,
+   "height": 2730,
+   "sill": 691,
+   "load": 4702,
+   "clear": 1986,
+   "gvw": 3878,
+   "note": "",
+   "about": [
+    "mirrors",
+    "track",
+    "width"
+   ],
+   "curb": 2520,
+   "slider": [
+    1300,
+    1821
+   ],
+   "rear": [
+    1565,
+    1839
+   ],
+   "width": 1993,
+   "mirrors": 2426,
+   "inner": 1781,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1708,
+    1711
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "rear",
+   "dual": false,
+   "overhang": 2014,
+   "floor": 691,
+   "skin": 53,
+   "start": 2361
+  },
+  {
+   "id": "ncv3-170e-xd",
+   "gen": 2,
+   "sheet": "us2016",
+   "years": "2014 to 2018",
+   "size": "170 extended",
+   "roof": "super high",
+   "length": 7361,
+   "wheelbase": 4326,
+   "height": 3051,
+   "sill": 785,
+   "load": 4702,
+   "clear": 2141,
+   "gvw": 5003,
+   "note": "The 3500, with two wheels on each side at the back",
+   "about": [
+    "mirrors",
+    "track",
+    "width"
+   ],
+   "curb": 2760,
+   "slider": [
+    1300,
+    1821
+   ],
+   "rear": [
+    1565,
+    1839
+   ],
+   "width": 1993,
+   "mirrors": 2426,
+   "inner": 1781,
+   "arches": 978,
+   "front": 1021,
+   "track": [
+    1708,
+    1541
+   ],
+   "tyre": [
+    215,
+    751
+   ],
+   "drive": "rear",
+   "dual": true,
+   "overhang": 2014,
+   "floor": 785,
+   "skin": 125,
+   "start": 2361
+  },
+  {
+   "id": "vs30-144-s",
+   "gen": 3,
+   "sheet": "us2021",
+   "years": "2019 to 2022",
+   "size": "144",
+   "roof": "standard",
+   "length": 5931,
+   "wheelbase": 3665,
+   "height": 2446,
+   "sill": 704,
+   "load": 3376,
+   "clear": 1720,
+   "gvw": 4105,
+   "note": "",
+   "about": [],
+   "payload": 2015,
+   "slider": [
+    1295,
+    1519
+   ],
+   "rear": [
+    1554,
+    1549
+   ],
+   "width": 2020,
+   "mirrors": 2344,
+   "inner": 1788,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1707,
+    1732
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "rear",
+   "dual": false,
+   "overhang": 1245,
+   "floor": 706,
+   "skin": 20,
+   "start": 2345
+  },
+  {
+   "id": "vs30-144-s4",
+   "gen": 3,
+   "sheet": "us2021",
+   "years": "2019 to 2022",
+   "size": "144",
+   "roof": "standard",
+   "length": 5931,
+   "wheelbase": 3665,
+   "height": 2543,
+   "sill": 800,
+   "load": 3376,
+   "clear": 1720,
+   "gvw": 4105,
+   "note": "Four-wheel drive under the low roof",
+   "about": [],
+   "payload": 1735,
+   "slider": [
+    1295,
+    1519
+   ],
+   "rear": [
+    1554,
+    1549
+   ],
+   "width": 2020,
+   "mirrors": 2344,
+   "inner": 1788,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1722,
+    1732
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "all",
+   "dual": false,
+   "overhang": 1245,
+   "floor": 803,
+   "skin": 20,
+   "start": 2345
+  },
+  {
+   "id": "vs30-144-h",
+   "gen": 3,
+   "sheet": "us2021",
+   "years": "2019 to 2022",
+   "size": "144",
+   "roof": "high",
+   "length": 5931,
+   "wheelbase": 3665,
+   "height": 2730,
+   "sill": 701,
+   "load": 3376,
+   "clear": 2009,
+   "gvw": 4105,
+   "note": "The size most campers are built in",
+   "about": [],
+   "payload": 1980,
+   "slider": [
+    1260,
+    1819
+   ],
+   "rear": [
+    1554,
+    1847
+   ],
+   "width": 2020,
+   "mirrors": 2344,
+   "inner": 1788,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1707,
+    1732
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "rear",
+   "dual": false,
+   "overhang": 1245,
+   "floor": 701,
+   "skin": 20,
+   "start": 2345
+  },
+  {
+   "id": "vs30-144-h4",
+   "gen": 3,
+   "sheet": "us2021",
+   "years": "2019 to 2022",
+   "size": "144",
+   "roof": "high",
+   "length": 5931,
+   "wheelbase": 3665,
+   "height": 2827,
+   "sill": 798,
+   "load": 3376,
+   "clear": 2009,
+   "gvw": 4105,
+   "note": "Four-wheel drive, 97 mm higher off the ground",
+   "about": [],
+   "payload": 1700,
+   "slider": [
+    1260,
+    1819
+   ],
+   "rear": [
+    1554,
+    1847
+   ],
+   "width": 2020,
+   "mirrors": 2344,
+   "inner": 1788,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1722,
+    1732
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "all",
+   "dual": false,
+   "overhang": 1245,
+   "floor": 798,
+   "skin": 20,
+   "start": 2345
+  },
+  {
+   "id": "vs30-170-h",
+   "gen": 3,
+   "sheet": "us2021",
+   "years": "2019 to 2022",
+   "size": "170",
+   "roof": "high",
+   "length": 6967,
+   "wheelbase": 4326,
+   "height": 2725,
+   "sill": 696,
+   "load": 4409,
+   "clear": 2009,
+   "gvw": 4105,
+   "note": "",
+   "about": [],
+   "payload": 1830,
+   "slider": [
+    1295,
+    1819
+   ],
+   "rear": [
+    1554,
+    1847
+   ],
+   "width": 2020,
+   "mirrors": 2344,
+   "inner": 1788,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1707,
+    1732
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "rear",
+   "dual": false,
+   "overhang": 1620,
+   "floor": 696,
+   "skin": 20,
+   "start": 2348
+  },
+  {
+   "id": "vs30-170-h4",
+   "gen": 3,
+   "sheet": "us2021",
+   "years": "2019 to 2022",
+   "size": "170",
+   "roof": "high",
+   "length": 6967,
+   "wheelbase": 4326,
+   "height": 2817,
+   "sill": 790,
+   "load": 4409,
+   "clear": 2009,
+   "gvw": 4105,
+   "note": "Four-wheel drive, 91 mm higher off the ground",
+   "about": [],
+   "payload": 1550,
+   "slider": [
+    1295,
+    1819
+   ],
+   "rear": [
+    1554,
+    1847
+   ],
+   "width": 2020,
+   "mirrors": 2344,
+   "inner": 1788,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1722,
+    1732
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "all",
+   "dual": false,
+   "overhang": 1620,
+   "floor": 788,
+   "skin": 20,
+   "start": 2348
+  },
+  {
+   "id": "vs30-170e-h",
+   "gen": 3,
+   "sheet": "us2021",
+   "years": "2019 to 2022",
+   "size": "170 extended",
+   "roof": "high",
+   "length": 7366,
+   "wheelbase": 4326,
+   "height": 2718,
+   "sill": 691,
+   "load": 4811,
+   "clear": 2009,
+   "gvw": 4105,
+   "note": "The longest on single rear wheels",
+   "about": [],
+   "payload": 1690,
+   "slider": [
+    1295,
+    1819
+   ],
+   "rear": [
+    1554,
+    1847
+   ],
+   "width": 2020,
+   "mirrors": 2344,
+   "inner": 1788,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1707,
+    1732
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "rear",
+   "dual": false,
+   "overhang": 2019,
+   "floor": 689,
+   "skin": 20,
+   "start": 2345
+  },
+  {
+   "id": "vs30-170e-h4",
+   "gen": 3,
+   "sheet": "us2021",
+   "years": "2019 to 2022",
+   "size": "170 extended",
+   "roof": "high",
+   "length": 7366,
+   "wheelbase": 4326,
+   "height": 2807,
+   "sill": 777,
+   "load": 4811,
+   "clear": 2009,
+   "gvw": 4105,
+   "note": "Four-wheel drive in the longest body",
+   "about": [],
+   "payload": 1505,
+   "slider": [
+    1295,
+    1819
+   ],
+   "rear": [
+    1554,
+    1847
+   ],
+   "width": 2020,
+   "mirrors": 2344,
+   "inner": 1788,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1722,
+    1732
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "all",
+   "dual": false,
+   "overhang": 2019,
+   "floor": 778,
+   "skin": 20,
+   "start": 2345
+  },
+  {
+   "id": "vs30-170e-hd",
+   "gen": 3,
+   "sheet": "us2021",
+   "years": "2019 to 2022",
+   "size": "170 extended",
+   "roof": "high",
+   "length": 7366,
+   "wheelbase": 4326,
+   "height": 2753,
+   "sill": 704,
+   "load": 4811,
+   "clear": 2009,
+   "gvw": 4491,
+   "note": "The 3500, with two wheels on each side at the back",
+   "about": [],
+   "payload": 1866,
+   "slider": [
+    1295,
+    1819
+   ],
+   "rear": [
+    1554,
+    1847
+   ],
+   "width": 2020,
+   "mirrors": 2344,
+   "inner": 1788,
+   "arches": 978,
+   "front": 1021,
+   "track": [
+    1689,
+    1542
+   ],
+   "tyre": [
+    215,
+    751
+   ],
+   "drive": "rear",
+   "dual": true,
+   "overhang": 2019,
+   "floor": 724,
+   "skin": 20,
+   "start": 2345
+  },
+  {
+   "id": "vs30-170-e",
+   "gen": 3,
+   "sheet": "us2021",
+   "years": "2023 to today",
+   "size": "170",
+   "roof": "high",
+   "length": 6967,
+   "wheelbase": 4326,
+   "height": 2725,
+   "sill": 696,
+   "load": 4409,
+   "clear": 2009,
+   "gvw": 4250,
+   "note": "Electric: the battery lies under the floor. Body as the diesel of the same size",
+   "about": [
+    "gvw",
+    "height",
+    "sill"
+   ],
+   "slider": [
+    1295,
+    1819
+   ],
+   "rear": [
+    1554,
+    1847
+   ],
+   "width": 2020,
+   "mirrors": 2344,
+   "inner": 1788,
+   "arches": 1349,
+   "front": 1021,
+   "track": [
+    1707,
+    1732
+   ],
+   "tyre": [
+    245,
+    774
+   ],
+   "drive": "electric",
+   "dual": false,
+   "overhang": 1620,
+   "floor": 696,
+   "skin": 20,
+   "start": 2348
+  },
+  {
+   "id": "vs30-128-s",
+   "gen": 3,
+   "sheet": "uk2023",
+   "years": "2018 to today",
+   "size": "128",
+   "roof": "standard",
+   "length": 5267,
+   "wheelbase": 3259,
+   "height": 2356,
+   "sill": 576,
+   "load": 2732,
+   "clear": 1789,
+   "gvw": 3500,
+   "note": "Compact, front-wheel drive; not sold in the United States",
+   "about": [],
+   "slider": [
+    1009,
+    1599
+   ],
+   "rear": [
+    1555,
+    1631
+   ],
+   "arches": 1412,
+   "track": [
+    1759,
+    1770
+   ],
+   "tyre": [
+    235,
+    703
+   ],
+   "drive": "front",
+   "width": 2020,
+   "mirrors": 2345,
+   "inner": 1787,
+   "front": 1021,
+   "dual": false,
+   "overhang": 987,
+   "floor": 547,
+   "skin": 20,
+   "start": 2325
+  },
+  {
+   "id": "vs30-154-s",
+   "gen": 3,
+   "sheet": "uk2023",
+   "years": "2018 to today",
+   "size": "154",
+   "roof": "standard",
+   "length": 5932,
+   "wheelbase": 3924,
+   "height": 2351,
+   "sill": 569,
+   "load": 3397,
+   "clear": 1789,
+   "gvw": 3500,
+   "note": "Front-wheel drive with a low floor; not sold in the United States",
+   "about": [],
+   "slider": [
+    1260,
+    1599
+   ],
+   "rear": [
+    1555,
+    1631
+   ],
+   "arches": 1412,
+   "track": [
+    1759,
+    1770
+   ],
+   "tyre": [
+    235,
+    703
+   ],
+   "drive": "front",
+   "width": 2020,
+   "mirrors": 2345,
+   "inner": 1787,
+   "front": 1021,
+   "dual": false,
+   "overhang": 987,
+   "floor": 542,
+   "skin": 20,
+   "start": 2325
+  },
+  {
+   "id": "vs30-154-h",
+   "gen": 3,
+   "sheet": "uk2023",
+   "years": "2018 to today",
+   "size": "154",
+   "roof": "high",
+   "length": 5932,
+   "wheelbase": 3924,
+   "height": 2638,
+   "sill": 566,
+   "load": 3397,
+   "clear": 2079,
+   "gvw": 3500,
+   "note": "Front-wheel drive: low floor, low roof line, full standing height; not sold in the United States",
+   "about": [],
+   "slider": [
+    1260,
+    1818
+   ],
+   "rear": [
+    1555,
+    1927
+   ],
+   "arches": 1412,
+   "track": [
+    1759,
+    1770
+   ],
+   "tyre": [
+    235,
+    703
+   ],
+   "drive": "front",
+   "width": 2020,
+   "mirrors": 2345,
+   "inner": 1787,
+   "front": 1021,
+   "dual": false,
+   "overhang": 987,
+   "floor": 539,
+   "skin": 20,
+   "start": 2325
+  },
+  {
+   "id": "vs30-170-x",
+   "gen": 3,
+   "sheet": "uk2023",
+   "years": "2018 to today",
+   "size": "170",
+   "roof": "super high",
+   "length": 6967,
+   "wheelbase": 4325,
+   "height": 2831,
+   "sill": 621,
+   "load": 4410,
+   "clear": 2243,
+   "gvw": 3500,
+   "note": "Not sold in the United States",
+   "about": [],
+   "slider": [
+    1260,
+    1818
+   ],
+   "rear": [
+    1555,
+    1846
+   ],
+   "arches": 1350,
+   "track": [
+    1726,
+    1732
+   ],
+   "tyre": [
+    235,
+    703
+   ],
+   "drive": "rear",
+   "width": 2020,
+   "mirrors": 2345,
+   "inner": 1787,
+   "front": 1021,
+   "dual": false,
+   "overhang": 1621,
+   "floor": 568,
+   "skin": 20,
+   "start": 2347
+  },
+  {
+   "id": "vs30-170-x4",
+   "gen": 3,
+   "sheet": "uk2023",
+   "years": "2018 to today",
+   "size": "170",
+   "roof": "super high",
+   "length": 6967,
+   "wheelbase": 4325,
+   "height": 2995,
+   "sill": 782,
+   "load": 4410,
+   "clear": 2243,
+   "gvw": 3500,
+   "note": "All-wheel drive under the tallest roof; not sold in the United States",
+   "about": [],
+   "slider": [
+    1260,
+    1818
+   ],
+   "rear": [
+    1555,
+    1846
+   ],
+   "arches": 1350,
+   "track": [
+    1726,
+    1732
+   ],
+   "tyre": [
+    235,
+    703
+   ],
+   "drive": "all",
+   "width": 2020,
+   "mirrors": 2345,
+   "inner": 1787,
+   "front": 1021,
+   "dual": false,
+   "overhang": 1621,
+   "floor": 732,
+   "skin": 20,
+   "start": 2347
+  },
+  {
+   "id": "vs30-170e-x",
+   "gen": 3,
+   "sheet": "uk2023",
+   "years": "2018 to today",
+   "size": "170 extended",
+   "roof": "super high",
+   "length": 7367,
+   "wheelbase": 4325,
+   "height": 2825,
+   "sill": 617,
+   "load": 4810,
+   "clear": 2243,
+   "gvw": 3500,
+   "note": "The biggest factory body of all; not sold in the United States",
+   "about": [],
+   "slider": [
+    1260,
+    1818
+   ],
+   "rear": [
+    1555,
+    1846
+   ],
+   "arches": 1350,
+   "track": [
+    1726,
+    1732
+   ],
+   "tyre": [
+    235,
+    703
+   ],
+   "drive": "rear",
+   "width": 2020,
+   "mirrors": 2345,
+   "inner": 1787,
+   "front": 1021,
+   "dual": false,
+   "overhang": 2021,
+   "floor": 562,
+   "skin": 20,
+   "start": 2347
+  }
+ ]
+}
