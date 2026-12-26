@@ -118,6 +118,8 @@ export class Wire implements WireLike {
   get light() { return this.u.uLight.value > 0; } set light(v: boolean) { this.u.uLight.value = v ? 1 : 0; }
   /** Resolves when all lines are there. */
   ready() { this.wanted = true; return this.job; }
+  /** What stands about loosely and belongs neither to the van nor to the land: people. */
+  loose: () => THREE.Object3D[] = () => [];
 
   // ---- gathering
   private gather(): { chunks: Chunk[]; geos: Map<string, THREE.Mesh> } {
@@ -142,7 +144,10 @@ export class Wire implements WireLike {
         } else if (o instanceof THREE.Mesh && o.geometry.attributes.position && !(o.geometry as any).isInstancedBufferGeometry) { const mt = names(o); const kind = cat === 'water' || /water/.test(mt.name) ? KIND.water : cat === 'plant' ? KIND.plant : cat === 'rock' ? KIND.rock : KIND.land; const big = o.geometry.attributes.position.count > 30000; put(big ? `w:${o.uuid}` : `w:${kind}`, {}, o, o.matrixWorld, kind, kind !== KIND.water && kind !== KIND.plant && !clear(mt)); }
         for (const c of o.children) walk(c, cat);
       }; walk(world.group, 'land');
-    } return { chunks: [...chunks.values()], geos };
+    }
+    // whether one of them is hidden at the moment, too near the lens, does not matter here
+    for (const g of this.loose()) { g.updateMatrixWorld(true); g.traverse(o => { if (o instanceof THREE.Mesh && o.geometry.attributes.position) put('people', {}, o, o.matrixWorld, KIND.lamp, true); }); }
+    return { chunks: [...chunks.values()], geos };
   }
   private async build(t: number) {
     if (t !== this.token) return; this.busy = true; const t0 = performance.now(); if (!this.on && !this.wanted) for (let i = 0; i < 25 && !this.wanted && t === this.token; i++) await new Promise(r => setTimeout(r, 60)); if (t !== this.token) return; // the start of the tour comes first

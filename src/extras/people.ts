@@ -47,10 +47,10 @@ export function arrange(home: Home, where: People, way: number[][], ground: (x: 
 }
 
 export class Scale implements ExtraLike {
-  group = new THREE.Group(); figures: Figure[] = []; private home: Home | null = null; private world: WorldLike | null = null; private mats: Owner = new Set(); private turn = 0; private made: People = 'off'; private tmp = new THREE.Vector3();
+  group = new THREE.Group(); figures: Figure[] = []; /** others stand here than when the wireframe last looked */ changed = false; private home: Home | null = null; private world: WorldLike | null = null; private mats: Owner = new Set(); private turn = 0; private made: People = 'off'; private tmp = new THREE.Vector3();
   constructor(private ctx: Ctx, private way: Way | null) { this.group.name = 'people'; }
   setHome(home: Home | null, world: WorldLike | null) { this.world = world; this.home = home; this.clear(); }
-  private clear() { this.turn++; if (this.group.children.length && this.home) this.home.shadowVersion++; this.group.clear(); this.figures = []; this.made = 'off'; forgetMaterials(this.mats); this.mats = new Set(); }
+  private clear() { this.turn++; if (this.group.children.length) { this.changed = true; if (this.home) this.home.shadowVersion++; } this.group.clear(); this.figures = []; this.made = 'off'; forgetMaterials(this.mats); this.mats = new Set(); }
   async show(state: State, snap: boolean) {
     const want = state.people, h = this.home; if (want === this.made) return; this.clear(); this.made = want; const turn = this.turn; if (want === 'off' || !h) return;
     const have = JSON.parse(h.source.models), files = await Promise.all(FILES.map(async n => have[n] ? (await loadGLB(`models/${n}.glb`)).scene : null)); await libraryReady(); if (turn !== this.turn) return;
@@ -58,7 +58,7 @@ export class Scale implements ExtraLike {
       this.figures = arrange(h, want, path(this.way), (x, z) => this.world?.heightAt(x, z) ?? 0); own(this.mats); const add = new THREE.Group();
       for (const f of this.figures) { const src = files[FILES.indexOf(f.who)]?.getObjectByName(f.pose); if (!src) continue; const o = new THREE.Group(); /* the packed node has a place and a size of its own */ o.add(src.clone(true)); o.position.copy(f.p); o.rotation.set(0, f.yaw, 0); o.userData.figure = f; applyLibrary(o, {}); const room = f.inside ? h.rooms[h.roomAt(f.p.clone().setY(f.p.y + 0.4))] : undefined;
         o.traverse(n => { if (!(n instanceof THREE.Mesh)) return; n.castShadow = n.receiveShadow = true; const m = n.material as THREE.MeshStandardMaterial; if (m.alphaTest > 0) m.alphaTest = 0.4; n.material = lit(m, room ? 2 : 3, room, { key: 'people' } as never); }); add.add(o); }
-      own(null); refreshMaterials(); if (!snap) { add.updateMatrixWorld(true); await this.ctx.renderer.compileAsync(add, this.ctx.camera, this.ctx.scene); if (turn !== this.turn) return; } this.group.add(add); h.shadowVersion++;
+      own(null); refreshMaterials(); if (!snap) { add.updateMatrixWorld(true); await this.ctx.renderer.compileAsync(add, this.ctx.camera, this.ctx.scene); if (turn !== this.turn) return; } this.group.add(add); this.changed = true; h.shadowVersion++;
     };
     const planned = !this.way || await Promise.race([this.way.ready.then(() => true), new Promise<boolean>(f => setTimeout(() => f(false), PATIENCE))]); if (turn !== this.turn) return; if (planned) await put(); else void this.way!.ready.then(() => { if (turn === this.turn) void put(); });
   }
