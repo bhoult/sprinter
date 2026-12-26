@@ -3,6 +3,7 @@
 //   mode 2  the room's light volume (furniture, trims, window frames)   mode 3  the plain environment    mode 4  the ground: sky times the baked patch round the house
 // Reflections inside a room come from that room's own probe, corrected for the room's box. Direct sun stays three's shadow-mapped light.
 import * as THREE from 'three';
+import { vista, VISTA_GLSL } from './vista';
 
 export interface RoomLight { lo: THREE.Vector3; hi: THREE.Vector3; probePos: THREE.Vector3; /** the space that reflections are corrected for: the room, or all rooms that are one open space */ boxLo: THREE.Vector3; boxHi: THREE.Vector3; /** these rooms, the first of them carries the picture */ peers: RoomLight[]; vol: { value: THREE.Data3DTexture | null }[]; volLo: THREE.Vector3; volSize: THREE.Vector3; volGrid: THREE.Vector3; env: THREE.Texture | null; /** mean irradiance in the room now, and when its reflection picture was taken */ probeLum: { value: number }; /** the same before `bounce` */ probeRaw: { value: number }; /** what other colours than the design's do to the light in the room (house/finishes.ts) */ bounce: { value: THREE.Color }; probeAt: { value: number }; mats: Set<THREE.MeshPhysicalMaterial>; outdoor: boolean;
   /** how bright the lamps of this room are, 0 to 1 */ lamp: { value: number };
@@ -110,7 +111,11 @@ const maps = /* glsl */`
   #if LIGHT_MODE == 0 || ( LIGHT_MODE == 2 && ! defined( ROOM_OPEN ) )
     #define ROOM_RADIANCE( N, R ) roomRadiance( geometryViewDir, N, R )
   #else
-    #define ROOM_RADIANCE( N, R ) getIBLRadiance( geometryViewDir, N, R )
+    #ifdef VISTA
+      #define ROOM_RADIANCE( N, R ) vistaRadiance( geometryViewDir, N, R )
+    #else
+      #define ROOM_RADIANCE( N, R ) getIBLRadiance( geometryViewDir, N, R )
+    #endif
   #endif
   specOcc = mix( 1.0, specOcc, smoothstep( 0.1, 0.5, material.roughness ) ); // a sharp reflection does not care how much light falls here
   #ifdef PANE
@@ -162,14 +167,14 @@ const none = { P: { value: Array.from({ length: SPOTS }, () => new THREE.Vector4
 const cache = new Map<string, THREE.MeshPhysicalMaterial>();
 let blank3: THREE.Data3DTexture | null = null;
 const blank = () => { if (!blank3) { blank3 = new THREE.Data3DTexture(new Uint16Array(4), 1, 1, 1); blank3.type = THREE.HalfFloatType; blank3.unpackAlignment = 1; blank3.needsUpdate = true; } return blank3; };
-export interface LitOptions { /** this part of a room also stands in the rain (window and door frames) */ weather?: boolean; /** thin cloth: share of the light that comes through from behind */ through?: number; /** colour is multiplied by this */ darken?: number; /** more shader changes, with a name for them; what follows a # in the name only tells copies apart, not shaders */ extra?: (s: Shader) => void; key?: string }
+export interface LitOptions { /** this part of a room also stands in the rain (window and door frames) */ weather?: boolean; /** thin cloth: share of the light that comes through from behind */ through?: number; /** colour is multiplied by this */ darken?: number; /** reflects the land round the van besides the sky (engine/vista.ts) */ vista?: boolean; /** more shader changes, with a name for them; what follows a # in the name only tells copies apart, not shaders */ extra?: (s: Shader) => void; key?: string }
 /** Give a material this ambient light. Copies are shared per (material, room, mode, options). */
 export function lit(base: THREE.Material, mode: 0 | 1 | 2 | 3, room?: RoomLight, o: LitOptions = {}): THREE.MeshPhysicalMaterial {
   if (!(base instanceof THREE.MeshStandardMaterial)) return base as THREE.MeshPhysicalMaterial;
-  if (mode === 2 && !room) mode = 3; const weather = o.weather || mode === 1 || mode === 3 || !!room?.outdoor; const key = `${base.uuid}|${mode}|${room ? room.volLo.toArray().join() : ''}|${weather}|${o.key ?? ''}|${o.through ?? ''}|${o.darken ?? ''}`; const old = cache.get(key); if (old) { owner?.add(key); return old; } owner?.add(key);
+  if (mode === 2 && !room) mode = 3; const weather = o.weather || mode === 1 || mode === 3 || !!room?.outdoor; const key = `${base.uuid}|${mode}|${room ? room.volLo.toArray().join() : ''}|${weather}|${o.key ?? ''}|${o.through ?? ''}|${o.darken ?? ''}|${o.vista ?? ''}`; const old = cache.get(key); if (old) { owner?.add(key); return old; } owner?.add(key);
   const m = base.clone() as THREE.MeshPhysicalMaterial; m.userData = { ...base.userData, base }; if (o.through) m.userData.through = o.through; if (o.darken) m.color.multiplyScalar(o.darken); Object.assign(m.defines ??= {}, base.defines); m.shadowSide = THREE.DoubleSide; cache.set(key, m); const inRoom = mode === 0 || mode === 2;
   if (room && inRoom) { room.mats.add(m); m.envMap = room.env; }
-  patch(m, mode, inRoom ? room : undefined, o.extra, o.key, weather); late.set(m, base as THREE.MeshPhysicalMaterial); return m;
+  patch(m, mode, inRoom ? room : undefined, o.extra, o.key, weather, o.vista); late.set(m, base as THREE.MeshPhysicalMaterial); return m;
 }
 /** Textures of library materials arrive later; copies follow their original. */
 const late = new Map<THREE.MeshPhysicalMaterial, THREE.MeshPhysicalMaterial>();
@@ -185,12 +190,12 @@ export type Owner = Set<string>; const owners = new Set<Owner>(); let owner: Own
 export function own(o: Owner | null) { owner = o; if (o) owners.add(o); }
 export function forgetMaterials(o: Owner) { owners.delete(o); if (owner === o) owner = null; for (const k of o) { if ([...owners].some(q => q.has(k))) continue; const m = cache.get(k); if (m) { m.dispose(); late.delete(m); cache.delete(k); } } o.clear(); }
 
-export function patch(m: THREE.MeshPhysicalMaterial | THREE.MeshStandardMaterial, mode: number, room?: RoomLight, extra?: (s: Shader) => void, extraKey = '', weather = mode === 1 || mode >= 3) {
+export function patch(m: THREE.MeshPhysicalMaterial | THREE.MeshStandardMaterial, mode: number, room?: RoomLight, extra?: (s: Shader) => void, extraKey = '', weather = mode === 1 || mode >= 3, far = false) {
   const through = mode === 2 ? m.userData.through as number | undefined : 0, pane = mode === 2 && !!m.userData.pane && !room?.outdoor;
   const wx = weather && surface.apply && !m.userData.noWeather, open = mode === 1 || mode >= 3 || mode === 2 && (!!room?.outdoor || !!wx); // the program key below tells these apart already
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uLm: shared.lm, uLmFire: shared.lmFire, uFlicker: shared.flicker, uTime: shared.time, uWet: shared.wet, uSnow: shared.snow, uProbeLum: room?.probeLum ?? { value: 1 }, uProbeAt: room?.probeAt ?? { value: 1 }, uBounce: room?.bounce ?? { value: new THREE.Color(1, 1, 1) }, uVolR: room?.vol[0] ?? { value: blank() }, uVolG: room?.vol[1] ?? { value: blank() }, uVolB: room?.vol[2] ?? { value: blank() }, uVolLo: { value: room?.volLo ?? new THREE.Vector3() }, uVolSize: { value: room?.volSize ?? new THREE.Vector3(1, 1, 1) }, uVolGrid: { value: room?.volGrid ?? new THREE.Vector3(1, 1, 1) }, uBoxLo: { value: room?.boxLo ?? new THREE.Vector3() }, uBoxHi: { value: room?.boxHi ?? new THREE.Vector3() }, uProbePos: { value: room?.probePos ?? new THREE.Vector3() }, uSkyEnv: shared.sky, uSpotP: room?.spotP ?? none.P, uSpotD: room?.spotD ?? none.D, uSpotI: room?.spotI ?? none.I, uFireN: room?.fireN ?? { value: 0 } });
-    if (open) Object.assign(s.uniforms, strings); const d = `#define LIGHT_MODE ${mode}\n#define SPOTS ${SPOTS}\n${open ? `#define STRINGS ${STRINGS}\n` : ''}${room?.outdoor ? '#define ROOM_OPEN\n' : ''}${through ? `#define THROUGH ${through.toFixed(2)}\n` : ''}${pane ? '#define PANE\nuniform samplerCube uSkyEnv;\n' : ''}`;
+    if (open) Object.assign(s.uniforms, strings); const see = far && (mode === 3 || !!room?.outdoor); if (see) Object.assign(s.uniforms, vista); const d = `${see ? '#define VISTA\n' : ''}#define LIGHT_MODE ${mode}\n#define SPOTS ${SPOTS}\n${open ? `#define STRINGS ${STRINGS}\n` : ''}${room?.outdoor ? '#define ROOM_OPEN\n' : ''}${through ? `#define THROUGH ${through.toFixed(2)}\n` : ''}${pane ? '#define PANE\nuniform samplerCube uSkyEnv;\n' : ''}`;
     s.vertexShader = d + s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec2 vLm; varying vec3 vWn;\n#if LIGHT_MODE < 2\nattribute vec2 lmuv;\n#endif\n#if LIGHT_MODE == 1\nvarying float vGroove;\n#endif')
       .replace('#include <fog_vertex>', /* glsl */`#include <fog_vertex>
         vec4 wp4 = vec4( transformed, 1.0 ); vec3 wn3 = objectNormal;
@@ -204,11 +209,11 @@ export function patch(m: THREE.MeshPhysicalMaterial | THREE.MeshStandardMaterial
         #if LIGHT_MODE == 1
           vGroove = length( normal ); vGroove = vGroove < 0.1 ? 1.0 : min( vGroove, 1.0 ); // the steel's normals are shorter in its grooves (shell.rs): less sky there
         #endif`);
-    s.fragmentShader = d + s.fragmentShader.replace('#include <common>', '#include <common>\n' + pars).replace('#include <envmap_physical_pars_fragment>', '#include <envmap_physical_pars_fragment>\n' + roomRadiance).replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = min( diffuseColor.rgb, vec3( 0.9 ) );').replace('#include <lights_fragment_maps>', maps);
+    s.fragmentShader = d + s.fragmentShader.replace('#include <common>', '#include <common>\n' + pars).replace('#include <envmap_physical_pars_fragment>', '#include <envmap_physical_pars_fragment>\n' + roomRadiance + (see ? VISTA_GLSL : '')).replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = min( diffuseColor.rgb, vec3( 0.9 ) );').replace('#include <lights_fragment_maps>', maps);
     extra?.(s); if (wx) surface.apply!(s, mode, m);
     if (view) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight = ${view === 1 ? 'iblIrradiance * RECIPROCAL_PI * 0.8' : 'reflectedLight.indirectSpecular'};\n#include <opaque_fragment>`);
   };
-  const pk = `lit${mode}${room?.outdoor ? 'o' : ''}${pane ? 'p' : ''}${through || ''}${extraKey.split('#')[0]}${wx ? '|' + surface.key : ''}`; m.customProgramCacheKey = () => pk + (view || '');
+  const pk = `lit${far ? 'v' : ''}${mode}${room?.outdoor ? 'o' : ''}${pane ? 'p' : ''}${through || ''}${extraKey.split('#')[0]}${wx ? '|' + surface.key : ''}`; m.customProgramCacheKey = () => pk + (view || '');
 }
 
 /** Material for the ground: a library set, with the house's contact shadow and lamplight from the baked ground patch. Terrain may extend it through `extra`. */

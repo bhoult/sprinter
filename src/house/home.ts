@@ -1,5 +1,6 @@
 // One home in the scene: generated structure, furniture, light and what moves. Geometry comes from the wasm module, light from the worker.
 // Public and stable for other modules: group, info, design, source, rooms, movers (same order as info.movers), fires, hold(), proxies(); mesh.userData.cat, holder.userData.item.
+import { carMaterial } from './car';
 import * as THREE from 'three';
 import init, { Home as Core } from '../wasm/core.js';
 import wasmUrl from '../wasm/core_bg.wasm?url';
@@ -99,9 +100,10 @@ export class Home {
         const nm = m.name || ''; if (/^(emit|screen)_/.test(nm)) { const g = this.glow.material(m as THREE.MeshStandardMaterial, it.m, area(n, W), lamps, room, it.room); if (/^emit_(bulb|led|warm|strip|hood)/.test(nm) && lamps.length) { notInProbes.add(n); this.bare.add(g.uuid); } return g; }
         if (nm.startsWith('fire_')) { n.visible = false; this.lightFire(n, holder, M, !room || room.outdoor, extra); return m; }
         if (nm.startsWith('water_')) { n.renderOrder = 4; n.castShadow = false; const w = poolMaterial({ kind: nm.includes('tub') || it.m.includes('tub') ? 'tub' : 'bath', outdoor: !room || room.outdoor, mode, room }); if (room && !room.outdoor) { room.mats.add(w); w.envMap = room.env; } this.disposables.push(w); return w; }
+        const car = carMaterial(m); if (car) return kept(lit(car.base, mode, room, { ...car.opt, key: car.opt.key + own }));
         const key = `item ${nm}`; let g = this.bases.get(key) as THREE.MeshPhysicalMaterial | undefined; if (!g && (g = glassMaterial(nm, false))) this.bases.set(key, g);
         if (g?.userData.mirror) { const use = { value: 0 }; const mm = lit(g, mode, room, { extra: this.mirrors.shader(use), key: `mirror#${this.mirrors.list.length}` }); this.mirrors.add(n, W.clone(), use); return mm; }
-        if (g) { n.castShadow = false; n.renderOrder = 6; return lit(g, mode, room, /^shower/.test(it.m) && nm === 'glass_clear' ? { extra: drops, key: 'drops' } : {}); }
+        if (g) { n.castShadow = false; n.renderOrder = 6; return lit(g, mode, room, /^van_/.test(it.m) ? { vista: true, key: 'vista' } : /^shower/.test(it.m) && nm === 'glass_clear' ? { extra: drops, key: 'drops' } : {}); }
         if (cloth && /linen|cotton|sheer|voile|curtain/.test(nm)) { still = false; const sheer = /sheer/.test(it.m); if (sheer) n.castShadow = false; return kept(lit(m, mode, room, { through: sheer ? 0.9 : 0.35, key: 'sway' + own, extra: this.sway })); }
         return kept(lit(m, mode, room, nm === 'firebox' ? { darken: 0.35 } : { key: own }));
       };
