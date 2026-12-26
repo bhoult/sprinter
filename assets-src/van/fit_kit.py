@@ -230,6 +230,7 @@ class Fit(Model):
         if 'tints' in s.meta: used = {p[1][-1] for p in s.parts if '@' in p[1]}; s.meta['tints'] = {k: v for k, v in s.meta['tints'].items() if k in used}
         super().save(); DONE.append(s)
 DONE = []
+PROUD = ('Front rim', 'Upstand', 'Lid', 'Sink lid half')   # parts meant to stand above the table's height
 
 # ---- checks ------------------------------------------------------------------------------------------------------------------
 def frame(e, inv=False):
@@ -251,14 +252,14 @@ def isin(P, d, m=1.):
 def check(s):
     """Sizes of mesh and cut parts against the table, sheet limits, and that no two parts want the same place."""
     bad = []; W, H, D = s.size; want = dict(zip(('-x', '+x', '-y', '+y', '-z', '+z'), (-W / 2, W / 2, 0, H, 0 if s.wall else -D / 2, D if s.wall else D / 2)))
-    def cmp(lo, hi, tol, what):
+    def cmp(lo, hi, tol, what, over):
         got = dict(zip(want, (lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])))
         for k in want:
             o = got[k] - want[k]; out = o if k[0] == '+' else -o
-            if abs(o) > tol and not (k in s.over and (out > 0 or k == '-y')): bad.append(f'{what} {k} is {got[k]:.3f}, table {want[k]:.3f}')
+            if abs(o) > tol and not (k in over and (out > 0 or k == '-y')): bad.append(f'{what} {k} is {got[k]:.3f}, table {want[k]:.3f}')
         return got
-    a, b = s.bounds(); got = cmp(a, b, .0101, 'mesh')
-    if s.isbox and s.cuts: P = np.vstack([corners(e) for e in s.cuts]); cmp(P.min(0), P.max(0), .0031, 'parts')
+    a, b = s.bounds(); got = cmp(a, b, .0101, 'mesh', s.over)
+    if s.isbox and s.cuts: P = np.vstack([corners(e) for e in s.cuts]); Y = max(corners(e)[:, 1].max() for e in s.cuts if e[0]['name'] not in PROUD); hi = P.max(0); cmp(P.min(0), (hi[0], Y, hi[2]), .0031, 'parts', {})
     for e in s.cuts:
         x, y = np.ptp(np.array(e[0]['outline'], float), 0)
         if e[0]['mat'] not in ('alu30', 'cloth') and (max(x, y) > 2440 or min(x, y) > 1220): bad.append(f"{e[0]['name']} {x:.0f} x {y:.0f} is larger than a sheet")

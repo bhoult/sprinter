@@ -128,10 +128,10 @@ def v_seat_cab():
     s = Fit('v_seat_cab', 'seating', ['seat', 'cab', 'swivel', 'captain'], (.54, 1.20, .60), wall=False, box=False, tints=dict(b='#2e3133', c='#7b8079'), proxy=500, top=.52); M2 = 'lib_leather@b'; f = -.02
     s.box(.36, .012, .40, BLK, 0, .006, f, b=.003); s.extrude([(-.17, .012), (.17, .012), (.14, .25), (-.14, .25)], .30, BLK, 'z', at=(0, 0, f - .15), b=.006); s.box(.11, .10, .004, '#4b4f52', 0, .13, f + .151, b=.001); s.lathe([(.150, .25), (.156, .254), (.156, .268), (.150, .272)], STEEL, 28, at=(0, 0, f)); s.box(.36, .016, .38, BLK, 0, .280, f, b=.004); s.box(.40, .085, .44, BLK, 0, .330, f + .01, b=.03)
     with s.at(T(.13, .30, f + .20)): s.tube([(0, 0, 0), (0, .004, .05), (.03, .004, .06)], .005, BLK, 6)
-    with s.at(T(0, .372, .045)): s.cush('', .335, .47, .138, r=.045, n=(6, 7, 2), crown=(.002, .012, .010), corner=.06, rec=False, seed=1)
+    with s.at(T(0, .372, .052)): s.cush('', .335, .476, .138, r=.045, n=(6, 7, 2), crown=(.002, .012, .010), corner=.06, rec=False, seed=1)
     for k in (-1, 1):
-        with s.at(T(k * .200, .368, .034), R('Z', 7 * k), R('X', -2)): s.cush('', .080, .47, .146, M2, r=.036, n=(2, 7, 2), crown=(.006, .010, .010), corner=.036, rec=False, seed=2)
-    with s.at(T(0, .43, -.152), R('X', -8)):   # the back, leaning
+        with s.at(T(k * .200, .368, .045), R('Z', 7 * k), R('X', -2)): s.cush('', .080, .49, .146, M2, r=.036, n=(2, 7, 2), crown=(.006, .010, .010), corner=.036, rec=False, seed=2)
+    with s.at(T(0, .43, -.160), R('X', -8)):   # the back, leaning
         s.box(.42, .58, .056, BLK, 0, .27, -.036, b=.024)
         with s.at(T(0, .02, -.010), R('X', 90), T(0, 0, -.28)): s.cush('', .315, .56, .098, r=.042, n=(5, 7, 2), crown=(.002, .006, .020), corner=.07, rec=False, seed=3)
         for k in (-1, 1):

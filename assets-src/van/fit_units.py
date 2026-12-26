@@ -10,6 +10,9 @@ def sink_round(s, x, z, r, y=.90, lid=True):
     if lid:   # half of the split lid stays on as a draining board
         p = [(x + (r - .004) * cos(a), z + (r - .004) * sin(a)) for a in [pi / 2 + .05 + (pi - .1) * k / 14 for k in range(15)]]; s.ply('Sink lid half', 'y', p, y + .0025, P12, 'ply12', PLY, [{'c': (x - r * .55, z), 'r': .013, 'for': 'finger hole'}], 'y', ['all round'], b=.0015)
         s.record('Sink lid half', 'y', [(2 * x - a, b) for a, b in p], y + .0025, P12, 'ply12', [{'c': (x + r * .55, z), 'r': .013, 'for': 'finger hole'}], 'y', ['all round']); s.step('Saw the sink lid {Sink lid half} in two and oil it.')
+def towel_bar(s, x, w):
+    """Slim bar on the front, under the overhang of the worktop."""
+    f = s.zf + P15; s.tube(fillet([(x, .845, f), (x, .845, f + .037), (x + w, .845, f + .037), (x + w, .845, f)], .008, 3), .005, BLK, 8); s.hw(f'Towel bar {round(w * 1000)} mm, black')
 @model
 def v_base_60():
     s = Fit('v_base_60', 'kitchen', ['kitchen', 'drawers'], (.60, .90, .50), tints=KT, top=.90, over=RIM); s.unit(.60, .50, .90, [(.60, drawers(.17, .27, None))]); s.worktop(.60, .50); return s
@@ -25,13 +28,13 @@ def v_galley_90():
 def v_galley_120():
     s = Fit('v_galley_120', 'kitchen', ['kitchen', 'sink', 'gas', 'drawers'], (1.20, .90, .50), tints=KT, top=.90, over={'+y': 'tap; front rim at .909'}, proxy=550); s.unit(1.20, .50, .90, [(.45, [('door', None, 'tr')]), (.75, drawers(.20, .27, None))], nose=.043)
     x, z, r = -.365, .225, .152; h = [{'c': (x, z), 'r': r + .003, 'for': 'sink'}, {'c': (x + .115, .058), 'r': .0175, 'for': 'tap'}, {'poly': rect(.455, .295, .02, 3, .235, .225), 'for': 'cooktop'}]; s.worktop(1.20, .50, h); sink_round(s, x, z, r); s.tap(x + .115, .058, .90, .23, .15, fold=True); s.cooktop(.235, .225, .90)
-    s.tube(fillet([(-.55, .845, .442), (-.55, .845, .479), (-.20, .845, .479), (-.20, .845, .442)], .008, 3), .005, BLK, 8); s.hw('Towel bar 350 mm, black'); s.step('Set the sink and the cooktop into their cut-outs with sealant, then fit the tap, waste, gas and the towel bar.'); return s
+    towel_bar(s, -.55, .35); s.step('Set the sink and the cooktop into their cut-outs with sealant, then fit the tap, waste, gas and the towel bar.'); return s
 @model
 def v_galley_160():
-    s = Fit('v_galley_160', 'kitchen', ['kitchen', 'sink', 'gas', 'fridge', 'large'], (1.60, .90, .52), tints=KT, top=.90, over={'+y': 'tap; upstand at .98, front rim at .909'}, proxy=600); s.unit(1.60, .52, .90, [(.48, [('door', None, 'tr')]), (.58, drawers(.17, .27, None)), (.54, [('dfridge', .45, FRD), ('drawer', None)])])
-    x, z = -.555, .275; p = rect(.36, .30, .045, 5); h = [{'poly': rect(.366, .306, .045, 4, x, z), 'for': 'sink'}, {'c': (x, .062), 'r': .0175, 'for': 'tap'}, {'poly': rect(.455, .295, .02, 3, -.03, .26), 'for': 'cooktop'}]; s.worktop(1.60, .52, h, upstand=.08)
-    s.dish(p, [(-.014, 0), (-.0135, .002), (-.001, .0022), (.004, -.002), (.010, -.13), (.026, -.150), (.12, -.156)], STEEL, x, .90, z); s.lathe([(.032, 0), (.030, .003), (.020, .003), (.018, .001), (0, .001)], STEEL, 16, at=(x, .744, z)); s.hw('Steel sink 360 x 300 mm with waste'); s.keep('sink bowl', rect(.35, .29, .045, 4, x, z), .744, .87); s.tap(x, .062, .90, .24, .15); s.cooktop(-.03, .26, .90)
-    s.step('Slide the drawer fridge into its bay and screw it to the divider.'); s.step('Set the sink and the cooktop into their cut-outs with sealant, then fit the tap, waste and gas.'); return s
+    s = Fit('v_galley_160', 'kitchen', ['kitchen', 'sink', 'gas', 'fridge', 'large'], (1.60, .90, .52), tints=KT, top=.90, over={'+y': 'tap; upstand at .98, front rim at .909'}, proxy=600); s.unit(1.60, .52, .90, [(.48, [('door', None, 'tr')]), (.58, drawers(.17, .27, None)), (.54, [('dfridge', .45, FRD), ('drawer', None)])], nose=.043)
+    x, z = -.555, .235; p = rect(.36, .30, .045, 5); h = [{'poly': rect(.366, .306, .045, 4, x, z), 'for': 'sink'}, {'c': (x, .046), 'r': .0175, 'for': 'tap'}, {'poly': rect(.455, .295, .02, 3, -.03, .235), 'for': 'cooktop'}]; s.worktop(1.60, .52, h, upstand=.08)
+    s.dish(p, [(-.014, 0), (-.0135, .002), (-.001, .0022), (.004, -.002), (.010, -.13), (.026, -.150), (.12, -.156)], STEEL, x, .90, z); s.lathe([(.032, 0), (.030, .003), (.020, .003), (.018, .001), (0, .001)], STEEL, 16, at=(x, .744, z)); s.hw('Steel sink 360 x 300 mm with waste'); s.keep('sink bowl', rect(.35, .29, .045, 4, x, z), .744, .87); s.tap(x, .046, .90, .24, .17, fold=True); s.cooktop(-.03, .235, .90); towel_bar(s, -.74, .35)
+    s.step('Slide the drawer fridge into its bay and screw it to the divider.'); s.step('Set the sink and the cooktop into their cut-outs with sealant, then fit the tap, waste, gas and the towel bar.'); return s
 @model
 def v_fridge_55():
     s = Fit('v_fridge_55', 'kitchen', ['kitchen', 'fridge'], (.55, .90, .52), tints=KT, top=.90, over=RIM); s.unit(.55, .52, .90, [(.55, [('drawer', .16), ('fridge', None, FR85)])]); s.worktop(.55, .52); s.step('Slide the fridge in, leave 20 mm of air behind it and screw it to the sides.'); return s
