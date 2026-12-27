@@ -102,6 +102,10 @@ pub fn collect(h: &House, proxies: &HashMap<String, Proxy>, treads: &Treads) -> 
         for t in b.idx.chunks_exact(3) { add([p(t[0]), p(t[1]), p(t[2])], kd, -1, k.mover < 0); }
     }
     for o in &h.b.occ { if o.chart >= -1 { add(o.p, SOLID, -1, true); } }
+    if let Some(b) = h.design.van.as_ref().and_then(|v| crate::van::bodies().get(&v.body)) { for q in h.panes.iter().filter(|q| q.kind == "window") { // the glass of a van is in the model of its body, so the core has only its outline
+        let (a, e) = (Vec3::from(q.a), Vec3::from(q.b)); let c = if q.n[0] > 0.5 { let (x0, x1) = (b.x(0.82), b.x(1.52)); [Vec3::new(x0, a.y, a.z), Vec3::new(x0, a.y, e.z), Vec3::new(x1, e.y, e.z), Vec3::new(x1, e.y, a.z)] /* the windscreen leans back */ } else if q.n[0] != 0.0 { [a, Vec3::new(a.x, a.y, e.z), e, Vec3::new(a.x, e.y, a.z)] } else { [a, Vec3::new(e.x, a.y, a.z), e, Vec3::new(a.x, e.y, e.z)] };
+        add([c[0], c[1], c[2]], GLASS, -1, true); add([c[0], c[2], c[3]], GLASS, -1, true);
+    } }
     for (i, it) in h.items.iter().enumerate() {
         if it.m.starts_with("downlight") { continue; } // flush with a ceiling, which is solid itself
         let m = Mat4::from_cols_array(&it.mat); let steps = treads.get(&it.m); let k = if light(&it.m) { LIGHT } else if it.collide && !cloth(&it.m) || steps.is_some() || it.m.starts_with("iso_doors") { SOLID } else { SOFT };
