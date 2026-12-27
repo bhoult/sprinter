@@ -15,7 +15,7 @@ export const LOOKS = {
   yellow: { paint: '#d3a43a', wall: white, floor: { set: 'floor_cork' }, ceiling: birch, front: '#f3efe6', top: '#b98f5c', cloth: '#d3a43a' },
   sky: { paint: '#9fb8c4', wall: boards, floor: { set: 'floor_oak' }, ceiling: { set: 'pine_boards', tint: '#f3eee4' }, front: '#7d9aa8', top: '#f0ece2', cloth: '#d58a63' },
   plain: { paint: '#d9d6ce', wall: birch, floor: { set: 'floor_oak' }, ceiling: white, front: '#e9e4d8', top: '#e9e4d8', cloth: '#8d9a86' },
-  plain2: { paint: '#d9d6ce', wall: birch, floor: { set: 'floor_oak' }, ceiling: white, front: '#e9e4d8', top: '#e9e4d8', cloth: '#8d9a86' },
+  plain2: { paint: '#7d8b8f', wall: { set: 'shiplap', tint: '#ece8df' }, floor: { set: 'floor_oak' }, ceiling: white, front: '#e9e4d8', top: '#e9e4d8', cloth: '#a9694c' },
 } satisfies Record<string, Look>;
 
 export const BUILDS: Record<string, Build> = {

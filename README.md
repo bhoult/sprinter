@@ -13,7 +13,7 @@ npm install
 npm start
 ```
 
-Then open http://localhost:4190. The first start fetches the models and textures (about 360 MB) and builds the program, later ones build only when something has changed. It runs on this computer only; nothing about you is sent anywhere.
+Then open http://localhost:4190. The first start fetches the models and textures (about 390 MB) and builds the program, later ones build only when something has changed. It runs on this computer only; nothing about you is sent anywhere.
 
 - `npm start -- --lan` also lets phones, tablets and televisions on the home network open it. The address is printed.
 - `npm start -- --no-build` starts at once with the last build.
@@ -84,7 +84,7 @@ This is a hobby project. It has nothing to do with Mercedes-Benz, Dodge or Freig
 
 After changing a camper, `npm start` calculates its light again, about a minute for each. `target/release/bake --check` tells whether a plan holds together, `target/release/bake --tour-check` whether the camera bumps into anything, `tools/run.sh build 6G cargo test --release` runs the tests.
 
-`public/assets` (models, textures, light, gallery pictures) is not in git but in the release `assets-1` of this repository; `tools/get-assets.sh` fetches it. After changing a van, a model or a texture, store a new version (the script says how): making everything again takes hours and needs Blender 5.3.
+`public/assets` (models, textures, light, gallery pictures) is not in git but in the release `assets-2` of this repository; `tools/get-assets.sh` fetches it. After changing a van, a model or a texture, store a new version (the script says how): making everything again takes hours and needs Blender 5.3.
 
 Building needs Linux with systemd, Node 24, Rust 1.90 with the `wasm32-unknown-unknown` target, and wasm-bindgen 0.2.130 in `~/.local/opt/wasm-bindgen`.
 
