@@ -52,9 +52,11 @@ const D = Math.PI / 180, ease = (t: number) => t * t * (3 - 2 * t);
 export class Movable {
   state = 0; /** 0 to 1 on the way from `from` */ private t = 1; private from = new Map<string, { p: THREE.Vector3; q: THREE.Quaternion; s: THREE.Vector3 }>(); private rest = new Map<string, { p: THREE.Vector3; q: THREE.Quaternion; s: THREE.Vector3 }>(); private nodes = new Map<string, THREE.Object3D>(); /** goes up as it moves: 0 closed, 1 open, for what follows it */ onmove: ((share: number) => void) | null = null; onrest: (() => void) | null = null;
   constructor(readonly id: string, readonly spec: Spec, readonly item: ItemInfo, /** the space the poses are in */ readonly root: THREE.Object3D, /** what one points at */ readonly parts: THREE.Object3D[], readonly first = 0) {
-    this.state = first; const names = new Set(spec.states.flatMap(s => Object.keys(s.at))); for (const n of names) { const o = n === '*' ? root : root.getObjectByName(n); if (!o) continue; this.nodes.set(n, o); this.rest.set(n, { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }); o.matrixAutoUpdate = o.matrixWorldAutoUpdate = true; o.traverse(q => { q.matrixWorldAutoUpdate = true; }); }
+    this.state = first; const names = new Set(spec.states.flatMap(s => Object.keys(s.at))); for (const n of names) { const o = n === '*' ? root : root.getObjectByName(n); if (!o) continue; if (n === '*') o.userData.turns = true; this.nodes.set(n, o); this.rest.set(n, { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }); o.matrixAutoUpdate = o.matrixWorldAutoUpdate = true; o.traverse(q => { q.matrixWorldAutoUpdate = true; }); }
     this.pose(1);
   }
+  /** The wireframe draws with the same matrices and has no pass of its own that renews them. */
+  private set(o: THREE.Object3D) { o.updateMatrix(); if (o.parent) o.updateMatrixWorld(true); }
   get moving() { return this.t < 1; }
   private want(n: string, s: MoveState) {
     const r = this.rest.get(n)!, a = s.at[n], p = r.p.clone(), q = r.q.clone(), z = r.s.clone(); if (!a) return { p, q, s: z }; if (a.s) z.set(...a.s.map((v, i) => Math.max(v, 1e-4) * r.s.getComponent(i)) as V3); const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(a.r ?? [0, 0, 0]).map(v => v * D) as V3)); if (n === '*') { const c = new THREE.Vector3(...(this.spec.pivot ?? [0, 0, 0])); p.add(c).sub(c.clone().applyQuaternion(turn)); } if (a.p) p.add(new THREE.Vector3(...a.p)); return { p, q: turn.multiply(q), s: z };
@@ -62,9 +64,9 @@ export class Movable {
   /** Turns of more than half a circle and paths with a corner are done by share, not between two ends. */
   private pose(k: number) {
     const s = this.spec.states[this.state]; for (const [n, o] of this.nodes) {
-      const to = this.want(n, s), f = this.from.get(n); if (!f || k >= 1) { o.position.copy(to.p); o.quaternion.copy(to.q); o.scale.copy(to.s); o.visible = Math.min(to.s.x, to.s.y) > 2e-4; o.updateMatrix(); continue; }
-      if (n === '*' && this.turn !== null) { const a = this.turn[0] + (this.turn[1] - this.turn[0]) * k, r = this.rest.get(n)!, c = new THREE.Vector3(...(this.spec.pivot ?? [0, 0, 0])), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a * D); o.position.copy(r.p).add(c).sub(c.clone().applyQuaternion(q)); o.quaternion.copy(q).multiply(r.q); o.updateMatrix(); continue; }
-      const via = s.at[n]?.via ?? this.spec.states[this.before].at[n]?.via; if (via) { const v = this.rest.get(n)!.p.clone().add(new THREE.Vector3(...via)), u = 1 - k; o.position.copy(f.p).multiplyScalar(u * u).addScaledVector(v, 2 * u * k).addScaledVector(to.p, k * k); } else o.position.lerpVectors(f.p, to.p, k); o.quaternion.slerpQuaternions(f.q, to.q, k); o.scale.lerpVectors(f.s, to.s, k); o.visible = true; o.updateMatrix();
+      const to = this.want(n, s), f = this.from.get(n); if (!f || k >= 1) { o.position.copy(to.p); o.quaternion.copy(to.q); o.scale.copy(to.s); o.visible = Math.min(to.s.x, to.s.y) > 2e-4; o.userData.hid = !o.visible; this.set(o); continue; }
+      if (n === '*' && this.turn !== null) { const a = this.turn[0] + (this.turn[1] - this.turn[0]) * k, r = this.rest.get(n)!, c = new THREE.Vector3(...(this.spec.pivot ?? [0, 0, 0])), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a * D); o.position.copy(r.p).add(c).sub(c.clone().applyQuaternion(q)); o.quaternion.copy(q).multiply(r.q); this.set(o); continue; }
+      const via = s.at[n]?.via ?? this.spec.states[this.before].at[n]?.via; if (via) { const v = this.rest.get(n)!.p.clone().add(new THREE.Vector3(...via)), u = 1 - k; o.position.copy(f.p).multiplyScalar(u * u).addScaledVector(v, 2 * u * k).addScaledVector(to.p, k * k); } else o.position.lerpVectors(f.p, to.p, k); o.quaternion.slerpQuaternions(f.q, to.q, k); o.scale.lerpVectors(f.s, to.s, k); o.visible = true; this.set(o);
     }
   }
   private turn: [number, number] | null = null; private angle = 0; private before = 0;
@@ -72,12 +74,12 @@ export class Movable {
     if (state === this.state && !this.moving) return; for (const [n, o] of this.nodes) this.from.set(n, { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }); const a = this.spec.states[state].at['*']?.r?.[1] ?? 0; this.turn = this.nodes.has('*') ? [this.angle, a] : null; this.before = this.state; this.state = state; this.t = snap ? 1 : 0; if (snap) { this.angle = a; this.pose(1); this.onmove?.(this.share); this.onrest?.(); }
   }
   /** Goes along with another door: this far open. */
-  follow(v: number) { for (const [n, o] of this.nodes) { const a = this.want(n, this.spec.states[0]), b = this.want(n, this.spec.states[1]); o.position.lerpVectors(a.p, b.p, v); o.quaternion.slerpQuaternions(a.q, b.q, v); o.updateMatrix(); } }
+  follow(v: number) { for (const [n, o] of this.nodes) { const a = this.want(n, this.spec.states[0]), b = this.want(n, this.spec.states[1]); o.position.lerpVectors(a.p, b.p, v); o.quaternion.slerpQuaternions(a.q, b.q, v); this.set(o); } }
   /** For doors: how far open. */
   get share() { const k = ease(this.t); return this.spec.states[this.state].id === 'open' ? (this.before === this.state ? 1 : k) : this.before === this.state ? 0 : 1 - k; }
   private fell = 0;
   update(dt: number) {
-    const f = this.spec.runs, o = f && f.state === this.spec.states[this.state].id ? this.nodes.get(f.node) : undefined; if (f && o && this.t >= 1) { this.fell = (this.fell + dt * f.speed) % f.step; o.position.y = this.rest.get(f.node)!.p.y - this.fell; o.updateMatrix(); return true; }
+    const f = this.spec.runs, o = f && f.state === this.spec.states[this.state].id ? this.nodes.get(f.node) : undefined; if (f && o && this.t >= 1) { this.fell = (this.fell + dt * f.speed) % f.step; o.position.y = this.rest.get(f.node)!.p.y - this.fell; this.set(o); return true; }
     if (this.t >= 1) return false; this.t = Math.min(1, this.t + dt / (this.spec.time ?? 1.1)); const k = ease(this.t); if (this.turn) this.angle = this.turn[0] + (this.turn[1] - this.turn[0]) * (this.t >= 1 ? 1 : k); this.pose(this.t >= 1 ? 1 : k); this.onmove?.(this.share); if (this.t >= 1) { this.before = this.state; this.onrest?.(); } return true; }
   /** The seats one can take now. */
   seats() { const s = this.spec.states[this.state].id; return this.spec.seats.filter(q => !q.when || q.when === s || q.make); }

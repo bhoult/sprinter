@@ -127,7 +127,7 @@ export class Wire implements WireLike {
     const names = (m: THREE.Mesh) => (Array.isArray(m.material) ? m.material[0] : m.material); const clear = (mt: THREE.Material) => mt.transparent || /^(glass|water|fire|curtain_sheer)/.test(mt.name.replace(/^lib_/, ''));
     if (home) {
       home.group.updateMatrixWorld(true); const inv = new THREE.Matrix4(); const walk = (o: THREE.Object3D, mover: THREE.Object3D | null, item: any) => {
-        if (o.userData.wire === false || !o.visible) return; if (/^mover_/.test(o.name)) { mover = o; inv.copy(o.matrixWorld).invert(); } if (o.userData.item) item = o.userData.item;
+        if (o.userData.wire === false || !o.visible && !o.userData.hid) return; if (/^(mover_|hinge_)/.test(o.name) || o.userData.turns) { mover = o; inv.copy(o.matrixWorld).invert(); } if (o.userData.item) item = o.userData.item;
         if (o instanceof THREE.Mesh && !(o as any).isInstancedMesh && o.geometry.attributes.position && !/^(flames|sparks|smoke)$/.test(names(o).name)) {
           const mt = names(o), cat = String(o.userData.cat ?? ''); const kind = /^emit/.test(mt.name) ? KIND.lamp : item ? (/^(plant|cactus)|green_wall/.test(item.m) ? KIND.plant : BUILT.has(this.models[item.m]?.category ?? '') ? KIND.structure : KIND.furniture) : /window|door|glass|opening|frame/.test(cat) || clear(mt) ? KIND.opening : KIND.structure; const room = o.userData.room ?? item?.room ?? -1;
           const key = mover ? `m:${mover.uuid}` : `r:${room}`; put(key, { anchor: mover ?? undefined }, o, mover ? inv.clone().multiply(o.matrixWorld) : o.matrixWorld, kind, !clear(mt), o.geometry, SLOT.get(mt.userData.slot));

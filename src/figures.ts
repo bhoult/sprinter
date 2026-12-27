@@ -4,7 +4,7 @@
 /** Shoes add this much. */ export const SHOE = 0.025;
 
 /** Length of the place to sleep that each kind of bed gives, metres. Beds across the van end at its walls; `s` is how much a design shortens them. */
-const BEDS: [RegExp, (s: number) => number, string][] = [[/^v_couch_bed/, () => 1.90, 'along the van'], [/^v_bed_side/, () => 1.89, 'along the van'], [/^v_bench_side/, () => 1.79, 'along the van'], [/^v_bunks/, () => 1.765, 'bunks along the van'], [/^v_bed_cross/, s => 1.69 * s, 'across the van'], [/^v_sofa_bed/, () => 1.59, 'across the van']];
+const BEDS: [RegExp, (s: number) => number, string][] = [[/^v_couch_bed/, () => 1.90, 'along the van'], [/^v_platform/, () => 1.87, 'along the van'], [/^v_bed_side/, () => 1.89, 'along the van'], [/^v_bench_side/, () => 1.79, 'along the van'], [/^v_bunks/, () => 1.765, 'bunks along the van'], [/^v_bed_cross/, s => 1.69 * s, 'across the van'], [/^v_sofa_bed/, () => 1.59, 'across the van']];
 export interface Bed { length: number; way: string }
 /** The longest bed of a design. */
 export function longest(items: { m: string; s?: number[] }[]): Bed | null { let best: Bed | null = null; for (const i of items) for (const [r, l, way] of BEDS) if (r.test(i.m)) { const length = l(i.s?.[2] ?? 1); if (!best || length > best.length) best = { length, way }; } return best; }
