@@ -16,7 +16,7 @@ const KIND = { structure: 0, opening: 1, furniture: 2, plant: 3, land: 4, water:
 const INK = ['#d3e8ff', '#ffc877', '#ff9d86', '#7fdca4', '#5b93c8', '#45c8ea', '#ffe9a8', '#8fa9c4']; // line colour by kind of thing
 const TINT = ['#22405f', '#4a4030', '#4a3140', '#1d4437', '#10243a', '#0d3a50', '#5c5230', '#223346']; // the same for surfaces, added faintly to the paper
 /** Things whose colour people can change (house/finishes.ts) have places of their own after those of the kinds: a chosen colour lies on them as a thin wash. */
-const SLOT = new Map(SLOTS.map((s, i) => [s.id as string, TINT.length + i])), TINTS = TINT.length + SLOTS.length, INDOORS = new Set(['fronts', 'top', 'linen', 'accent']);
+const SLOT = new Map(SLOTS.map((s, i) => [s.id as string, TINT.length + i])), TINTS = TINT.length + SLOTS.length, INDOORS = new Set(['fronts', 'wood', 'linen', 'accent']);
 const BUILT = new Set(['container', 'stairs', 'foundation', 'structure', 'service', 'path']); // models that are part of the building
 const SECONDS = 0.85;
 

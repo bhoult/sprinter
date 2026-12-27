@@ -7,7 +7,7 @@ export type Roof = 'standard' | 'high' | 'super high';
 /** One row of vans/bodies.json: millimetres and kilograms, all from one of the maker's sheets. */
 export interface Row { id: string; gen: 1 | 2 | 3; sheet: string; years: string; size: string; roof: Roof; length: number; wheelbase: number; height: number; sill: number; load: number; clear: number; gvw: number; note: string; about: string[]; payload?: number; curb?: number; slider: number[]; rear: number[]; width: number; mirrors: number; inner: number; arches: number; front: number; track: number[]; tyre: number[]; drive: 'rear' | 'front' | 'all' | 'electric'; dual: boolean; overhang: number; floor: number; skin: number; start: number }
 export interface DWindow { side: 'north' | 'south'; span: [number, number]; y: [number, number] }
-export interface DVan { body: string; paint: string; windows: DWindow[]; door_glass?: boolean; rear_open?: boolean; rear_glass?: boolean; trim?: string }
+export interface DVan { body: string; paint: string; windows: DWindow[]; door_glass?: boolean; rear_open?: boolean; rear_glass?: boolean; trim?: string; /** the hole in the floor for a shower basin */ basin?: [number, number, number, number] }
 export const ROWS = table.bodies as unknown as Row[], GENS = table.generations as unknown as Record<'1' | '2' | '3', { name: string; code: string; years: string }>, SHEETS = table.sheets as unknown as Record<string, { name: string; years: string; about?: string }>, SHAPE = shape as unknown as Record<'nose' | 'top' | 'side' | 'plan' | 'window', Record<string, number[][]>>;
 export const DECK = 0.030, LID = 0.035, SKIN = 0.022, UPRIGHT = 0.70, LEAN = 0.15, DOOR_AT = 0.09;
 const roofKey = { standard: 's', high: 'h', 'super high': 'x' } as const;

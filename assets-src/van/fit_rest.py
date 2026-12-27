@@ -4,12 +4,12 @@ def steel_post(s, pts, r, mat=BLK, seg=12): s.tube(pts, r, mat, seg)
 @model
 def v_table_lagun():
     W, D, H = .78, .48, .72; s = Fit('v_table_lagun', 'table', ['table', 'swing arm', 'dining', 'desk'], (W, H, D), box=False, tints=dict(b='#e9e6de'), proxy=300, top=H, over={'-y': 'mount on the cabinet side, nothing on the floor'}); t = .018
-    s.ply('Table top', 'y', rpoly(box4(-W / 2, .006, W / 2, D), .07, 7), H - t, t, 'ply18', TOP, grain='x', edges=['all round'], b=.0016); s.step('Saw the top {Table top} with 70 mm corners and round its edges.')
+    s.hinge('hinge_top', 0, H, .006); s.ply('Table top', 'y', rpoly(box4(-W / 2, .006, W / 2, D), .07, 7), H - t, t, 'ply18', TOP, grain='x', edges=['all round'], b=.0016); s.endhinge(); s.step('Saw the top {Table top} with 70 mm corners and round its edges.')
     x = -.20; z = .036; s.box(.10, .13, .008, BLK, x, .30, .004, b=.002)
     for a in (-.036, .036):
         for b in (-.05, .05): s.screw(x + a, .30 + b, .008, .0065, .004, STEEL)
     s.box(.040, .10, .034, BLK, x, .30, .022, b=.006); s.cyl(.0165, .42, BLK, x, .235, z, 16, b=.003); s.cyl(.020, .05, BLK, x, .335, z, 16, b=.003); s.box(.030, .018, .05, BLK, x + .034, .362, z, b=.005); s.cyl(.013, .03, STEEL, x + .052, .347, z + .004, 12)   # post, clamp and its lever
-    y = .664; s.cyl(.021, .034, BLK, x, y - .017, z, 16, b=.003); p, q = (x, y, z), (.02, y, .255); s.beam(p, q, .034, .020, BLK, b=.006); s.cyl(.021, .034, BLK, .02, y - .017, .255, 16, b=.003); s.cyl(.045, .006, BLK, .02, H - t - .006, .255, 20, b=.002); s.cyl(.012, .030, BLK, .02, H - t - .032, .255, 12); s.cyl(.012, .022, STEEL, .02, y - .036, .255, 12)
+    y = .664; s.cyl(.021, .034, BLK, x, y - .017, z, 16, b=.003); s.hinge('hinge_arm', x, 0, z); p, q = (x, y, z), (.02, y, .255); s.beam(p, q, .034, .020, BLK, b=.006); s.cyl(.021, .034, BLK, .02, y - .017, .255, 16, b=.003); s.cyl(.045, .006, BLK, .02, H - t - .006, .255, 20, b=.002); s.cyl(.012, .030, BLK, .02, H - t - .032, .255, 12); s.cyl(.012, .022, STEEL, .02, y - .036, .255, 12); s.endhinge()
     s.hw('Swing-arm table leg with side mount and two clamp levers'); s.hw('Screw 5 x 16 mm', 6); s.step('Bolt the mount through the cabinet side with a backing plate, set the post in it and screw the arm plate under the top.'); return s
 @model
 def v_table_post():
@@ -68,13 +68,13 @@ def v_toilet_box():
 @model
 def v_desk_110():
     W, D, H = 1.10, .46, .74; t = .018; s = Fit('v_desk_110', 'desk', ['desk', 'office', 'folding', 'monitor', 'light'], (W, H, D), box=False, tints=dict(b='#e9e6de'), proxy=500, top=H, over={'+y': 'monitor and lamp', '-y': 'hangs on the wall'}, lights=[dict(p=[.40, 1.075, .20], lm=300, k=3000, type='spot', dir=[0, -1, .1], cone=110)])
-    s.ply('Wall cleat', 'z', box4(-W / 2 + .03, H - t - .09, W / 2 - .03, H - t), 0, t, 'ply18', grain='x', edges=['ends', 'bottom']); s.ply('Desk top', 'y', rpoly([(-W / 2, .002, 0), (W / 2, .002, 0), (W / 2, D, .05), (-W / 2, D, .05)], 0, 7), H - t, t, 'ply18', TOP, [{'poly': slot(-.05, .045, .09, .034, 6), 'for': 'cable slot'}], 'x', ['all round'], b=.0016)
+    s.ply('Wall cleat', 'z', box4(-W / 2 + .03, H - t - .09, W / 2 - .03, H - t), 0, t, 'ply18', grain='x', edges=['ends', 'bottom']); s.hinge('hinge_top', 0, H - t, t); s.ply('Desk top', 'y', rpoly([(-W / 2, .002, 0), (W / 2, .002, 0), (W / 2, D, .05), (-W / 2, D, .05)], 0, 7), H - t, t, 'ply18', TOP, [{'poly': slot(-.05, .045, .09, .034, 6), 'for': 'cable slot'}], 'x', ['all round'], b=.0016)
     for x in (-.40, .40):   # folding brackets
-        s.box(.028, .27, .005, BLK, x, H - t - .137, t + .003, b=.001); s.box(.028, .005, .34, BLK, x, H - t - .003, t + .172, b=.001); s.beam((x, H - t - .245, t + .010), (x, H - t - .012, t + .285), .020, .008, BLK, b=.002)
+        s.endhinge(); s.box(.028, .27, .005, BLK, x, H - t - .137, t + .003, b=.001); s.hinge('hinge_top', 0, H - t, t); s.box(.028, .005, .34, BLK, x, H - t - .003, t + .172, b=.001); s.hinge('hinge_strut', 0, H - t - .245, t + .010); s.beam((x, H - t - .245, t + .010), (x, H - t - .012, t + .285), .020, .008, BLK, b=.002); s.endhinge()
         for y in (.03, .245): s.screw(x, H - t - y, t + .005, .005, .002, BLK)
     s.hw('Folding bracket 350 mm, 40 kg', 2); s.hw('Piano hinge 1000 mm'); s.step('Bolt the wall cleat {Wall cleat} to rivet nuts in the van wall.'); s.step('Hinge the top {Desk top} to it and screw on the folding brackets; folded down it stands out 60 mm.')
     # monitor on an arm that clamps to the back edge
-    mx, my, mz = -.05, 1.045, .165; s.box(.055, .05, .060, BLK, mx, H + .012, .034, b=.004); s.cyl(.013, .30, BLK, mx, H, .034, 14); s.cyl(.021, .04, BLK, mx, my - .04, .034, 14, b=.003); s.beam((mx, my - .02, .034), (mx + .05, my - .02, .085), .030, .022, BLK, b=.006); s.beam((mx + .05, my, .085), (mx, my, mz - .022), .030, .022, BLK, b=.006); s.cyl(.018, .05, BLK, mx + .05, my - .035, .085, 14, b=.003); s.box(.10, .10, .014, BLK, mx, my, mz - .020, b=.003)
+    s.hinge('hinge_things', 0, H, .034); mx, my, mz = -.05, 1.045, .165; s.box(.055, .05, .060, BLK, mx, H + .012, .034, b=.004); s.cyl(.013, .30, BLK, mx, H, .034, 14); s.cyl(.021, .04, BLK, mx, my - .04, .034, 14, b=.003); s.beam((mx, my - .02, .034), (mx + .05, my - .02, .085), .030, .022, BLK, b=.006); s.beam((mx + .05, my, .085), (mx, my, mz - .022), .030, .022, BLK, b=.006); s.cyl(.018, .05, BLK, mx + .05, my - .035, .085, 14, b=.003); s.box(.10, .10, .014, BLK, mx, my, mz - .020, b=.003)
     with s.at(T(mx, my, mz), R('X', -4)): s.box(.545, .325, .014, BLK, 0, 0, -.004, b=.004); s.box(.30, .16, .020, BLK, 0, -.02, -.014, b=.008); s.mesh([(-.266, -.150, .0034), (.266, -.150, .0034), (.266, .156, .0034), (-.266, .156, .0034)], [(0, 1, 2, 3)], 'screen_monitor', uv=[[(0, 0), (1, 0), (1, 1), (0, 1)]])
     s.hw('Monitor arm with clamp'); kx, kz = -.06, .335   # keyboard and mouse
     s.box(.31, .010, .115, '#2c2e31', kx, H + .0065, kz, b=.003)
@@ -85,7 +85,7 @@ def v_desk_110():
             s.box(.0182, .005, .0205, '#e6e4de' if (r, k) not in ((0, 0), (2, 13), (1, 13)) else '#c98d4e', kx - .1365 + k * .021, H + .0135, kz - .036 + r * .0245, b=.0012)
     s.box(.102, .005, .0205, '#e6e4de', kx - .0105, H + .0135, kz + .0375, b=.0012); s.cushion(.058, .030, .095, '#2c2e31', .175, H + .001, kz, r=.014, crown=.006, n=3, wrinkle=0)
     # lamp: round foot, stem, flat head
-    lx, lz = .43, .085; s.cyl(.055, .012, BLK, lx, H, lz, 24, b=.003); s.tube(fillet([(lx, H + .01, lz), (lx, H + .345, lz), (lx, H + .345, lz + .20)], .05, 6), .006, BLK, 8); s.box(.036, .010, .20, BLK, lx, H + .344, lz + .13, b=.004); s.box(.026, .002, .185, 'emit_led', lx, H + .3385, lz + .13, b=0); s.meta['lights'][0]['p'] = [lx, round(H + .325, 3), round(lz + .13, 3)]; return s
+    lx, lz = .43, .085; s.cyl(.055, .012, BLK, lx, H, lz, 24, b=.003); s.tube(fillet([(lx, H + .01, lz), (lx, H + .345, lz), (lx, H + .345, lz + .20)], .05, 6), .006, BLK, 8); s.box(.036, .010, .20, BLK, lx, H + .344, lz + .13, b=.004); s.box(.026, .002, .185, 'emit_led', lx, H + .3385, lz + .13, b=0); s.meta['lights'][0]['p'] = [lx, round(H + .325, 3), round(lz + .13, 3)]; s.endhinge(); return s
 @model
 def v_bench_work_150():
     W, D, H = 1.50, .50, .92; WD = 'lib_butcher_block'; s = Fit('v_bench_work_150', 'storage', ['workbench', 'tools', 'garage', 'drawers'], (W, H, D), tints=dict(a='#4b5a5e'), proxy=600, top=H, over={'+y': 'vice; front rim at .929'})

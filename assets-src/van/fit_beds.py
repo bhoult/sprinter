@@ -77,20 +77,22 @@ def backcush(s, x, y, z, w, h, t, lean=9, seed=0, name='Back cushion', mat=SEAT,
     with s.at(T(x, y, z), R('X', 90 - lean), T(0, 0, -h / 2)): s.cush(name, w, h, t, mat, r=.035, n=(6, 4, 1), crown=(.003, .004, crown), seed=seed, corner=.05)
 @model
 def v_sofa_bed_120():
-    s = Fit('v_sofa_bed_120', 'seating', ['sofa', 'bed', 'convertible', 'rear'], (1.20, .78, 1.60), wall=False, tints=dict(a='#dfe3dc', b='#c98d4e', c='#7f8a80'), proxy=600, top=.45); W, D = 1.60, 1.20; F, B = D / 2, -D / 2; U = .332
+    s = Fit('v_sofa_bed_120', 'seating', ['sofa', 'bed', 'convertible', 'rear'], (1.20, .765, 1.60), wall=False, tints=dict(a='#dfe3dc', b='#c98d4e', c='#7f8a80'), proxy=600, top=.45); W, D = 1.60, 1.20; F, B = D / 2, -D / 2; U = .332
     with s.at(R('Y', 90)):
         toe = [(B + P15, 0), (F - P15 - KICKZ, 0), (F - P15 - KICKZ, KICK), (F - P15, KICK), (F - P15, U), (B + P15, U)]
         for x in (-W / 2, W / 2 - P15): s.ply('Side', 'x', toe, x, edges=['front'], note='toe notch 60 x 80')
         s.ply('Middle support', 'x', toe, -P15 / 2, note='toe notch 60 x 80'); s.ply('Backrest', 'z', rpoly([(-W / 2, 0, 0), (W / 2, 0, 0), (W / 2, .72, .05), (-W / 2, .72, .05)], 0, 5), B, grain='x', edges=['top', 'ends'])
-        s.ply('Pull-out front', 'z', rpoly(box4(-W / 2 + .0015, KICK + .003, W / 2 - .0015, U), .003, 1), F - P15, P15, 'hpl', FR, [{'poly': slot(x, U - .075, .13, .034, 6), 'for': 'hand hole'} for x in (-.40, .40)], 'x', ['all round'], b=.001); s.quad(-W / 2 + .003, W / 2 - .003, KICK + .004, U - .002, F - P15 - .0012, BLK)
+        s.hinge('hinge_front', 0, 0, 0); s.ply('Pull-out front', 'z', rpoly(box4(-W / 2 + .0015, KICK + .003, W / 2 - .0015, U), .003, 1), F - P15, P15, 'hpl', FR, [{'poly': slot(x, U - .075, .13, .034, 6), 'for': 'hand hole'} for x in (-.40, .40)], 'x', ['all round'], b=.001); s.quad(-W / 2 + .003, W / 2 - .003, KICK + .004, U - .002, F - P15 - .0012, BLK); s.endhinge()
         s.ply('Kick board', 'z', box4(-W / 2 + P15, 0, -P15 / 2, KICK), F - P15 - KICKZ - P12, P12, 'ply12', BLK, grain='x', rim=BLK); s.ply('Kick board', 'z', box4(P15 / 2, 0, W / 2 - P15, KICK), F - P15 - KICKZ - P12, P12, 'ply12', BLK, grain='x', rim=BLK)
         n = 24; p = W / n   # the two combs of slats slide through each other
-        for i in range(n): s.slats('Fixed slat' if i % 2 else 'Sliding slat', [-W / 2 + p * (i + .5)], B + P15, F - (.03 if i % 2 else 0), U, w=.06, show=True)
+        for i in range(n): s.endhinge() if i % 2 else s.hinge('hinge_front', 0, 0, 0); s.slats('Fixed slat' if i % 2 else 'Sliding slat', [-W / 2 + p * (i + .5)], B + P15, F - (.03 if i % 2 else 0), U, w=.06, show=True)
         for i, x in enumerate((-.40, .40)):
+            s.hinge('hinge_front', 0, 0, 0)
             with s.at(T(x, .35, .295)): s.cush('Front seat cushion', .795, .585, .10, seed=i, n=(7, 6, 2), crown=(.003, .006, .010))
-            with s.at(T(x, .35, -.291)): s.cush('Rear seat cushion', .795, .583, .10, seed=i + 4, n=(6, 5, 1), crown=(.003, .002, .006))
-            backcush(s, x, .452, B + P15 + .046, .785, .309, .165, 8, i + 8)
-        throwpillow(s, -.52, .235, .455, 'lib_knit@b', .37, .37, seed=1, rz=7, lean=32); throwpillow(s, .56, .24, .455, 'lib_cotton', .36, .36, seed=2, rz=-9, lean=34)
+            s.endhinge()
+            with s.at(T(x, .35, -.4455)): s.cush('Rear seat cushion', .795, .274, .10, seed=i + 4, n=(6, 3, 1), crown=(.003, .002, .006))
+            s.hinge('hinge_back', 0, .6089, B + P15 + .0738); backcush(s, x, .452, B + P15 + .040, .785, .305, .10, 6, i + 8); s.endhinge()   # stands on the rear cushion, lies in the gap of the bed
+        s.hinge('hinge_front', 0, 0, 0); throwpillow(s, -.52, .17, .455, 'lib_knit@b', .37, .37, seed=1, rz=7, lean=32); throwpillow(s, .56, .175, .455, 'lib_cotton', .36, .36, seed=2, rz=-9, lean=34); s.endhinge()
     s.hw('Sofa bed runner with stop', 2); s.hw('Folding leg 330 mm for the pull-out front', 2); s.step('Glue and screw the sides {Side} and the middle support {Middle support} to the backrest {Backrest}, add the kick boards {Kick board}.'); s.step('Screw every second slat {Fixed slat} to the box, 6 mm clear of its neighbours.'); s.step('Screw the other slats {Sliding slat} to the pull-out front {Pull-out front}; the two combs slide through each other.'); s.step('Lay on the cushions; pulled out, the back cushions fill the gap of the bed.'); return s
 @model
 def v_bench_side_180():

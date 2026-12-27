@@ -1,6 +1,6 @@
 // One home in the scene: generated structure, furniture, light and what moves. Geometry comes from the wasm module, light from the worker.
 // Public and stable for other modules: group, info, design, source, rooms, movers (same order as info.movers), fires, hold(), proxies(); mesh.userData.cat, holder.userData.item.
-import { carMaterial } from './car';
+import { carMaterial } from './car'; import { loose, movable, movables, type Movable } from './moves';
 import * as THREE from 'three';
 import init, { Home as Core } from '../wasm/core.js';
 import wasmUrl from '../wasm/core_bg.wasm?url';
@@ -25,7 +25,7 @@ const getText = (p: string) => { let t = text.get(p); if (!t) { text.set(p, t = 
 /** The wasm module on the main thread, initialised once. */
 export const wasmReady = () => wasm ??= init({ module_or_path: wasmUrl }).catch(e => { wasm = undefined; throw e; });
 export const designUrl = (id: string) => `${new URL('./', document.baseURI).href}designs/${id}.json`;
-type Mode = 0 | 1 | 2 | 3;
+type Mode = 0 | 1 | 2 | 3; const ONE = new THREE.Matrix4();
 
 export class Home {
   group = new THREE.Group(); info!: HomeInfo; design!: any; rooms: RoomLight[] = []; movers: { node: THREE.Group; t: number; target: number }[] = []; fires: { p: THREE.Vector3; mesh?: THREE.Object3D; outdoor: boolean }[] = []; missing: string[] = []; /** false: something did not arrive while it loaded, so opening it again loads it afresh */ whole = true; hasLight = false; lightMs = 0; /** its colours and materials, which people can change */ finishes!: Finishes;
@@ -43,7 +43,7 @@ export class Home {
     h.relate(JSON.parse(models)); own(h.mats); h.makeRooms(); h.finishes = new Finishes(h.design, h.info, h.rooms); h.structure(core.vertices(), core.indices()); core.free(); h.veil = new Veil(h.info.panes, shared.indoor); h.group.add(h.veil.mesh);
     const have = JSON.parse(models), names = [...new Set(h.info.items.map(i => i.m))], good = names.filter(n => have[n]); h.missing = names.filter(n => !have[n]); if (h.missing.length) console.warn(`no model yet: ${h.missing.join(', ')}`);
     const light = h.startWorker(id, design, sets, models); light.catch(() => {}); /* it is waited for further down */ let done = 0; const loaded = new Map<string, THREE.Object3D>(); await Promise.all(good.map(async n => { try { loaded.set(n, (await loadGLB(`models/${n}.glb`)).scene); } catch (e) { console.warn(`model ${n}: ${e}`); } progress(0.1 + 0.6 * ++done / good.length); }));
-    own(h.mats); h.info.items.forEach((it, i) => { const o = loaded.get(it.m); if (o) h.place(it, i, o, have[it.m]); if (o && h.design.van && it.m.startsWith('van_') && !it.m.startsWith('van_cab')) h.veil.fit(o, new THREE.Matrix4().fromArray(it.mat), h.design.van.body, true); }); own(null); await h.join(); await libraryReady(); refreshMaterials(); progress(0.85); await light; progress(1);
+    own(h.mats); h.info.items.forEach((it, i) => { const o = loaded.get(it.m); if (o) h.place(it, i, o, have[it.m]); if (o && h.design.van && it.m.startsWith('van_') && !it.m.startsWith('van_cab')) h.veil.fit(o, new THREE.Matrix4().fromArray(it.mat), h.design.van.body, true); }); h.wheelsAt = h.info.items.flatMap((it, i) => (have[it.m]?.wheels ?? []).map((w: number[]) => ({ w, M: new THREE.Matrix4().fromArray(it.mat), style: have[it.m].wheel_style ?? 'road' }))); h.finishes.wheels = h.wheelsAt[0]?.style ?? null; h.finishes.onwheels = s => h.shoe(s); await h.shoe('').catch(e => { console.warn('wheels:', e); fault(); }); own(null); h.linkDoors(); await h.join(); await libraryReady(); refreshMaterials(); progress(0.85); await light; progress(1);
   }
   /** Which lamp belongs to which item (the generator lists them item by item), which doors lead outside. */
   private relate(models: any) {
@@ -73,12 +73,12 @@ export class Home {
   private material(name: string, tint: string | null, mode: Mode, room: number, weather: boolean, slot: SlotId | null = null) { let base = this.bases.get(name); if (!base) { const g = glassMaterial(name, true); if (g) this.bases.set(name, base = g); } base ??= libMaterial(name.replace(/^lib_/, ''), tint ?? undefined); const m = lit(base, mode, this.rooms[room], { weather, key: this.finishes.key(slot) }); this.finishes.add(slot, m, base, name, tint); return m; }
   private structure(v: Float32Array, idx: Uint32Array) {
     const ib = new THREE.InterleavedBuffer(v, 10); const attr = { position: new THREE.InterleavedBufferAttribute(ib, 3, 0), normal: new THREE.InterleavedBufferAttribute(ib, 3, 3), uv: new THREE.InterleavedBufferAttribute(ib, 2, 6), lmuv: new THREE.InterleavedBufferAttribute(ib, 2, 8) };
-    for (const m of this.info.movers) { const node = new THREE.Group(); node.name = `mover_${m.kind}`; if (m.kind === 'hinge') node.position.set(...m.origin); this.group.add(node); this.movers.push({ node, t: m.rest, target: m.rest }); }
+    for (const m of this.info.movers) { const node = new THREE.Group(); node.name = `mover_${m.kind}`; if (m.kind !== 'slide') node.position.set(...m.origin); this.group.add(node); this.movers.push({ node, t: m.rest, target: m.rest }); }
     for (const p of this.info.parts) {
       const g = new THREE.BufferGeometry(); this.disposables.push(g); for (const [k, a] of Object.entries(attr)) g.setAttribute(k, a); const ix = idx.slice(p.i, p.i + p.ni); for (let i = 0; i < ix.length; i++) ix[i] += p.v; g.setIndex(new THREE.BufferAttribute(ix, 1));
       const box = new THREE.Box3(), q = new THREE.Vector3(); for (let i = p.v; i < p.v + p.nv; i++) box.expandByPoint(q.set(v[i * 10], v[i * 10 + 1], v[i * 10 + 2])); g.boundingBox = box; g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
       const glass = p.mat.startsWith('glass'), slot = this.finishes.part(p); if (p.light === 0 || glass) this.finishes.surface(p.room, size(v, ix) / (glass ? 2 : 1), slot, glass ? 'glass' : p.mat, p.tint); const more = p.light === 2 && !glass && p.cat !== 'window' ? this.byRoom(p, g, v) : []; const m = new THREE.Mesh(g, this.material(p.mat, p.tint, p.light, p.room, p.cat === 'window' && !glass, slot)); m.name = `${p.cat}:${p.mat}`; m.userData = { cat: p.cat, room: p.room }; m.castShadow = !glass; m.receiveShadow = !glass; if (glass) m.renderOrder = 5;
-      if (p.mover >= 0) { const mv = this.info.movers[p.mover]; if (mv.kind === 'hinge') m.position.set(-mv.origin[0], -mv.origin[1], -mv.origin[2]); this.movers[p.mover].node.add(m);
+      if (p.mover >= 0) { const mv = this.info.movers[p.mover]; if (mv.kind !== 'slide') m.position.set(-mv.origin[0], -mv.origin[1], -mv.origin[2]); this.movers[p.mover].node.add(m);
         if (mv.kind === 'hinge' && p.light === 1 && !glass) { // the outer face of a door that opens into a room is lit by that room while it stands open
           const c = box.getCenter(new THREE.Vector3()).sub(q.set(...mv.origin)).applyAxisAngle(new THREE.Vector3(0, 1, 0), mv.amount).add(q), r = this.roomAt(c); if (r >= 0) { const open = m.clone(); open.material = this.material(p.mat, p.tint, 2, r, false, slot); open.visible = false; m.parent!.add(open); this.turned.push({ i: p.mover, out: m, in: open }); } } } else { this.group.add(m); if (!glass) this.walls.push(m); }
       for (const q of more) { const b = m.clone(); b.geometry = q.g; b.material = this.material(p.mat, p.tint, 2, q.room, false, slot); b.userData = { cat: p.cat, room: q.room }; m.parent!.add(b); this.disposables.push(q.g); if (p.mover < 0) this.walls.push(b); }
@@ -100,16 +100,16 @@ export class Home {
         const nm = m.name || ''; if (/^(emit|screen)_/.test(nm)) { const g = this.glow.material(m as THREE.MeshStandardMaterial, it.m, area(n, W), lamps, room, it.room); if (/^emit_(bulb|led|warm|strip|hood)/.test(nm) && lamps.length) { notInProbes.add(n); this.bare.add(g.uuid); } return g; }
         if (nm.startsWith('fire_')) { n.visible = false; this.lightFire(n, holder, M, !room || room.outdoor, extra); return m; }
         if (nm.startsWith('water_')) { n.renderOrder = 4; n.castShadow = false; const w = poolMaterial({ kind: nm.includes('tub') || it.m.includes('tub') ? 'tub' : 'bath', outdoor: !room || room.outdoor, mode, room }); if (room && !room.outdoor) { room.mats.add(w); w.envMap = room.env; } this.disposables.push(w); return w; }
-        const car = carMaterial(m); if (car) return kept(lit(car.base, mode, room, { ...car.opt, key: car.opt.key + own }));
+        const car = carMaterial(m); if (car) { const g = lit(car.base, mode, room, { ...car.opt, key: car.opt.key + own }); this.finishes.add(slot, g, car.base, m.name, tint); return g; }
         const key = `item ${nm}`; let g = this.bases.get(key) as THREE.MeshPhysicalMaterial | undefined; if (!g && (g = glassMaterial(nm, false))) this.bases.set(key, g);
         if (g?.userData.mirror) { const use = { value: 0 }; const mm = lit(g, mode, room, { extra: this.mirrors.shader(use), key: `mirror#${this.mirrors.list.length}` }); this.mirrors.add(n, W.clone(), use); return mm; }
         if (g) { n.castShadow = false; n.renderOrder = 6; return lit(g, mode, room, /^van_/.test(it.m) ? { vista: true, key: 'vista' } : /^shower/.test(it.m) && nm === 'glass_clear' ? { extra: drops, key: 'drops' } : {}); }
         if (cloth && /linen|cotton|sheer|voile|curtain/.test(nm)) { still = false; const sheer = /sheer/.test(it.m); if (sheer) n.castShadow = false; return kept(lit(m, mode, room, { through: sheer ? 0.9 : 0.35, key: 'sway' + own, extra: this.sway })); }
         return kept(lit(m, mode, room, nm === 'firebox' ? { darken: 0.35 } : { key: own }));
       };
-      const plain = !Array.isArray(n.material); let still = true; n.material = Array.isArray(n.material) ? n.material.map(one) : one(n.material); still &&= plain && n.visible && !(n.material as THREE.Material).userData.mirror; for (let q: THREE.Object3D | null = n; q && still; q = q.parent) if (q.name === 'hinge_blades') still = false; if (still) this.still.push({ mesh: n, world: W.clone(), room: it.room });
+      const plain = !Array.isArray(n.material); let still = true; n.material = Array.isArray(n.material) ? n.material.map(one) : one(n.material); still &&= plain && n.visible && !(n.material as THREE.Material).userData.mirror; for (let q: THREE.Object3D | null = n; q && still; q = q.parent) if (q.name === 'hinge_blades') still = false; if (still && movable(it, meta) && loose(n, it, meta)) still = false; if (still) this.still.push({ mesh: n, world: W.clone(), room: it.room });
     });
-    for (const e of extra) holder.add(e); holder.matrixAutoUpdate = false; holder.matrix.copy(M); holder.userData = { item: it }; holder.updateMatrixWorld(true); if (!meta.hinges?.hinge_blades) holder.traverse(q => { q.matrixAutoUpdate = q.matrixWorldAutoUpdate = false; }); this.group.add(holder);
+    for (const e of extra) holder.add(e); holder.matrixAutoUpdate = false; holder.matrix.copy(M); holder.userData = { item: it }; holder.updateMatrixWorld(true); if (!meta.hinges?.hinge_blades) holder.traverse(q => { q.matrixAutoUpdate = q.matrixWorldAutoUpdate = false; }); this.group.add(holder); if (movable(it, meta)) (it.m.startsWith('van_cab') ? this.lined : this.things).push(...movables(it, index, o, meta));
     if (meta.hinges?.hinge_blades) { const b = holder.getObjectByName('hinge_blades'); if (b) this.spinners.push({ o: b, v: 0, room: it.room }); }
     if (it.m === 'flue_cowl') { const at = new THREE.Vector3(0, meta.max?.[1] ?? 0.3, 0).applyMatrix4(M); const s = smoke(at, this.fire, this.smokeLight, this.wind); s.renderOrder = 3; this.group.add(s); this.disposables.push(s.geometry, s.material as THREE.Material); }
   }
@@ -117,6 +117,22 @@ export class Home {
   private async join() {
     const made = await batch(this.still, this.group); for (const b of made) { this.disposables.push(b.geometry); if (this.bare.has((b.material as THREE.Material).uuid)) notInProbes.add(b); }
     const s = await shadowMesh([...this.still, ...this.walls.map(mesh => ({ mesh, world: mesh.matrix }))], made, this.group); if (s) this.disposables.push(s.geometry, s.material as THREE.Material); this.still = []; this.walls = [];
+  }
+  /** What can be moved by hand or sat on, see moves.ts. */
+  things: Movable[] = []; private lined: Movable[] = [];
+  private linkDoors() {
+    const van = this.group.children.find(q => /^van_/.test(q.name) && !/^van_(cab|wheel)/.test(q.name)); if (!van) return; const lining = this.info.movers.map((m, i) => m.kind === 'leaf' ? i : -1).filter(i => i >= 0), follow = (v: number) => { for (const i of lining) this.movers[i].t = v; this.poseMovers(); };
+    for (const t of this.things) if (t.spec.door) { const rear = t.id.endsWith('hinge_rear_l'), mine = this.lined.filter(q => q.id.split(':')[1] === t.id.split(':')[1]); t.onmove = v => { if (rear) follow(v); for (const q of mine) q.follow(v); }; t.onrest = () => this.veil.fit(van.children[0], ONE, this.design.van.body, this.things.some(q => q.id.endsWith('hinge_slider') && q.state === 1)); if (rear) follow(t.state); }
+  }
+  /** The van's door in the wall one could walk through is shut and somebody walks through it: it opens. */
+  private pushDoors(p: THREE.Vector3) { for (const t of this.things) if (t.spec.door && t.state === 0 && !t.moving) { if (!/slider|rear/.test(t.id)) continue; const q = this.info.panes.find(k => k.kind === 'slider' && (k.n[2] ? /slider/ : /rear/).test(t.id)); if (!q) continue; const c = [0, 1, 2].map(k => (q.a[k] + q.b[k]) / 2), n = q.n[2] ? 2 : 0, w = 2 - n; if (Math.abs(p.getComponent(n) - c[n]) < 0.45 && Math.abs(p.getComponent(w) - c[w]) < Math.abs(q.a[w] - q.b[w]) / 2 && Math.abs(p.y - c[1]) < 1.4) t.go(1); } }
+  wheelsAt: { w: number[]; M: THREE.Matrix4; style: string }[] = []; private wheelGroup = new THREE.Group(); private wheelTurn = 0; wheelsNow = '';
+  /** Puts these wheels on; '' is the kind the van was designed with. */
+  async shoe(style: string) {
+    if (!this.wheelsAt.length) return; const turn = ++this.wheelTurn, name = style || this.wheelsAt[0].style; if (name === this.wheelsNow) return; const src = (await loadGLB(`models/van_wheel_${name}.glb`)).scene; if (turn !== this.wheelTurn) return; own(this.mats);
+    this.group.add(this.wheelGroup); this.wheelGroup.clear(); this.wheelGroup.name = 'wheels'; for (const { w: [x, y, z, side, r, wide], M } of this.wheelsAt) { const o = src.clone(true), h = new THREE.Group(); h.add(o); h.name = `van_wheel_${name}`; h.userData = { item: { m: h.name, room: -1 } }; h.applyMatrix4(new THREE.Matrix4().multiplyMatrices(M, new THREE.Matrix4().makeTranslation(x, y, z)).multiply(new THREE.Matrix4().makeRotationY(side > 0 ? 0 : Math.PI)).multiply(new THREE.Matrix4().makeScale(wide / 0.245, r / 0.387, r / 0.387)));
+      o.traverse(n => { if (!(n instanceof THREE.Mesh)) return; n.castShadow = n.receiveShadow = true; const one = (m: THREE.Material) => { const c = carMaterial(m); return c ? lit(c.base, 3, undefined, c.opt) : lit(m, 3, undefined, {}); }; n.material = Array.isArray(n.material) ? n.material.map(one) : one(n.material); }); h.updateMatrixWorld(true); this.wheelGroup.add(h); }
+    own(null); this.wheelsNow = name; this.shadowVersion++; refreshMaterials();
   }
   /** Goes up when something that casts a shadow has moved. */
   shadowVersion = 0; private walls: THREE.Mesh[] = [];
@@ -141,7 +157,7 @@ export class Home {
   /** Every frame: doors open for whoever comes near, lamps and fires follow the light, the view through the windows is balanced with the room. */
   update(dt: number, camera: THREE.Camera, c: Conditions) {
     const p = camera.position; let moved = false, breeze = 0;
-    this.info.movers.forEach((m, i) => { const v = this.movers[i]; const d = Math.hypot(p.x - m.center[0], p.z - m.center[2]); v.target = this.held.get(i) ?? (m.auto && Math.abs(p.y - m.center[1]) < 1.6 && d < 1.9 ? 1 : m.rest); if (Math.abs(v.t - v.target) > 0.001) { v.t += (v.target - v.t) * (1 - Math.exp(-dt * 3.2)); moved = true; } if (m.outside) breeze = Math.max(breeze, v.t); }); if (moved) { this.poseMovers(); this.shadowVersion++; }
+    this.info.movers.forEach((m, i) => { if (m.kind === 'leaf') return; const v = this.movers[i]; const d = Math.hypot(p.x - m.center[0], p.z - m.center[2]); v.target = this.held.get(i) ?? (m.auto && Math.abs(p.y - m.center[1]) < 1.6 && d < 1.9 ? 1 : m.rest); if (Math.abs(v.t - v.target) > 0.001) { v.t += (v.target - v.t) * (1 - Math.exp(-dt * 3.2)); moved = true; } if (m.outside) breeze = Math.max(breeze, v.t); }); if (moved) { this.poseMovers(); this.shadowVersion++; } this.pushDoors(p); for (const t of this.things) if (t.update(dt)) this.shadowVersion++;
     // inside or out
     const at = this.standing(p), ease = 1 - Math.exp(-dt * 2.5); shared.indoor.value += ((at >= 0 ? 1 : 0) - shared.indoor.value) * (this.fresh ? 1 : ease); shared.sky.value = this.ctx?.scene.environment ?? shared.sky.value;
     const L = c.light, lum = (q: THREE.Color) => 0.2126 * q.r + 0.7152 * q.g + 0.0722 * q.b; const view = (lum(L.sky[1]) + lum(L.sky[2]) + lum(L.sky[3]) + lum(L.sky[4])) / 8 + lum(L.sky[5]) / 2, room = at >= 0 ? this.rooms[at].probeLum.value * 0.6 / Math.PI : view; this.veil.update(room, view, shared.indoor.value, this.fresh ? 1 : 1 - Math.exp(-dt * 1.4)); { const lit = this.rooms.filter(r => !r.outdoor), mean = lit.reduce((q, r) => q + r.probeLum.value, 0) / Math.max(1, lit.length) * 0.6 / Math.PI, t = Math.min(1, Math.max(0, (c.light.lamps - 0.6) / 0.4)); this.veil.shine(mean, view, t, shared.indoor.value); }
@@ -154,7 +170,7 @@ export class Home {
   }
   private fresh = true; private sunTint = new THREE.Color();
   private turned: { i: number; out: THREE.Mesh; in: THREE.Mesh }[] = [];
-  poseMovers() { for (const d of this.turned) { d.in.visible = this.movers[d.i].t > 0.35; d.out.visible = !d.in.visible; } this.info.movers.forEach((m, i) => { const { node, t } = this.movers[i]; if (m.kind === 'hinge') node.rotation.y = m.amount * t; else node.position.set(m.axis[0], m.axis[1], m.axis[2]).multiplyScalar(m.amount * t); }); }
+  poseMovers() { for (const d of this.turned) { d.in.visible = this.movers[d.i].t > 0.35; d.out.visible = !d.in.visible; } this.info.movers.forEach((m, i) => { const { node, t } = this.movers[i]; if (m.kind !== 'slide') node.rotation.y = m.amount * t; else node.position.set(m.axis[0], m.axis[1], m.axis[2]).multiplyScalar(m.amount * t); }); }
 
   private worker!: Worker; private waiting?: (v: any) => void; private lmTex!: THREE.DataTexture; private fireTex!: THREE.DataTexture;
   private async startWorker(id: string, design: string, sets: string, models: string) {

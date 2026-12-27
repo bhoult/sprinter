@@ -39,19 +39,38 @@ export class Director implements DirectorLike {
   private view(home: Home) { const q = (this.land as { hero?(h: Home): { eye: number[]; look: number[]; fov?: number } | null } | null)?.hero?.(home) ?? home.design.hero, c = home.info; const V = (a: number[]) => new THREE.Vector3(a[0], a[1], a[2]); return q ? { eye: V(q.eye), look: V(q.look), fov: q.fov ?? OUT } : { eye: new THREE.Vector3(c.hi[0] + 5, 2.4, c.hi[2] + 7), look: new THREE.Vector3((c.lo[0] + c.hi[0]) / 2, 1.6, (c.lo[2] + c.hi[2]) / 2), fov: OUT }; }
   heroPose(home: Home) { const v = this.view(home); return { ...v, fov: fitFov(v.fov, this.ctx.camera.aspect) }; }
   setHome(home: Home | null, world: WorldLike | null) {
-    const same = home === this.home && !!home; this.home = home; this.land = world as World | null; const gen = ++this.gen; if (!home) { this.tour = undefined; this.stops = []; this.duration = 0; this.ready = Promise.resolve(); return; }
+    const same = home === this.home && !!home; if (!same) this.leave(); this.home = home; this.land = world as World | null; const gen = ++this.gen; if (!home) { this.tour = undefined; this.stops = []; this.duration = 0; this.ready = Promise.resolve(); return; }
     const h = this.view(home); this.hero = look(h.eye, h.look, h.fov); // the place may have a view of its own
     if (!same) { this.tour = undefined; this.stops = []; this.doors = []; this.leaves = []; this.duration = 0; this.time = 0; this.rate = 0; this.stopAt = -1; this.trip = undefined; this.glide = undefined; this.walker?.free(); this.walker = undefined; if (this.ctx.state.mode === 'tour' || this.ctx.state.mode === 'gallery') { this.who = 'tour'; this.playing = true; } else this.who = 'tour'; this.rest.k = 0; }
     this.ready = this.plan(home, gen).catch(e => { console.error('camera:', e); }).then(() => gen === this.gen ? undefined : this.ready); // another home came meanwhile: wait for that one
   }
-  play() { if (this.who === 'free') { this.back(); return; } this.playing = true; if (this.trip && this.trip.then !== 'tour') this.back(); this.tell('tour'); }
+  /** Whatever comes next takes the camera from the seat. */
+  private leave() { if (this.seat) { this.seat = null; this.onseat?.(false); } }
+  play() { this.leave(); if (this.who === 'free') { this.back(); return; } this.playing = true; if (this.trip && this.trip.then !== 'tour') this.back(); this.tell('tour'); }
   pause() { this.playing = false; }
   /** Jump to a place in the tour. Given exactly the `t` of a chapter it goes to the moment that shows that room best. */
   seek(p: number) { const q = this.stops.find(s => s.t === p && p > 0) as Chapter | undefined; if (q?.view) p = q.view; this.linger = q ? 2.5 : 0; this.time = Math.min(1, Math.max(0, p)) * this.duration; this.glide = undefined; if (this.who !== 'tour') { this.who = 'tour'; this.trip = undefined; this.playing = false; this.tell('tour'); } this.rest.k = 0; this.stopAt = -1; if (this.tour) { const a = this.tour.at(this.time, this.tmp), c = this.ctx.camera.position; if (Math.hypot(a.x - c.x, a.y - c.y, a.z - c.z) > 0.6) this.onCut?.(); } }
   /** The first `seconds` of the tour as `n` poses, the first being the hero view, with the vertical field of view for this window. Moves nothing. Empty while no tour is planned: wait for `ready`. */
   preview(seconds: number, n: number): Pose[] { const t = this.tour; if (!t) return []; return Array.from({ length: n }, (_, i) => { const s = Math.min(t.duration, n > 1 ? seconds * i / (n - 1) : 0), p = t.at(s, pose()); p.fov = fitFov(p.fov, this.ctx.camera.aspect, smooth(Math.min(s, t.duration - s) / 5)); return p; }); }
+  // ---- sitting down
+  /** Sitting or lying: the eyes stay at `view()`, which follows a seat that turns; one looks round freely. A key or the wheel gets one up again. */
+  private seat: { view: () => { x: number; y: number; z: number; yaw: number; pitch: number }; yaw: number; from: Pose; lying: boolean } | null = null; /** told when somebody has sat down or got up */ onseat: ((sat: boolean) => void) | null = null;
+  get seated() { return !!this.seat; }
+  sit(view: () => { x: number; y: number; z: number; yaw: number; pitch: number }, lying = false) {
+    if (!this.home) return; this.halt(); this.grab(); const c = this.now, v = view(), from = this.seat?.from ?? { ...c }, far = Math.hypot(v.x - c.x, v.y - c.y, v.z - c.z) > 5; if (this.who !== 'free' || this.free !== 'walk') { this.take('walk'); this.tell('walk'); } this.keep(); this.vel.set(0, 0, 0); this.fall = 0; this.seat = { view, yaw: v.yaw, from, lying };
+    Object.assign(c, { x: v.x, y: v.y, z: v.z, yaw: v.yaw, pitch: v.pitch, inside: 1 }); c.fov = IN_FOV; this.aim.yaw = c.yaw; this.aim.pitch = c.pitch; if (far) { this.rest.k = 0; this.onCut?.(); } this.onseat?.(true);
+  }
+  /** Back on one's feet: where one stood before, if that was near, else on the floor by the sliding door. */
+  getUp() {
+    const s = this.seat; if (!s || !this.home) return; this.seat = null; this.grab(); this.keep(); const c = this.now, f = s.from; let at = Math.hypot(f.x - c.x, f.z - c.z) < 2.2 && this.indoors(f) ? { x: f.x, z: f.z } : null; if (!at) { const p = this.home.info.panes.find(q => q.entry); if (p) at = { x: (p.a[0] + p.b[0]) / 2, z: Math.min(p.a[2], p.b[2]) - 0.62 }; else at = { x: f.x, z: f.z }; }
+    const floor = this.walker?.floor(at.x, at.z, c.y - 2.3, c.y + 0.2) ?? NaN; c.x = at.x; c.z = at.z; this.feet = Number.isNaN(floor) ? this.low(at.x, at.z) : floor; this.stand = this.tall = EYE; c.y = this.feet + EYE; c.pitch = Math.max(-0.3, Math.min(0.2, c.pitch)); this.aim.pitch = c.pitch; this.vel.set(0, 0, 0); this.fall = 0; this.onseat?.(false);
+  }
+  private sitting(dt: number, w: Wish) {
+    const s = this.seat!, v = s.view(), c = this.now, d = wrap(v.yaw - s.yaw); s.yaw = v.yaw; this.aim.yaw += d; c.yaw += d; c.x = v.x; c.y = v.y; c.z = v.z; this.turn(w, dt); if (Math.abs(w.ahead) + Math.abs(w.right) + Math.abs(w.up) > 0.3 || w.zoom < -0.12) this.getUp();
+  }
   goRoom(id: string) { void this.travel({ room: id }, 'walk'); }
   setMode(m: Mode) {
+    if (this.seat && m === 'walk') { this.getUp(); return; } this.leave();
     if (m === 'tour') { this.play(); return; } if (m === 'gallery') { this.playing = false; return; } this.halt(); const was = this.who; if (was !== 'free') this.take(m); else { /* a way back that the planner is still working out is off */ this.asked++; this.playing = false; this.grab(); this.fovWas(); this.free = m; }
     if (m === 'walk') { if (!this.footing()) this.descend(); } else if (m === 'orbit') this.whole();
   }
@@ -85,7 +104,7 @@ export class Director implements DirectorLike {
   private tell(m: Mode) { if (this.ctx.state.mode === m) return; this.ctx.state.mode = m; this.ctx.emit('mode', m); }
   /** Take over from the camera itself, wherever it was put. */
   private grab() { const c = this.ctx.camera, e = new THREE.Euler().setFromQuaternion(c.quaternion, 'YXZ'); Object.assign(this.now, { x: c.position.x, y: c.position.y, z: c.position.z, yaw: this.now.yaw + wrap(e.y - this.now.yaw), pitch: e.x }); this.aim.yaw = this.now.yaw; this.aim.pitch = this.now.pitch; }
-  private take(m: Free) { this.glide = undefined; this.grab(); this.who = 'free'; this.trip = undefined; this.asked++; this.playing = false; this.free = m; this.vel.set(0, 0, 0); this.fall = 0; this.zoomLeft = 0; this.rest.k = 0; this.fovWas(); if (m === 'orbit') this.whole(true); if (m === 'walk') this.footing(); }
+  private take(m: Free) { if (this.seat) { this.seat = null; this.onseat?.(false); } this.glide = undefined; this.grab(); this.who = 'free'; this.trip = undefined; this.asked++; this.playing = false; this.free = m; this.vel.set(0, 0, 0); this.fall = 0; this.zoomLeft = 0; this.rest.k = 0; this.fovWas(); if (m === 'orbit') this.whole(true); if (m === 'walk') this.footing(); }
   private fovWas() { const c = this.ctx.camera; this.now.inside = this.indoors(this.now) ? 1 : 0; const want = fitFov(this.now.fov, c.aspect, 1); this.rest = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, fov: c.fov - want, k: Math.abs(c.fov - want) > 0.01 ? 1 : 0 }; }
   /** Leave the way onto the circle where the camera is now. */
   private halt() { if (this.glide) { this.glide = undefined; this.grab(); this.fovWas(); } }
@@ -154,7 +173,7 @@ export class Director implements DirectorLike {
       if (this.tour) { const a = this.time; if (this.playing && this.linger > 0) this.linger -= dt; this.rate += ((this.playing && this.linger <= 0 ? 1 : 0) - this.rate) * (1 - Math.exp(-dt * 3)); if (this.playing && this.linger <= 0 || this.rate > 0.004) this.time += dt * this.rate * this.speed; else this.rate = 0; if (this.time >= this.duration) this.time %= this.duration; if (this.time < 0) this.time = 0; this.tour.at(this.time, c); this.float(Math.min(this.time, this.duration - this.time)); this.pass(a); relax = smooth(Math.min(this.time, this.duration - this.time) / 5); }
       else { Object.assign(c, this.hero); relax = 0; }
     } else if (this.who === 'trip' && this.trip) { const t = this.trip; t.t = Math.min(t.track.duration, t.t + dt); t.track.at(t.t, c); relax = t.then === 'tour' ? 1 - smooth((t.t - t.track.duration + 2) / 2) * (1 - smooth(Math.min(this.time, this.duration - this.time) / 5)) : 1; if (t.t >= t.track.duration) { this.show(dt, relax); this.arrive(t.then); return; } }
-    else { if (this.free === 'walk') this.walk(dt, w); else if (this.free === 'fly') this.fly(dt, w); else { this.orbit(dt, w); if (this.glide) { this.along(dt, this.glide); return; } } const inside = this.indoors(c) ? 1 : 0; c.inside += (inside - c.inside) * (1 - Math.exp(-dt * 1.6)); const want = OUT_FOV + (IN_FOV - OUT_FOV) * c.inside; c.fov += (want - c.fov) * (1 - Math.exp(-dt * 0.9)); }
+    else { if (this.seat) this.sitting(dt, w); else if (this.free === 'walk') this.walk(dt, w); else if (this.free === 'fly') this.fly(dt, w); else { this.orbit(dt, w); if (this.glide) { this.along(dt, this.glide); return; } } const inside = this.indoors(c) ? 1 : 0; c.inside += (inside - c.inside) * (1 - Math.exp(-dt * 1.6)); const want = OUT_FOV + (IN_FOV - OUT_FOV) * c.inside; c.fov += (want - c.fov) * (1 - Math.exp(-dt * 0.9)); }
     this.show(dt, relax);
   }
   private spot = pose();

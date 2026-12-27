@@ -5,7 +5,7 @@ from kit import *
 from life import wheel
 REG.clear()   # life.py registers its own models
 G = 'lib_steel_galvanized'; K = 'lib_rubber_black'; B = 'lib_steel_black'; PB = 'lib_plastic_black'; PW = 'lib_plastic_white'; BR = 'lib_steel_brushed'; PLY = 'lib_plywood_birch'
-matdef('cable_red', 'a3201b', .5); matdef('hose_blue', '2f6d98', .45); matdef('device_grey', '5c6266', .55); matdef('pv_cell', '0c1322', .16); matdef('insect_net', '23262a', .8, alpha=.34, double=True); matdef('fan_dark', '30353a', .6); matdef('lid_smoke', '34383b', .22); matdef('emit_led', '66e39a', emit=3.); matdef('rope_orange', 'c8622a', .85); matdef('webbing', '26282b', .92)
+matdef('cable_red', 'a3201b', .5); matdef('hose_blue', '2f6d98', .45); matdef('device_grey', '5c6266', .55); matdef('pv_cell', '0c1322', .16); matdef('insect_net', '23262a', .8, alpha=.34, double=True); matdef('fan_dark', '30353a', .6); matdef('lid_smoke', '34383b', .22); matdef('emit_led', '66e39a', emit=3.); matdef('basin', 'c3c5c2', .38); matdef('rope_orange', 'c8622a', .85); matdef('webbing', '26282b', .92)
 WEB = 'webbing'; RED = 'cable_red'; LEAN = .176; AWG = -2.31   # AWG: the ground under the awning, 1.95 below the front edge of its cloth
 H = lambda w: (-w / 2, w / 2)
 def bx(x, y, z): f = lambda q: q if isinstance(q, tuple) else H(q); return tuple(zip(f(x), f(y), f(z)))
@@ -15,6 +15,7 @@ SIZE = dict(v_step_2=bx(.62, (0, .487), (0, .52)), v_step_3=bx(.62, (0, .61), (0
   v_ladder_rear=bx(.36, (0, 1.75), (0, .10)), v_carrier_box=bx(.80, (0, .62), (0, .36)), v_carrier_bike=bx(1.75, (0, 1.05), (0, .50)), v_electric_80=bx(.80, (0, .62), (0, .42)), v_tank_80=bx(.90, (0, .42), (0, .36)), v_garage_slide=bx(1.15, (0, .34), 1.05),
   v_heater_vent=bx(.12, (0, .12), (0, .05)), v_gear_net_90=bx(.90, (0, .60), (0, .21)), v_surfboards=bx(2.10, (-.30, 0), .55), v_skis=bx(1.80, (0, .30), .30), v_dog_bed_80=bx(.80, (0, .22), .55), v_lantern_puck=bx(.07, (-.008, 0), .07),
   v_couch_bed_190=bx(1.90, (0, .86), (0, .72)), v_hang_bins_90=bx(.90, (0, .78), (0, .20)), v_hang_shelf_35=bx(.35, (0, 1.20), (0, .33)), v_beanbag=bx(.88, (0, .72), .88), v_power_station=bx(.46, (0, 1.0), (0, .31)), v_cool_box=bx(.60, (0, .40), (0, .36)),
+  v_platform_187=bx(1.72, (0, .89), (0, 1.07)), v_shower_rain=bx((-.39, .38), (-1.90, 0), .71), v_basin_80=bx(.80, (-.029, .003), .80), v_water_box=bx(.80, (0, .28), (0, .46)),
   v_camp_set=bx(1.6, (0, .84), 1.2), v_outdoor_shower=bx(.20, (0, .30), (0, .12)))
 PX = {}   # hand-made proxies: soft and stringy things do not thin out by themselves below a thousand triangles
 def coarse(f): PX[f.__name__[3:]] = f; return f
@@ -529,16 +530,17 @@ def v_couch_bed_190(m):
     mm = lambda P: [(a / 1000, b / 1000) for a, b in P]; C = 'lib_linen@c'
     for x in (-.950, -.009, .932): m.extrude(mm(TRESTLE), .018, PLY, 'x', at=(x, 0, 0), b=.0015, grain='z')
     for z in (.0205, .6405): m.extrude([(a - .95, b + .302) for a, b in mm(LONG)], .018, PLY, 'z', at=(0, 0, z), b=.0015, grain='x')
-    m.extrude(rect(1.90, .100, .004, 1, 0, .332), .018, PLY, 'z', at=(0, 0, .702), b=.002, holes=[circle(.020, 24, 0, .332)], grain='x')   # front rail, moves
+    m.hinge('hinge_front', 0, 0, 0); m.extrude(rect(1.90, .100, .004, 1, 0, .332), .018, PLY, 'z', at=(0, 0, .702), b=.002, holes=[circle(.020, 24, 0, .332)], grain='x')   # front rail, moves
     for x in (-.910, 0, .910): m.extrude(rect(.080, .382, 0, 1, x, .191), .018, PLY, 'z', at=(0, 0, .684), b=.0015, holes=[] if x else [circle(.020, 24, 0, .332)], grain='y')
     n = 28; p = (1.90 + .00815) / n
-    for i in range(n): x = -.95 + .030 + i * p; m.box(.060, .018, .700, PLY, x, .391, .350 if i % 2 else .370, b=.002, grain='z'); [m.cyl(.0035, .0006, BR, x + k * .016, .3998, .711, seg=8, b=0) for k in (-1, 1)] if not i % 2 else None
+    for i in range(n): x = -.95 + .030 + i * p; m.endhinge() if i % 2 else m.hinge('hinge_front', 0, 0, 0); m.box(.060, .018, .700, PLY, x, .391, .350 if i % 2 else .370, b=.002, grain='z'); [m.cyl(.0035, .0006, BR, x + k * .016, .3998, .711, seg=8, b=0) for k in (-1, 1)] if not i % 2 else None
     for x in (-.632, 0, .632):
-        m.cushion(.630, .120, .668, C, x, .400, .385, r=.034, crown=.014, n=8, pipe=.0035, dent=.006)
+        m.hinge('hinge_seat', 0, 0, 0); m.cushion(.630, .120, .668, C, x, .400, .385, r=.034, crown=.014, n=8, pipe=.0035, dent=.006)
         with m.at(T(x, .526, .030), R('X', -5), T(0, .155, 0)):   # one cover, two leaves, the fold on top
             for k in (0, 1):
-                with m.at(T(m.r.uniform(-.003, .003), 0, .062 + .118 * k), R('X', 90)): m.cushion(.622, .118, .300, C, 0, 0, 0, r=.036, crown=.012, n=7, pipe=.0035 if k else 0, base=False)
-            m.tube([(-.285, .140, .121), (0, .143, .121), (.285, .140, .121)], .024, C, seg=10)
+                m.hinge(f'hinge_back{k}', -x, 0, .062 + .118 * k)
+                with m.at(T(m.r.uniform(-.003, .003), 0, .062 + .118 * k), R('X', 90)): m.cushion(.622, .118, .300, C, 0, 0, 0, r=.036, crown=.012, n=7, pipe=.0035, base=False)
+            m.hinge('hinge_back0', -x, 0, .062); m.tube([(-.285, .140, .121), (0, .143, .121), (.285, .140, .121)], .024, C, seg=10); m.endhinge()
 @gear('storage', 'wall', 'bins cloth hanging simple', tints={'b': '#5d6b66', 'c': '#cbbd9f'}, proxy=350, same={PB: K, G: BR}, extra=dict(note='Six canvas bins on webbing from a rail; the upper row stands 0.36 above the lower one.'))
 def v_hang_bins_90(m):
     A, D, W, LE = 'lib_linen@c', 'lib_linen@b', 'lib_towel', 'leather_tan'; yr = .757
@@ -637,6 +639,104 @@ def px_v_hang_shelf_35(m):
     C = 'lib_linen@c'; [m.box(.34, .012, .318, C, 0, .008 + k * .211, .167, b=0) for k in range(6)]; [m.box(.006, 1.06, .318, C, s * .168, .538, .167, b=0) for s in (-1, 1)]; m.box(.34, 1.06, .004, C, 0, .538, .006, b=0); m.box(.35, .025, .025, BR, 0, 1.186, .165, b=0)
     for k, (mat, h) in enumerate((('lib_towel', .13), ('lib_cotton@b', .135), ('lib_knit@a', .11), ('lib_cotton@b', .135), ('lib_towel', .085))): m.box(.28, h, .26, mat, 0, .015 + k * .211 + h / 2, .178, b=0)
     for s in (-1, 1): m.box(.030, .13, .030, K, s * .085, 1.13, .165, b=0); m.box(.017, .017, .165, BR, s * .15, 1.186, .083, b=0)
+# ---- bed platform from wall to wall, and the shower at the door
+PH, PD, LF, PT = .435, 1.03, .42, .018   # platform: top edge, depth, length of one leaf, sheet
+@gear('seating', 'floor', 'sofa bed platform convertible storage simple', tints={'c': '#8d8a7c'}, proxy=420, top=.54, extra=dict(note='Back at z=0, from wall to wall. Shown as a sofa; the double leaf in front swings up to a bed 1.87 long on which one sleeps lengthwise. The uprights stand between the wheel arches; the space below is open to the back and, with the leaf up, to the front.'))
+def v_platform_187(m):
+    C = 'lib_linen@c'; W = 1.72; U = PH - PT; X = (-.655, 0., .655)
+    for x in X: m.extrude([(.010, 0), (PD - .030, 0), (PD - .030, U), (.010, U)], PT, PLY, 'x', at=(x - PT / 2, 0, 0), b=.0015, grain='z', holes=[rpoly([(.20, .10), (PD - .25, .10), (PD - .25, U - .10), (.20, U - .10)], .05, 5)])
+    for s in (-1, 1):
+        m.box(.022, .045, PD - .02, PLY, s * (W / 2 - .011), U - .0225, PD / 2, b=.002, grain='z')   # cleat on the wall
+        m.extrude(rect(W / 2 - .003, PD, .004, 2, s * W / 4, PD / 2), PT, PLY, 'y', at=(0, U, 0), b=.0015, grain='x', holes=[circle(.019, 20, s * W / 4, .32)])
+    for y in (.045, U - .045): m.extrude(rect(W - .42, .070, .003, 1, 0, y), PT, PLY, 'z', at=(0, 0, .012), b=.0015, grain='x') if y > .1 else None
+    for i, x in enumerate((-.33, .33)):   # canvas crates, seen when the leaf is up
+        m.cushion(.50, .27, .36, 'lib_linen@b' if i else C, x, 0, PD - .25, r=.035, crown=.006, n=4); m.box(.44, .012, .30, K, x, .268, PD - .25, b=.004)
+        strap(m, fillet([(x - .07, .17, PD - .066), (x - .06, .215, PD - .055), (x + .06, .215, PD - .055), (x + .07, .17, PD - .066)], .02, 3), .025, 'leather_tan', up=(0, 0, 1))
+    zA = PD + .002; zB = zA + PT + .002
+    for s in (-1, 1):   # the leaf in two panels a side, folded in front of the uprights
+        m.hinge('hinge_leaf_a', 0, PH, PD); m.extrude(rect(W / 2 - .006, LF - .004, .012, 4, s * W / 4, PH - PT / 2 - LF / 2 + .007), PT, PLY, 'z', at=(0, 0, zA), b=.0015, grain='x')
+        m.hinge('hinge_leaf_b', 0, PH - LF, zB - .001); m.extrude(rect(W / 2 - .006, LF - .004, .012, 4, s * W / 4, PH - PT / 2 - LF / 2 + .007), PT, PLY, 'z', at=(0, 0, zB), b=.0015, grain='x', holes=[rpoly([(s * W / 4 - .055, PH - .100), (s * W / 4 + .055, PH - .100), (s * W / 4 + .055, PH - .066), (s * W / 4 - .055, PH - .066)], .0165, 5)])
+    m.hinge('hinge_leaf_a', 0, PH, PD); m.box(W - .05, .003, .012, BR, 0, PH - .008, PD + .001, b=.001); m.endhinge()
+    m.hinge('hinge_legs', 0, 0, .70)   # screw-in legs, kept below until the bed is wanted
+    for x in (-.80, -.06, .06, .80): m.cyl(.016, PH - PT, K, x, 0, .70, seg=16, b=.002); m.cyl(.024, .010, PB, x, 0, .70, seg=16, b=.002)
+    m.endhinge(); D = (PD + 2 * LF - .010)
+    for s in (-1, 1):
+        x = s * W / 4; m.hinge('hinge_seat', 0, 0, 0); m.cushion(W / 2 - .008, .100, .715, C, x, PH, PD - .3575, r=.030, crown=.012, n=8, pipe=.0035, dent=.005)
+        for k in range(3):   # three back cushions one behind the other, which make the rest of the mattress
+            y, z = PH + .185, .050 + .101 * k; m.hinge(f'hinge_back{k}', 0, y, z)
+            with m.at(T(x, y, z), R('X', 90)): m.cushion(W / 2 - .012, .099, .370, C, 0, 0, 0, r=.030, crown=.009, n=6, pipe=.0035, base=False)
+            m.endhinge()
+    m.hinge('hinge_pillows', 0, PH + .27, .365)
+    for x, mt, a in ((-.62, 'lib_cotton', 8), (.60, 'lib_cotton', -7)):
+        with m.at(T(x, PH + .27, .365), R('X', 74), R('Y', a)): m.cushion(.44, .11, .34, mt, 0, 0, 0, r=.05, crown=.03, n=6, base=False)
+    m.endhinge()
+def squarepath(w, d, r, y, seg=8): return [Vec((a, y, b)) for a, b in rect(w, d, r, seg)]
+def curtainpath(w, d, r, n):
+    """n points along the track with their outward normals."""
+    P = squarepath(w, d, r, 0, 10); L = [0.]; m_ = len(P)
+    for i in range(m_): L.append(L[-1] + (P[(i + 1) % m_] - P[i]).length)
+    out = []; j = 0
+    for k in range(n):
+        t = L[-1] * k / n
+        while L[j + 1] < t: j += 1
+        a, b = P[j], P[(j + 1) % m_]; e = (b - a).normalized(); out.append((a.lerp(b, (t - L[j]) / max(1e-9, L[j + 1] - L[j])), Vec((e.z, 0, -e.x))))
+    return out
+@gear('bathroom', 'ceiling', 'shower rain curtain simple', tints={'c': '#e9e5da'}, proxy=300, same={PB: K}, extra=dict(note='Hangs from the ceiling: a flat rain head let into it, two taps beside it, a track all round with a curtain that reaches into the basin. Shown with the curtain pushed into one corner.'))
+def v_shower_rain(m):
+    C = 'lib_cotton@c'; tw, td, tr = .72, .66, .10; hx = -.075
+    m.extrude(rect(.340, .340, .012, 3, hx, 0), .003, BR, 'y', at=(0, -.003, 0), b=.001, holes=[rect(.304, .304, .010, 3, hx, 0)]); m.box(.300, .006, .300, BR, hx, -.006, 0, b=.002)   # frame flush with the ceiling, the plate just under it
+    for i in range(12):
+        for j in range(12): m.cyl(.0028, .0022, K, hx - .1265 + i * .023, -.0110, -.1265 + j * .023, seg=6, b=0)
+    kx = .215; m.extrude(rect(.078, .250, .012, 4, kx, 0), .004, BR, 'y', at=(0, -.004, 0), b=.001)
+    m.hinge('hinge_taps', kx, 0, 0)
+    for z, mat in ((-.066, RED), (.066, 'hose_blue')):   # cross-handled taps, hot and cold
+        m.cyl(.021, .014, BR, kx, -.018, z, seg=24, b=.002); m.cyl(.017, .026, BR, kx, -.043, z, seg=24, b=.003); m.cyl(.0085, .0016, mat, kx, -.0445, z, seg=16, b=0)
+        for a in (0, 90):
+            with m.at(T(kx, -.031, z), R('Y', a + 45)): m.cyl(.0055, .070, BR, -.035, 0, 0, seg=10, axis='x', b=.002)
+    m.endhinge()
+    P = squarepath(tw, td, tr, -.009); m.tube(P, 1, PW, prof=[(-.009, -.009), (.009, -.009), (.009, .009), (-.009, .009)], up=(0, 1, 0), closed=True, ang=40)
+    top, bot = -.030, -1.900; n = 23
+    m.hinge('hinge_drawn', -tw / 2 + .05, 0, td / 2 - .05); Q = curtainpath(tw, td, tr, n * 8); N = len(Q)
+    def sheet(u, v): i = round(u * N) % N; p, e = Q[i]; a = 2 * pi * n * i / N; k = .006 + .013 * min(1, v * 3) + .004 * sin(i * .37); return p + e * (k * sin(a) + .002 * sin(3.1 * a)) + Vec((0, top + (bot - top) * v, 0))
+    m.grid(lambda u, v: sheet(1 - u, v), N, 3, C, thick=.0012, ang=80)
+    for i in range(n): p, e = Q[i * 8 + 2]; m.box(.007, .020, .007, PW, p.x, -.026, p.z, b=.001)
+    m.hinge('hinge_gathered', -tw / 2 + .05, 0, td / 2 - .05); g = 11; NG = g * 8
+    def folds(u, v):   # pushed into the corner: deep folds along the bend of the track
+        i = u * NG; t = u * .27; a = 2 * pi * i / 8; p = Vec((-tw / 2, 0, td / 2 - .27 + t * 1.0)) if t < .17 else Vec((-tw / 2 + (t - .17), 0, td / 2 - .10 + min(.10, (t - .17) * 1.1))); e = Vec((1, 0, -.25)).normalized() if t < .17 else Vec((.55, 0, -1)).normalized(); w = .012 + .030 * min(1, v * 4); return p + e * (w * sin(a) + .010) + Vec((0, top + (bot - top) * v, 0))
+    m.grid(lambda u, v: folds(u, v), NG, 5, C, thick=.0012, ang=80); m.endhinge()
+    m.hinge('hinge_water', hx, 0, 0)   # drops on their way down, a stretch every 0.24
+    for i in range(12):
+        for j in range(12):
+            if (i * 5 + j * 3) % 3: continue
+            y = -.05 - .24 * ((i * 7 + j * 11) % 12) / 12; x, z = hx - .1265 + i * .023, -.1265 + j * .023
+            while y > -1.62: m.box(.0022, .105, .0022, 'glass_jar', x, y - .05, z, b=0); y -= .24
+    m.endhinge()
+@coarse
+def px_v_shower_rain(m): m.box(.300, .006, .300, BR, -.075, -.006, 0, b=0); m.box(.08, .03, .25, BR, .215, -.02, 0, b=0); m.box(.05, 1.86, .24, 'lib_cotton@c', -.335, -.965, .20, b=0); m.box(.13, 1.86, .05, 'lib_cotton@c', -.26, -.965, .31, b=0)
+@gear('bathroom', 'floor', 'shower basin drain simple', proxy=120, extra=dict(note='Let into the floor: the rim lies on the covering, the bottom falls 28 mm to the drain in the middle. The van\'s floor has a hole for it (van.basin in the design).'))
+def v_basin_80(m):
+    q = [rr(.800, .800, .030, .0004, 0, 0, 6), rr(.796, .796, .030, .003, 0, 0, 6), rr(.752, .752, .030, .003, 0, 0, 6), rr(.744, .744, .032, -.004, 0, 0, 6), rr(.730, .730, .036, -.017, 0, 0, 6), rr(.700, .700, .040, -.020, 0, 0, 6), rr(.110, .110, .050, -.0275, 0, 0, 6)]
+    loft(m, q, 'basin', caps=(0, 1), ang=40); m.cyl(.047, .003, BR, 0, -.0275, 0, seg=32, b=.001); m.cyl(.034, .0012, K, 0, -.0250, 0, seg=28, b=0)
+    for k in range(5): m.box(.062 - .010 * abs(k - 2), .0016, .004, BR, 0, -.0234, -.022 + k * .011, b=0)
+    for a in range(-6, 7):   # raised bars against slipping
+        if abs(a) > 1: m.box(.42, .0022, .010, 'basin', 0, -.0205 - .0035 * (1 - abs(a) / 7), a * .045, b=.001)
+@gear('water', 'floor', 'water tank pump heater simple', proxy=260, same={PB: K}, extra=dict(note='Back at z=0. A flat tank for 45 litres, a pump and a small 12 V boiler on one board, low enough to stand under the couch.'))
+def v_water_box(m):
+    m.box(.80, .015, .46, PLY, 0, .0075, .23, b=.002, grain='x'); q = []
+    for y, e, r in ((.016, .014, .03), (.024, 0, .04), (.100, 0, .04), (.108, .008, .04), (.118, .008, .04), (.126, 0, .04), (.236, 0, .04), (.252, .010, .035), (.258, .026, .025)): q.append(rr(.50 - 2 * e, .40 - 2 * e, r, y, -.135, .225, 5))
+    loft(m, q, 'tank_white', ang=50); m.cyl(.036, .018, PB, -.28, .258, .30, seg=24, b=.003); knurl_at = m.at(T(-.28, .262, .30)); knurl_at.__enter__(); knurl(m, .040, .014, PB, 14); m.stack.pop()
+    for x in (-.27, .0): strap(m, fillet([(x, .016, .437), (x, .05, .428), (x, .256, .426), (x, .2615, .40), (x, .2615, .05), (x, .256, .024), (x, .016, .016)], .02, 3), .025, WEB, up=(1, 0, 0))
+    m.box(.205, .235, .215, PW, .275, .015 + .1175, .125, b=.022); m.cyl(.018, .010, PB, .275, .132, .2325, seg=20, axis='z', b=.002); m.box(.05, .012, .002, 'emit_led', .275, .185, .2335, b=0)   # boiler with its knob
+    m.box(.080, .060, .080, 'device_grey', .235, .046, .330, b=.008); m.cyl(.032, .095, K, .275, .048, .330, seg=20, axis='x', b=.006)   # pump
+    m.tube(spline([(.115, .045, .33), (.16, .040, .335), (.195, .046, .33)], 5), .0075, 'hose_blue', seg=8); m.tube(spline([(.235, .076, .33), (.235, .125, .33), (.225, .150, .28), (.225, .150, .233)], 5), .0075, 'hose_blue', seg=8); m.tube(spline([(.325, .150, .233), (.330, .160, .30), (.350, .130, .38), (.380, .10, .43)], 5), .0075, RED, seg=8); m.tube(spline([(.235, .110, .33), (.29, .14, .37), (.345, .08, .41), (.385, .07, .43)], 5), .0075, 'hose_blue', seg=8)
+@coarse
+def px_v_couch_bed_190(m):
+    for x in (-.941, 0, .941): m.box(.018, .382, .66, PLY, x, .191, .34, b=0)
+    m.box(1.90, .09, .70, PLY, 0, .355, .36, b=0); m.box(1.89, .12, .668, 'lib_linen@c', 0, .46, .385, b=0)
+@coarse
+def px_v_platform_187(m):
+    C = 'lib_linen@c'; m.box(1.72, .018, 1.03, PLY, 0, .426, .515, b=0); m.box(1.71, .42, .036, PLY, 0, .218, 1.052, b=0); m.box(1.71, .10, .715, C, 0, .487, .672, b=0)   # without the back: its shade would stay on the wall when it is laid down
+    for x in (-.655, 0, .655): m.box(.018, .417, 1.0, PLY, x, .2085, .505, b=0)
 @coarse
 def px_v_beanbag(m): beanskin(m, 18, 10, 0)
 if __name__ == '__main__': run()

@@ -2,7 +2,7 @@
 //   tools/run.sh chrome 5G timeout -k 5 280 node tools/chips.mjs
 import { mkdirSync, writeFileSync } from 'node:fs'; import { session } from './ui-session.mjs';
 /** Set, and how many metres of it the picture shows. */
-const SETS = { corten: 0.9, cedar_clad: 0.4, wood_black: 0.4, shiplap: 0.44, pine_boards: 0.44, plywood_birch: 0.6, floor_oak: 0.6, floor_walnut: 0.6, floor_cork: 0.4, floor_concrete: 1.6, floor_terrazzo: 0.35, floor_slate: 0.9, oak_light: 0.6, walnut: 0.6, quartz_white: 0.5, marble_white: 0.9, granite_dark: 0.25, soapstone: 0.8, concrete_smooth: 0.8, butcher_block: 0.3 };
+const SETS = { corten: 0.9, cedar_clad: 0.4, wood_black: 0.4, shiplap: 0.44, pine_boards: 0.44, plywood_birch: 0.6, floor_oak: 0.6, floor_walnut: 0.6, floor_cork: 0.4, floor_concrete: 1.6, floor_terrazzo: 0.35, floor_slate: 0.9, oak_light: 0.6, walnut: 0.6, quartz_white: 0.5, marble_white: 0.9, granite_dark: 0.25, soapstone: 0.8, concrete_smooth: 0.8, butcher_block: 0.3, linen: 0.10, boucle: 0.16, rubber_black: 0.3, floor_hex: 0.4, plaster: 0.8 };
 const s = await session({ w: 400, h: 300, page: 'index.html?noui', ready: false }); mkdirSync('src/ui/chips', { recursive: true });
 await s.p.waitForFunction('window.__ready === true', { timeout: 120000 });
 const out = await s.p.evaluate(async sets => {

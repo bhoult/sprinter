@@ -6,6 +6,7 @@ type Look = { color?: number; rough: number; metal?: number; coat?: number; coat
 const LOOKS: Record<string, Look> = {
   car_paint: { rough: 0.42, coat: 1, coatRough: 0.035, skin: 'paint', vista: true }, car_gloss: { color: 0x060708, rough: 0.05, vista: true }, car_trim: { color: 0x1d1f20, rough: 0.58, skin: 'plastic', vista: true }, car_dark: { color: 0x08090a, rough: 0.8 },
   car_tyre: { color: 0x151515, rough: 0.86, skin: 'tyre' }, car_rubber: { color: 0x0c0d0d, rough: 0.55 }, car_rim: { color: 0xa9adb0, rough: 0.26, metal: 0.85, coat: 0.7, coatRough: 0.08, vista: true }, car_disc: { color: 0x6f7376, rough: 0.34, metal: 1, vista: true },
+  car_rimdark: { color: 0x17191b, rough: 0.32, metal: 0.6, coat: 0.6, coatRough: 0.1, vista: true }, car_rimsteel: { color: 0x8f9496, rough: 0.42, metal: 0.55, coat: 0.3, coatRough: 0.2, vista: true }, car_rimbronze: { color: 0x6d5130, rough: 0.34, metal: 0.8, coat: 0.5, coatRough: 0.12, vista: true },
   car_chrome: { color: 0xdfe2e4, rough: 0.07, metal: 1, vista: true }, car_steel: { color: 0x55585a, rough: 0.45, metal: 0.9, skin: 'plastic', vista: true }, car_tail: { color: 0x5a0305, rough: 0.22, coat: 1, coatRough: 0.02, vista: true }, car_amber: { color: 0xa8480c, rough: 0.2, coat: 1, coatRough: 0.03, vista: true },
   car_light: { color: 0xe9edf0, rough: 0.12, metal: 0.4, coat: 1, coatRough: 0.03, vista: true }, car_plate: { color: 0xd3d3cd, rough: 0.35, vista: true },
 };
@@ -15,7 +16,7 @@ float carNoise( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.
 /** Dust of the road: most of it low down, thrown up behind the wheels, thinner where rain has run. 0 to 1. */
 float carDust( vec3 p, vec3 n ) { float h = p.y; float low = smoothstep( 0.95, 0.22, h ), cloud = carNoise( p * 3.1 ) * 0.6 + carNoise( p * 11.0 ) * 0.4; float runs = carNoise( vec3( p.x * 16.0, p.y * 0.9, p.z * 16.0 ) ); return clamp( ( low * low * 0.75 + 0.045 + 0.10 * max( n.y, 0.0 ) ) * ( 0.35 + 1.1 * cloud ) * ( 0.72 + 0.5 * runs ), 0.0, 0.8 ); }
 `;
-const DUST: Record<string, [amount: number, rough: number]> = { paint: [0.42, 0.7], plastic: [0.38, 0.85], tyre: [0.26, 0.95] };
+const DUST: Record<string, [amount: number, rough: number]> = { paint: [0.42, 0.7], plastic: [0.38, 0.85], tyre: [0.17, 0.95] };
 /** Dust, the grain of plastic and the fine waves of lacquer, worked out from the place on the van: the models need no pictures for it. */
 const skin = (kind: 'paint' | 'plastic' | 'tyre') => (s: THREE.WebGLProgramParametersWithUniforms) => {
   const [much, rough] = DUST[kind]; s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', /* glsl */`#include <map_fragment>

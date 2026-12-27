@@ -22,7 +22,7 @@ export const known = (k: string, v: string | null): v is string => v !== null &&
 export interface State {
   design: string | null; biome: Biome; season: Season; weather: Weather; hour: Hour;
   lamps: 'auto' | 'on' | 'off'; fire: 'auto' | 'on' | 'off'; wire: boolean; quality: Quality | 'auto'; mode: Mode;
-  /** Colours and materials other than the design's, like "steel-rust,floor-walnut" (house/finishes.ts); '' is as designed. It belongs to the home: another design starts with '' unless it is given along with it. */ finish: string;
+  /** Colours and materials other than the design's, like "paint-blue,floor-walnut" (house/finishes.ts); '' is as designed. It belongs to the home: another design starts with '' unless it is given along with it. */ finish: string;
   /** Extras that a visitor adds to any home. They are no part of the design and change nothing in its baked light. */ xmas: Xmas; xmasLevel: XmasLevel; people: People;
   /** Light of the sky and the sun, in stops above or below what the hour and the weather give (0). Lamps, fires and Christmas lights keep theirs. */ ambient: number;
 }

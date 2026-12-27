@@ -357,9 +357,9 @@
   {"edges":["long sides"],"grain":"y","holes":[],"id":"F","mat":"slat","name":"Sliding slat","outline":[[0,4],[4,0],[56,0],[60,4],[60,1181],[56,1185],[4,1185],[0,1181]],"qty":12,"t":18},
   {"edges":["long sides"],"grain":"y","holes":[],"id":"G","mat":"slat","name":"Fixed slat","outline":[[0,4],[4,0],[56,0],[60,4],[60,1151],[56,1155],[4,1155],[0,1151]],"qty":12,"t":18},
   {"edges":[],"grain":null,"holes":[],"id":"H","mat":"foam","name":"Front seat cushion","outline":[[0,0],[795,0],[795,585],[0,585]],"qty":2,"t":100},
-  {"edges":[],"grain":null,"holes":[],"id":"I","mat":"foam","name":"Rear seat cushion","outline":[[0,0],[795,0],[795,583],[0,583]],"qty":2,"t":100},
-  {"edges":[],"grain":null,"holes":[],"id":"J","mat":"foam","name":"Back cushion","outline":[[0,0],[785,0],[785,309],[0,309]],"qty":2,"t":165}],
- "size":[1200,1600,780],
+  {"edges":[],"grain":null,"holes":[],"id":"I","mat":"foam","name":"Rear seat cushion","outline":[[0,0],[795,0],[795,274],[0,274]],"qty":2,"t":100},
+  {"edges":[],"grain":null,"holes":[],"id":"J","mat":"foam","name":"Back cushion","outline":[[0,0],[785,0],[785,305],[0,305]],"qty":2,"t":100}],
+ "size":[1200,1600,765],
  "steps":["Glue and screw the sides (A) and the middle support (B) to the backrest (C), add the kick boards (E).","Screw every second slat (G) to the box, 6 mm clear of its neighbours.","Screw the other slats (F) to the pull-out front (D); the two combs slide through each other.","Lay on the cushions; pulled out, the back cushions fill the gap of the bed."]},
 "v_table_lagun":{
  "hardware":[{"name":"Swing-arm table leg with side mount and two clamp levers","qty":1},{"name":"Screw 5 x 16 mm","qty":6}],"parts":[
