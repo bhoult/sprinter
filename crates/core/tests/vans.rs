@@ -14,7 +14,7 @@ fn leaves(v: &Van, b: &Body, o: Vec3, d: Vec3) -> Result<(), (&'static str, Vec3
     let q = b.plan()[0]; let fy = b.deck(); let (door, dh) = b.door(); let back = b.back(); let m = 0.05; let mut t = 0.0; let mut p = o;
     while t < 12.0 { p = o + d * t; let y = p.y - fy; if p.x > q[2] - 0.03 { return Ok(()); }
         if p.x < q[0] + 0.02 { let z = p.z.abs(); let open = v.rear_open && z < back[0] + m && y < back[1] + m || v.rear_glass && rear_glass(b).iter().any(|g| p.z > g[0] - 0.12 && p.z < g[2] + 0.12 && y > g[1] - 0.12 && y < g[3] + 0.12); return if open { Ok(()) } else { Err(("the tail", p)) }; }
-        if y > b.head() - 0.005 { return Err(("the ceiling", p)); } if y < 0.0 { return if p.z > b.half() - m && p.x > door[0] - m && p.x < door[1] + m { Ok(()) } else { Err(("the floor", p)) }; }
+        if y > b.head() - 0.005 { return Err(("the ceiling", p)); } if y < 0.0 { return if v.basin.is_some_and(|r| p.x > r[0] - m && p.x < r[2] + m && p.z > r[1] - m && p.z < r[3] + m) || p.z > b.half() - m && p.x > door[0] - m && p.x < door[1] + m { Ok(()) } else { Err(("the floor", p)) }; }
         if p.z.abs() > b.wall(y) - 0.005 { let south = p.z > 0.0; let into = |x0: f32, x1: f32, y0: f32, y1: f32| p.x > x0 - m && p.x < x1 + m && y > y0 - m && y < y1 + m;
             let open = south && into(door[0], door[1], 0.0, dh) || v.windows.iter().any(|w| (w.side == Side::South) == south && into(w.span[0].min(w.span[1]), w.span[0].max(w.span[1]), w.y[0], w.y[1])); return if open { Ok(()) } else { Err((if south { "the wall with the sliding door" } else { "the driver's side wall" }, p)) }; }
         t += 0.004; } Err(("nowhere", p))
