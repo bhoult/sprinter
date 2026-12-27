@@ -86,7 +86,7 @@ This is a hobby project. It has nothing to do with Mercedes-Benz, Dodge or Freig
 
 After changing a camper, `npm start` calculates its light again, about a minute for each. `target/release/bake --check` tells whether a plan holds together, `target/release/bake --foot-check` whether one gets to everything on foot, `target/release/bake --tour-check` whether the camera bumps into anything, `tools/run.sh build 6G cargo test --release` runs the tests.
 
-`public/assets` (models, textures, light, gallery pictures) is not in git but in the release `assets-2` of this repository; `tools/get-assets.sh` fetches it. After changing a van, a model or a texture, store a new version (the script says how): making everything again takes hours and needs Blender 5.3.
+`public/assets` (models, textures, light, gallery pictures) is not in git but in the release `assets-3` of this repository; `tools/get-assets.sh` fetches it. After changing a van, a model or a texture, store a new version (the script says how): making everything again takes hours and needs Blender 5.3.
 
 Building needs Linux with systemd, Node 24, Rust 1.90 with the `wasm32-unknown-unknown` target, and wasm-bindgen 0.2.130 in `~/.local/opt/wasm-bindgen`.
 

@@ -3,7 +3,7 @@
 #   tools/get-assets.sh            fetches when there is nothing yet; never overwrites a folder that is there
 # To store a new version:  tar -C public --owner=0 --group=0 --numeric-owner --sort=name -cf sprinter-assets.tar assets && gh release create assets-<n> sprinter-assets.tar  write its checksum with  sha256sum sprinter-assets.tar > docs/assets.sha256  and put the name of the release here:
 set -euo pipefail
-TAG=assets-2; REPO=bhoult/sprinter
+TAG=assets-3; REPO=bhoult/sprinter
 cd "$(dirname "$0")/.."
 if [ -e public/assets/models/index.json ]; then echo "public/assets is already there"; exit 0; fi
 part=$(mktemp -d -p public .assets-XXXXXX); trap 'rm -rf -- "$part"' EXIT; echo "fetching the models and textures (about 425 MB) ..."
