@@ -4,7 +4,7 @@
 "van":{"body":"vs30-144-s","paint":"#e6e7e4","windows":[{"side":"north","span":[-2.226,-1.276],"y":[0.98,1.46]},{"side":"north","span":[-0.726,0.274],"y":[1.08,1.46]}],"door_glass":false,"rear_open":false,"rear_glass":false},
 "rooms":[{"id":"live","name":"Living space","type":"studio","c":"V","rect":[-2.726,-0.872,0.62,0.872]},{"id":"cab","name":"Cab","type":"cab","c":"C","rect":[0.62,-0.872,1.746,0.872],"floor":{"set":"rubber_black"},"wall":{"set":"plaster","tint":"#b9b8b3"}}],
 "items":[
- {"m":"v_bed_side_70","p":[-1.746,0,-0.868]},
+ {"m":"v_bed_side_64","p":[-1.746,0,-0.864]},
  {"m":"v_wardrobe_60","p":[-2.406,0,0.825],"r":180,"s":[1,0.821,1]},
  {"m":"v_galley_120","p":[-1.5,0,0.837],"r":180},
  {"m":"c_kettle","p":[-1.617,0.936,0.637],"r":200,"s":[0.8,0.8,0.8]},

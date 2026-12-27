@@ -40,11 +40,11 @@ export const SPECS: Record<string, Spec | ((it: ItemInfo) => Spec)> = {
   v_wardrobe_60: { name: 'Wardrobe', states: [still('shut', 'Close the door'), { id: 'wide', act: 'Open the door', at: { hinge_door: { r: [0, 100, 0] } } }], seats: [] },
   v_toilet_box: { name: 'Toilet', states: [still('up', 'Lift the lid'), { id: 'down', act: 'Close the lid', at: { hinge_lid: { p: [0, 0.016, 0], r: [86, 0, 0] } } }], seats: [] },
   v_beanbag: only('Bean bag', [sit('Bean bag', [0, 0.98, -0.06], { pitch: 2 })]),
-  v_bench_belt: only('Bench with belts', [sit('Bench, left', [0.208, 1.2, 0.02]), sit('Bench, right', [-0.208, 1.2, 0.02])]),
+  v_seat_belt: only('Seat with a belt', [sit('Seat', [0, 1.2, 0.02])]),
   v_bench_side_180: only('Side bench', [sit('Side bench', [0, 1.17, 0.34]), lie('Side bench', [-0.72, 0.66, 0.3], 90)]),
   v_camp_set: only('Camp chairs', [sit('Camp chair, left', [-0.47, 1.12, -0.2], { yaw: 8 }), sit('Camp chair, right', [0.47, 1.12, -0.2], { yaw: -8 })]),
   v_bed_cross_135: only('Bed', [lie('Bed', [-0.33, 1.24, -0.56], 0)]), v_bed_cross_135_low: only('Bed', [lie('Bed', [-0.33, 0.88, -0.56], 0)]),
-  v_bed_side_70: only('Bed', [lie('Bed', [-0.66, 0.88, 0.35], 90)]), v_bed_side_64: only('Bed', [lie('Bed', [-0.66, 0.88, 0.32], 90)]), v_bunks_70: only('Bunks', [lie('Lower bunk', [-0.6, 0.72, 0.36], 90), lie('Upper bunk', [-0.6, 1.55, 0.37], 90)]),
+  v_bed_side_64: only('Bed', [lie('Bed', [-0.66, 0.88, 0.32], 90)]), v_bunks_60: only('Bunks', [lie('Lower bunk', [-0.6, 0.72, 0.30], 90), lie('Upper bunk', [-0.6, 1.55, 0.32], 90)]),
   hammock: only('Hammock', [lie('Hammock', [-0.62, 0.86, 0], 90)]),
 };
 /** The doors of a van from its model's data. */

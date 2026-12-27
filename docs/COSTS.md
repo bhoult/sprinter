@@ -90,7 +90,7 @@ The estimate counts what a van needs in its design and in its cut list (boards, 
 | Hanging cloth shelf | $25 | $60 | 0.5 |  |
 | Small fuse box for the station's 12 V side | $60 | $120 | 2 | yes |
 | Swivel for a front seat | $330 | $450 | 1.2 | yes |
-| Seat bench with belts, crash tested | $2,600 | $4,800 | 6 | yes |
+| Seat for one with a belt, crash tested (our guess from the price of a bench for two, no shop asked) | $1,500 | $2,900 | 5 | yes |
 | Table on a post | $160 | $290 | 1 |  |
 | Folding desk arm | $60 | $120 | 0 |  |
 | Sliding tray | $380 | $900 | 2 |  |

@@ -25,7 +25,7 @@ def v_table_post():
 def ell(w, d, n=28, p=2.4, cx=0, cy=0): return [(cx + w / 2 * abs(cos(a)) ** (2 / p) * (1 if cos(a) > 0 else -1), cy + d / 2 * abs(sin(a)) ** (2 / p) * (1 if sin(a) > 0 else -1)) for a in [2 * pi * (k + .5) / n for k in range(n)]]
 @model
 def v_bath_80():
-    W, D, H = .80, .66, 1.90; t = P12; s = Fit('v_bath_80', 'bathroom', ['bathroom', 'shower', 'toilet', 'wet room'], (W, H, D), tints=dict(a='#eceae4'), proxy=700, lights=[dict(p=[0, 1.865, .38], lm=350, k=3000, type='spot', dir=[0, -1, 0], cone=140)]); zf = D - P15; i = W / 2 - t
+    W, D, H = .80, .60, 1.90; t = P12; s = Fit('v_bath_80', 'bathroom', ['bathroom', 'shower', 'toilet', 'wet room'], (W, H, D), tints=dict(a='#eceae4'), proxy=700, lights=[dict(p=[0, 1.865, .38], lm=350, k=3000, type='spot', dir=[0, -1, 0], cone=140)]); zf = D - P15; i = W / 2 - t
     for x in (-W / 2, W / 2 - t): s.ply('Side wall', 'x', [(0, 0), (zf, 0), (zf, H), (zb(H), H), (0, 1.)], x, t, 'ply12', FR, grain='y', edges=['top'], note='laminate on both faces, back edge slanted 10 degrees above 1000 mm')
     s.ply('Lower back wall', 'z', box4(-i, 0, i, 1.), 0, t, 'ply12', FR, note='laminate on the inside')
     with s.at(T(0, 1, 0), R('X', math.degrees(SLANT))): s.ply('Upper back wall', 'z', box4(-i, .0025, i, (H - 1) / cos(SLANT) - .012), 0, t, 'ply12', FR, note='laminate on the inside, leans 10 degrees')
@@ -33,10 +33,10 @@ def v_bath_80():
     s.ply('Door frame', 'z', box4(-W / 2, 0, W / 2, H), zf, P15, 'hpl', FR, [{'poly': rect(dw, d1 - d0, .05, 5, 0, (d0 + d1) / 2), 'for': 'door opening'}], edges=['all round', 'opening'], b=.0012)
     for z in (t, zf - .018): s.ply('Tray frame, front and back', 'z', box4(-i, 0, i, .06), z, .018, 'ply18', grain='x', show=False)
     for x in (-i, -.009, i - .018): s.ply('Tray frame, crosswise', 'x', box4(t + .018, 0, zf - .018, .06), x, .018, 'ply18', grain='x', show=False)
-    a, b = t + .001, zf - .001; cz = -(a + b) / 2; s.dish(rect(2 * i - .002, b - a, .03, 3, 0, cz), [(0, .150), (.004, .152), (.012, .150), (.016, .075), (.03, .066), (.20, .063)], WHITE); s.hw('Shower tray 775 x 630 mm, glass fibre, with 25 mm waste')
+    a, b = t + .001, zf - .001; cz = -(a + b) / 2; s.dish(rect(2 * i - .002, b - a, .03, 3, 0, cz), [(0, .150), (.004, .152), (.012, .150), (.016, .075), (.03, .066), (.20, .063)], WHITE); s.hw('Shower tray 775 x 570 mm, glass fibre, with 25 mm waste')
     n = 10; z0, z1 = .135, zf - .035   # wooden grate lying in the tray
     for k in range(n): x = -.315 + k * .63 / (n - 1); s.slats('Grate slat' if x > .02 else 'Short grate slat', [x], z0 if x > .02 else .450, z1, .088, w=.045, t=.018)
-    for z, x in ((.47, -.335), (.56, -.335), (.18, .02)): s.ply('Grate bearer' if x < 0 else 'Short grate bearer', 'y', box4(x, z, .335, z + .04), .070, .018, 'ply18', grain='x')
+    for z, x in ((.45, -.335), (.505, -.335), (.18, .02)): s.ply('Grate bearer' if x < 0 else 'Short grate bearer', 'y', box4(x, z, .335, z + .04), .070, .018, 'ply18', grain='x')
     # tambour, shut: slats on canvas in a groove behind the frame; the program pushes it together at the right (src/house/moves.ts)
     m = 23; p = .0262; s.hinge('hinge_tambour', dw / 2 + .012, 0, 0)
     for k in range(m): s.box(p - .0022, d1 - d0 + .03, .009, PLY, dw / 2 + .012 - p * (k + .5), (d0 + d1) / 2, zf - .008, b=.003, grain='y')
@@ -49,9 +49,9 @@ def v_bath_80():
     # corner basin, tap, shelf
     c = .285; bx, bz = i, t; q = [(bx, -bz - .0), (bx, -bz - c), (bx - .09, -bz - c), (bx - c, -bz - .09), (bx - c, -bz)]; P_ = rpoly([(*q[0], .01), (*q[1], .02), (*q[2], .10), (*q[3], .10), (*q[4], .02)], 0, 6); s.dish(P_, [(.055, .735), (.012, .775), (0, .80), (0, .845), (.004, .850), (.016, .850), (.022, .845), (.040, .775), (.085, .758)], WHITE); s.tap(i - .055, t + .050, .850, .105, .085); s.hw('Corner basin 285 mm')
     # shower on the left wall
-    X = -i; s.tube(fillet([(X, 1.02, .50), (X + .035, 1.02, .50), (X + .035, 1.72, .50), (X, 1.72, .50)], .02, 4), .0085, BLK, 10); s.box(.034, .05, .15, BLK, X + .017, .98, .50, b=.006); s.cyl(.019, .03, BLK, X + .017, .98, .575, 14, b=.003, axis='z'); s.box(.030, .036, .030, BLK, X + .045, 1.60, .50, b=.005)
-    with s.at(T(X + .115, 1.655, .50), R('Z', -152)): s.lathe([(.010, -.03), (.014, 0), (.050, .012), (.052, .020), (0, .021)], BLK, 20)
-    s.tube([(X + .045, 1.60, .50), (X + .080, 1.635, .50), (X + .112, 1.662, .50)], .010, BLK, 8); s.tube(spline([(X + .048, 1.585, .50), (X + .060, 1.45, .47), (X + .055, 1.18, .42), (X + .050, .82, .44), (X + .052, .74, .49), (X + .040, .85, .515), (X + .020, .955, .51)], 5), .0055, BLK, 6); s.hw('Shower rail set with mixer and hose, black')
+    X = -i; s.tube(fillet([(X, 1.02, .46), (X + .035, 1.02, .46), (X + .035, 1.72, .46), (X, 1.72, .46)], .02, 4), .0085, BLK, 10); s.box(.034, .05, .15, BLK, X + .017, .98, .46, b=.006); s.cyl(.019, .03, BLK, X + .017, .98, .535, 14, b=.003, axis='z'); s.box(.030, .036, .030, BLK, X + .045, 1.60, .46, b=.005)
+    with s.at(T(X + .115, 1.655, .46), R('Z', -152)): s.lathe([(.010, -.03), (.014, 0), (.050, .012), (.052, .020), (0, .021)], BLK, 20)
+    s.tube([(X + .045, 1.60, .46), (X + .080, 1.635, .46), (X + .112, 1.662, .46)], .010, BLK, 8); s.tube(spline([(X + .048, 1.585, .46), (X + .060, 1.45, .43), (X + .055, 1.18, .38), (X + .050, .82, .4), (X + .052, .74, .45), (X + .040, .85, .475), (X + .020, .955, .47)], 5), .0055, BLK, 6); s.hw('Shower rail set with mixer and hose, black')
     s.lathe([(.030, -.004), (.038, -.003), (.038, 0)], BLK, 20, at=(0, H - t, .38)); s.lathe([(0, -.0035), (.030, -.0035)][::-1], 'emit_led', 20, at=(0, H - t, .38)); s.quad(-.04, .04, H - .013, H - .001, .47, BLK) if 0 else None; s.hw('Recessed ceiling light 12 V, splash proof')
     s.step('Bolt the tray frame {Tray frame, front and back} {Tray frame, crosswise} to the van floor over the waste and bed the tray on it.'); s.step('Laminate the walls, then screw the back walls {Lower back wall} {Upper back wall} between the side walls {Side wall}.'); s.step('Add the ceiling {Ceiling} and the door frame {Door frame}, and seal every inner corner.'); s.step('Run the tambour into its tracks before the frame is closed.'); s.step('Fit toilet, basin, shower and light, then lay the grate of slats {Grate slat} {Short grate slat} on bearers {Grate bearer} {Short grate bearer} round the toilet.'); return s
 @model

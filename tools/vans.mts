@@ -5,9 +5,9 @@ import { body, ROWS, SHAPE, type Body } from '../src/van.ts';
 import { BUILDS, LOOKS, type Build } from './builds.mts';
 
 type V3 = [number, number, number]; interface It { m: string; p: V3; r?: number; s?: V3; on?: string }
-const r3 = (v: number) => Math.round(v * 1000) / 1000, WIDE: Record<string, number> = { galley_90: 0.9, galley_120: 1.2, galley_160: 1.6, base_60: 0.6, fridge_55: 0.55, tall_fridge_60: 0.6, pantry_45: 0.46, wardrobe_60: 0.6, bath_80: 0.8, desk_110: 1.1, bench_work_150: 1.5, bunks_70: 1.8, bed_side_70: 1.9, bench_side_180: 1.8, electric_80: 0.8, dog_bed_80: 0.8, toilet_box: 0.46, bench_belt: 0.6 };
-/** Ways on foot: at least this wide everywhere (crates/core/src/check.rs measures it), and how deep a kitchen, a bench with belts and a front seat reach into the room. */
-const AISLE = 0.45, KITCHEN = 0.52 + 0.035, BENCH = 0.90 + 0.055, SEAT = 0.50;
+const r3 = (v: number) => Math.round(v * 1000) / 1000, WIDE: Record<string, number> = { galley_90: 0.9, galley_120: 1.2, galley_160: 1.6, base_60: 0.6, fridge_55: 0.55, tall_fridge_60: 0.6, pantry_45: 0.46, wardrobe_60: 0.6, bath_80: 0.8, desk_110: 1.1, bench_work_150: 1.5, bunks_60: 1.8, bed_side_64: 1.9, bench_side_180: 1.8, electric_80: 0.8, dog_bed_80: 0.8, toilet_box: 0.46, seat_belt: 0.6 };
+/** How far the front seats stand from the middle. The ways on foot are measured in crates/core/src/check.rs. */
+const SEAT = 0.50;
 const PLATFORM = 0.435, TALL = /tall|pantry|wardrobe|bath/;
 
 function design(id: string, q: Build) {
@@ -24,7 +24,7 @@ function design(id: string, q: Build) {
   if (q.rear === 'sofa') { put('v_sofa_bed_120', [X0 + 0.62, 0, 0], q.sofaTurn ?? 0, [1, 1, Math.min(1, (2 * b.wall(0.8) - 0.02) / 1.6)]); win(N, X0 + 0.3, X0 + 1.1); win(S, X0 + 0.3, X0 + 1.1); above(N, X0 + 0.04, X0 + 1.25, true); above(S, X0 + 0.04, X0 + 1.25); n = s = X0 + 1.27; }
   if (q.rear === 'sides') { for (const k of [N, S]) { put('v_bench_side_180', [X0 + 0.95, 0, k * (w - 0.31)], k > 0 ? 180 : 0); win(k, X0 + 0.45, X0 + 1.5); above(k, X0 + 0.04, X0 + 1.84, k < 0); } put('v_table_post', [X0 + 0.95, 0, 0], 0, [1, 1, 0.9]); n = s = X0 + 1.88; }
   if (q.rear === 'twin') { for (const k of [N, S]) { put('v_bed_side_64', [X0 + 0.98, 0, k * (w - 0.008)], k > 0 ? 180 : 0, [k > 0 ? -1 : 1, 1, 1].map(Math.abs) as V3); win(k, X0 + 0.45, X0 + 1.5); above(k, X0 + 0.04, X0 + 1.9, k > 0); } n = s = X0 + 1.95; }
-  if (q.rear === 'solo') { put(b.row.gen === 1 ? 'v_bed_side_64' : 'v_bed_side_70', [X0 + 0.98, 0, -(w - (b.row.gen === 1 ? 0.008 : 0.004))]); win(N, X0 + 0.5, X0 + 1.45); above(N, X0 + 0.04, X0 + 1.9); n = X0 + 1.95; s = X0 + 0.02; }
+  if (q.rear === 'solo') { put('v_bed_side_64', [X0 + 0.98, 0, -(w - 0.008)]); win(N, X0 + 0.5, X0 + 1.45); above(N, X0 + 0.04, X0 + 1.9); n = X0 + 1.95; s = X0 + 0.02; }
   if (q.rear === 'plain') { /* the least one can build: couch, folding desk, canvas on rails, a power station. The couch stands ahead of the wheel arches' middle so that its trestles reach the floor. */
     const hang = (m: string, x: number, y: number, h: number, s: number) => put(m, [x, y, s * (b.wall(y + h) - 0.006)], s > 0 ? 180 : 0), sx = (d0 + d1) / 2; hang('v_hang_shelf_35', X0 + 0.19, H - 0.03 - 1.2, 1.2, N); hang('v_hang_bins_90', X0 + 0.455, q.platform ? 1.10 : 1.03, 0.78, S);
     /* the shower at the door: a basin let into the floor, head, taps and curtain track on the ceiling, tank, pump and heater on one board */ basin = [sx - 0.4, 0.02, sx + 0.4, 0.82].map(r3); put('v_basin_80', [sx, 0, 0.42]); put('v_shower_rain', [sx, 0, Math.min(0.38, b.wall(H - 0.01) - 0.36)]);
@@ -35,12 +35,11 @@ function design(id: string, q: Build) {
     const fx = -b.length / 2 + 0.62, y = roof - 0.03, x0 = fx + 0.31, l = 2 * 1.144; put('v_fan', [fx, 0, 0]); out('v_fan_out', [fx, roof - 0.012, 0]); out('v_rack_300', [x0 + l / 2 + 0.02, y, 0], 0, [(l + 0.06) / 3, 1, 1]); for (const i of [0, 1]) out('v_solar_430', [x0 + 0.02 + 0.567 + i * 1.144, y + 0.136, 0], 90); }
   // 2. the two sides, from the back forwards
   const row = (k: number, list: (string | number)[], from: number, other = -9) => { let x = from; const lim = k < 0 ? X1 : q.pass ? d1 : d0; for (const e of list) { if (typeof e === 'number') { x += e; continue; }
-    if (e === 'bench_belt') { /* as far back as the kitchen across from it leaves the way free, and far enough from the front seats to get between them */ const inner = BENCH - w, past = (z: number) => Math.sqrt(Math.max(0, AISLE ** 2 - (z - inner) ** 2)); x = Math.max(x, other + past(w - KITCHEN)); const most = b.x(1.98) - 0.30 - past(SEAT - 0.27); if (x + 0.58 > most + 0.012) throw new Error(`${id}: the bench leaves no way: ends at ${r3(x + 0.58)}, the most is ${r3(most)}`); }
-    if (e === 'table_lagun') { /* between the bench and the driver's seat, in the width that is left */ const free = Math.min(X1, b.x(2.04) - 0.30) - x + 0.02, m = free >= 0.62 ? 'v_table_lagun' : 'v_table_lagun_38', l = free >= 0.62 ? 0.62 : 0.38; if (free < 0.37) throw new Error(`${id}: ${r3(free)} m is too little for a table`); put(m, [x - 0.02 + l / 2, 0, k * (w - 0.03)], k > 0 ? 180 : 0); x += l; continue; }
-    const m = e, l = WIDE[m]; if (!l) throw new Error(`${id}: what is ${m}?`); const c = x + l / 2, cook = m.startsWith('galley'); if (x + l > lim + (cook || m === 'base_60' ? 0.62 : 0.03) * (k > 0 ? 1 : 0) + (k < 0 ? 0.03 : 0)) throw new Error(`${id}: no room for ${m} on the ${k < 0 ? 'driver\'s' : 'door'} side: ends at ${r3(x + l)}, limit ${r3(lim)}`);
-    if (m === 'bench_belt') { put('v_bench_belt', [x + 0.29, 0, k * (w - 0.055 - 0.45)], 90); seats += 2; win(k, x + 0.1, x + 1.25); above(k, x, Math.min(x + 1.36, X1 - 0.02)); }
-    else if (m === 'bunks_70') { put('v_bunks_70', [c, 0, k * (w - 0.045)], k > 0 ? 180 : 0, [1, Math.min(1.08, (top - 0.02) / 1.75), 1]); win(k, x + 0.4, x + 1.0, [Math.min(1.1, wy[1] - 0.3), wy[1]]); }
-    else if (m === 'bed_side_70') { against(m, k, c, 0.004); win(k, x + 0.4, x + 1.4); above(k, x + 0.02, x + 1.9); }
+    if (e === 'table_lagun') { /* between the seat and the driver's seat, in the width that is left */ const free = Math.min(X1, b.x(2.04) - 0.30) - x + 0.02, m = free >= 0.62 ? 'v_table_lagun' : 'v_table_lagun_38', l = free >= 0.62 ? 0.62 : 0.38; if (free < 0.37) throw new Error(`${id}: ${r3(free)} m is too little for a table`); put(m, [x - 0.02 + l / 2, 0, k * (w - 0.03)], k > 0 ? 180 : 0); x += l; continue; }
+    const m = e, l = WIDE[m]; if (!l) throw new Error(`${id}: what is ${m}?`); const c = x + l / 2, cook = m.startsWith('galley'); if (x + l > lim + (cook || m === 'base_60' ? 0.62 : m === 'seat_belt' ? 0.45 : 0.03) * (k > 0 ? 1 : 0) + (k < 0 ? 0.03 : 0)) throw new Error(`${id}: no room for ${m} on the ${k < 0 ? 'driver\'s' : 'door'} side: ends at ${r3(x + l)}, limit ${r3(lim)}`);
+    if (m === 'seat_belt') { /* one person wide: two side by side leave no way past the kitchen */ put('v_seat_belt', [x + 0.29, 0, k * (w - 0.055 - 0.24)], 90); seats += 1; if (k < 0) { win(k, x + 0.1, x + 1.25); above(k, x, Math.min(x + 1.36, X1 - 0.02)); } }
+    else if (m === 'bunks_60') { put('v_bunks_60', [c, 0, k * (w - 0.045)], k > 0 ? 180 : 0, [1, Math.min(1.08, (top - 0.02) / 1.75), 1]); win(k, x + 0.4, x + 1.0, [Math.min(1.1, wy[1] - 0.3), wy[1]]); }
+    else if (m === 'bed_side_64') { against(m, k, c, 0.008); win(k, x + 0.4, x + 1.4); above(k, x + 0.02, x + 1.9); }
     else if (TALL.test(m)) against(m, k, c, 0.047, m === 'bath_80' ? Math.min(1.08, (top - 0.005) / 1.9) : tall);
     else if (m === 'dog_bed_80') put('v_dog_bed_80', [c, 0, k * (w - 0.31)], k > 0 ? 180 : 0);
     else { against(m, k, c, 0.035); if (cook || m === 'desk_110' || m === 'bench_work_150') { if (!(k > 0 && x + l > d0 - 0.2)) win(k, c - Math.min(l, 1.1) / 2 + 0.05, c + Math.min(l, 1.1) / 2 - 0.05, [Math.max(wy[0], Math.min(1.08, wy[1] - 0.36)), wy[1]]); above(k, x, k > 0 ? Math.min(x + l, d0 - 0.02) : x + l, m === 'desk_110'); }

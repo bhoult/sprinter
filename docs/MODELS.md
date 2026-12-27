@@ -4,9 +4,9 @@ What lies in `public/assets/models`: width x depth x height in metres, y up, fro
 
 **awning**: v_awning_300 (3.00 x 2.30 x 2.45), v_awning_case_300 (3.00 x 0.13 x 0.14)
 
-**bathroom**: v_basin_80 (0.80 x 0.80 x 0.03), v_bath_80 (0.80 x 0.66 x 1.90), v_shower_rain (0.77 x 0.71 x 1.90), v_toilet_box (0.46 x 0.44 x 0.89)
+**bathroom**: v_basin_80 (0.80 x 0.80 x 0.03), v_bath_80 (0.80 x 0.60 x 1.90), v_shower_rain (0.77 x 0.71 x 1.90), v_toilet_box (0.46 x 0.44 x 0.89)
 
-**bed**: v_bed_cross_135 (1.35 x 1.70 x 1.25), v_bed_cross_135_low (1.36 x 1.70 x 0.96), v_bed_side_70 (1.90 x 0.70 x 0.92), v_bunks_70 (1.80 x 0.70 x 1.75), v_bed_side_64 (1.90 x 0.64 x 0.93)
+**bed**: v_bed_cross_135 (1.35 x 1.70 x 1.25), v_bed_cross_135_low (1.36 x 1.70 x 0.96), v_bunks_60 (1.80 x 0.60 x 1.75), v_bed_side_64 (1.90 x 0.64 x 0.93)
 
 **carrier**: v_carrier_bike (1.75 x 0.50 x 1.05), v_carrier_box (0.80 x 0.35 x 0.62), v_ladder_rear (0.37 x 0.10 x 1.75)
 
@@ -28,7 +28,7 @@ What lies in `public/assets/models`: width x depth x height in metres, y up, fro
 
 **roof**: v_ac_roof (0.98 x 0.66 x 0.23), v_deck_120 (1.20 x 1.30 x 0.03), v_dish_flat (0.59 x 0.38 x 0.04), v_fan (0.42 x 0.42 x 0.03), v_fan_out (0.60 x 0.48 x 0.20), v_rack_300 (3.00 x 1.36 x 0.16), v_rack_400 (4.00 x 1.36 x 0.16), v_solar_175 (1.48 x 0.67 x 0.04), v_solar_430 (1.72 x 1.13 x 0.03)
 
-**seating**: v_beanbag (0.88 x 0.87 x 0.73), v_bench_belt (0.90 x 0.58 x 1.18), v_bench_side_180 (1.80 x 0.55 x 0.83), v_couch_bed_190 (1.90 x 0.72 x 0.86), v_platform_187 (1.72 x 1.08 x 0.90), v_seat_cab (0.54 x 0.60 x 1.19), v_sofa_bed_120 (1.20 x 1.60 x 0.77)
+**seating**: v_beanbag (0.88 x 0.87 x 0.73), v_bench_side_180 (1.80 x 0.55 x 0.83), v_couch_bed_190 (1.90 x 0.72 x 0.86), v_platform_187 (1.72 x 1.08 x 0.90), v_seat_belt (0.48 x 0.58 x 1.18), v_seat_cab (0.54 x 0.60 x 1.19), v_sofa_bed_120 (1.20 x 1.60 x 0.77)
 
 **sport**: v_skis (1.81 x 0.31 x 0.30), v_surfboards (2.10 x 0.55 x 0.30)
 
