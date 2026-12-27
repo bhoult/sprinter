@@ -17,6 +17,6 @@
 
 **Directions.** The nose points to +x, the sliding door to +z, the middle of the van stands over 0. Height 0 of an item is the finished floor.
 
-**Checks.** `target/release/bake --check [ids]` finds what stands in walls, wheel arches or doors, what hangs too low, and aisles too narrow. `--tour-check` looks for things too near the camera. `node tools/vans.mts` writes the files, `tools/vans.sh [ids]` makes the skins of the vans in Blender with the windows cut in, `tools/prep.sh` calculates the light, `tools/thumbs.sh [ids]` takes the pictures.
+**Checks.** `target/release/bake --check [ids]` finds what stands in walls, wheel arches or doors, what hangs too low, and ways too narrow: from the sliding door to every bed, seat, bath and kitchen and into the cab at least 0.43 m (17 in) must stay free. `--foot-check` walks there with the program's own walker. `--tour-check` looks for things too near the camera. `node tools/vans.mts` writes the files, `tools/vans.sh [ids]` makes the skins of the vans in Blender with the windows cut in, `tools/prep.sh` calculates the light, `tools/thumbs.sh [ids]` takes the pictures.
 
 **New furniture** needs a model (`docs/VAN-KIT.md`) and its parts in `vans/cuts.json`: outlines in millimetres, material, holes, fittings and the order of work. The plans, the weights and the estimate take it from there.

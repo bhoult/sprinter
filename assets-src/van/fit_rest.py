@@ -2,10 +2,13 @@
 from fit_kit import *
 def steel_post(s, pts, r, mat=BLK, seg=12): s.tube(pts, r, mat, seg)
 @model
-def v_table_lagun():
-    W, D, H = .78, .48, .72; s = Fit('v_table_lagun', 'table', ['table', 'swing arm', 'dining', 'desk'], (W, H, D), box=False, tints=dict(b='#e9e6de'), proxy=300, top=H, over={'-y': 'mount on the cabinet side, nothing on the floor'}); t = .018
+def v_table_lagun(): return lagun('v_table_lagun', .62, .50)
+@model
+def v_table_lagun_38(): return lagun('v_table_lagun_38', .38, .54)
+def lagun(name, W, D):
+    H = .72; s = Fit(name, 'table', ['table', 'swing arm', 'dining', 'desk'], (W, H, D), box=False, tints=dict(b='#e9e6de'), proxy=300, top=H, over={'-y': 'mount on the cabinet side, nothing on the floor'}); t = .018
     s.hinge('hinge_top', 0, H, .006); s.ply('Table top', 'y', rpoly(box4(-W / 2, .006, W / 2, D), .07, 7), H - t, t, 'ply18', TOP, grain='x', edges=['all round'], b=.0016); s.endhinge(); s.step('Saw the top {Table top} with 70 mm corners and round its edges.')
-    x = -.20; z = .036; s.box(.10, .13, .008, BLK, x, .30, .004, b=.002)
+    x = -.255 * W; z = .036; s.box(.10, .13, .008, BLK, x, .30, .004, b=.002)
     for a in (-.036, .036):
         for b in (-.05, .05): s.screw(x + a, .30 + b, .008, .0065, .004, STEEL)
     s.box(.040, .10, .034, BLK, x, .30, .022, b=.006); s.cyl(.0165, .42, BLK, x, .235, z, 16, b=.003); s.cyl(.020, .05, BLK, x, .335, z, 16, b=.003); s.box(.030, .018, .05, BLK, x + .034, .362, z, b=.005); s.cyl(.013, .03, STEEL, x + .052, .347, z + .004, 12)   # post, clamp and its lever
@@ -34,10 +37,10 @@ def v_bath_80():
     n = 10; z0, z1 = .135, zf - .035   # wooden grate lying in the tray
     for k in range(n): x = -.315 + k * .63 / (n - 1); s.slats('Grate slat' if x > .02 else 'Short grate slat', [x], z0 if x > .02 else .450, z1, .088, w=.045, t=.018)
     for z, x in ((.47, -.335), (.56, -.335), (.18, .02)): s.ply('Grate bearer' if x < 0 else 'Short grate bearer', 'y', box4(x, z, .335, z + .04), .070, .018, 'ply18', grain='x')
-    # tambour, half open: slats on canvas in a groove behind the frame
-    m = 12; p = .0262
+    # tambour, shut: slats on canvas in a groove behind the frame; the program pushes it together at the right (src/house/moves.ts)
+    m = 23; p = .0262; s.hinge('hinge_tambour', dw / 2 + .012, 0, 0)
     for k in range(m): s.box(p - .0022, d1 - d0 + .03, .009, PLY, dw / 2 + .012 - p * (k + .5), (d0 + d1) / 2, zf - .008, b=.003, grain='y')
-    s.box(.030, d1 - d0 + .03, .016, BLK, dw / 2 + .012 - p * m - .015, (d0 + d1) / 2, zf - .010, b=.004)
+    bar = dw / 2 + .012 - p * m - .008; s.hinge('hinge_bar', bar, 0, 0); s.box(.030, d1 - d0 + .03, .016, BLK, bar, (d0 + d1) / 2, zf - .010, b=.004); s.box(.016, .34, .014, BLK, bar + .002, 1.02, D - .0085, b=.004); s.endhinge()
     for y in (d0 - .012, d1 + .006): s.box(2 * i - .02, .014, .022, BLK, 0, y, zf - .013, b=.002)
     s.hw('Tambour door 640 x 1715 mm, birch slats on canvas, with handle bar'); s.hw('Tambour track, curved, 1.2 m', 2)
     # toilet: small cassette toilet at the back on the left

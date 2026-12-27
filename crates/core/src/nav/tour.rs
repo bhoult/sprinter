@@ -393,7 +393,7 @@ impl Nav {
 
     // ---- trips from anywhere
     /// The place on the floor that belongs to an eye position, if someone could stand there.
-    fn standing(&self, p: Vec3) -> Option<u32> { let i = self.m.find(p - Vec3::Y * eye_h(), 0.45, 0.15)?; let q = self.m.at(i) + Vec3::Y * eye_h(); ((q.y - p.y).abs() < 0.8 && self.s.open_way(p, q, 0.05)).then_some(i) }
+    fn standing(&self, p: Vec3) -> Option<u32> { let i = self.m.find(p - Vec3::Y * eye_h(), 0.45, 0.15)?; let q = self.m.at(i) + Vec3::Y * eye_h(); ((q.y - p.y).abs() < 0.8 && self.s.passes(p, q, 0.05)).then_some(i) }
     /// From one pose to another through doors and round the house. `hurry` scales the speed.
     pub fn route(&self, a: Pose, b: Pose, hurry: f32) -> Move {
         let (ia, ib) = (indoors(&self.h, a.p, 0.0), indoors(&self.h, b.p, 0.0)); let (na, nb) = (self.standing(a.p), self.standing(b.p)); let mut v = vec![Pt::air(a.p, 0.0)]; let floor = |v: &mut Vec<Pt>, w: Vec<Vec3>| for p in w { v.push(Pt::floor(p)); };

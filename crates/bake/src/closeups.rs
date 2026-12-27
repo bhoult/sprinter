@@ -88,6 +88,13 @@ pub fn run() {
     if bad || !all.is_empty() { std::process::exit(1); }
 }
 
+/// Which vans have a place that nobody can walk to.
+pub fn on_foot() {
+    let mut ids: Vec<String> = std::env::args().skip(1).filter(|a| !a.starts_with("--")).collect(); if ids.is_empty() { ids = fs::read_dir("designs").unwrap().filter_map(|e| e.ok()?.file_name().into_string().ok()?.strip_suffix(".json").map(String::from)).filter(|n| n != "index").collect(); ids.sort(); }
+    let mut bad = false; for id in ids { match fs::read_to_string(format!("designs/{id}.json")).map_err(|e| e.to_string()).and_then(|t| load(&t)) { Ok((n, _)) => { let v = container_core::nav::foot::on_foot(&n); println!("{id}: {}", if v.is_empty() { "one gets everywhere".into() } else { bad = true; v.join("; ") }); } Err(e) => { println!("{id}: {e}"); bad = true; } } }
+    if bad { std::process::exit(1); }
+}
+
 /// Made-up camera moves in a real home, so that the planner may change without these tests.
 #[cfg(test)]
 mod tests {

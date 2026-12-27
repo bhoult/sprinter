@@ -14,6 +14,8 @@ thread_local! { static LOW: std::cell::Cell<f32> = const { std::cell::Cell::new(
 pub fn eye_h() -> f32 { LOW.get() }
 pub fn stoop(h: &House) { LOW.set(h.design.containers.iter().filter_map(|c| c.van).filter(|v| !v.cab).map(|v| v.head - 0.30).fold(EYE, f32::min)); }
 pub const BODY: f32 = 0.22; // half the width of a person, a little slim so that doors feel wide
+pub const SLENDER: f32 = 0.16; // the same of a person who turns sideways where it is narrow, as one does in a van
+pub const STOOP: f32 = 1.12; // the lowest roof one still walks under, bent
 pub const STEP: f32 = 0.26; // the highest step taken without jumping (stairs are at most 0.21)
 
 /// Something round standing outside: a trunk, a boulder.
@@ -29,7 +31,9 @@ pub fn treads(models: &str) -> Treads {
 }
 
 /// The checker's list (check.rs): never in the way for good.
-fn light(m: &str) -> bool { ["dining_chair", "bar_stool", "office_chair", "kid_chair", "pouf", "toy", "boots", "pet_bed", "bath_stool"].iter().any(|p| m.starts_with(p)) }
+/// Cloth that gives way.
+fn cloth(m: &str) -> bool { ["v_curtain", "v_shower", "throw_", "plant_small"].iter().any(|p| m.starts_with(p)) }
+fn light(m: &str) -> bool { ["dining_chair", "bar_stool", "office_chair", "kid_chair", "pouf", "toy", "boots", "pet_bed", "bath_stool", "v_beanbag", "v_dog_bed"].iter().any(|p| m.starts_with(p)) }
 
 /// A hinged door leaf, seen from above: hinge, free edge when shut, how far it turns.
 #[derive(Clone, Copy, Debug)]
@@ -100,7 +104,7 @@ pub fn collect(h: &House, proxies: &HashMap<String, Proxy>, treads: &Treads) -> 
     for o in &h.b.occ { if o.chart >= -1 { add(o.p, SOLID, -1, true); } }
     for (i, it) in h.items.iter().enumerate() {
         if it.m.starts_with("downlight") { continue; } // flush with a ceiling, which is solid itself
-        let m = Mat4::from_cols_array(&it.mat); let steps = treads.get(&it.m); let k = if light(&it.m) { LIGHT } else if it.collide || steps.is_some() || it.m.starts_with("iso_doors") { SOLID } else { SOFT };
+        let m = Mat4::from_cols_array(&it.mat); let steps = treads.get(&it.m); let k = if light(&it.m) { LIGHT } else if it.collide && !cloth(&it.m) || steps.is_some() || it.m.starts_with("iso_doors") { SOLID } else { SOFT };
         for t in steps.into_iter().flatten() { let v: Vec<Vec3> = t[1..].chunks_exact(2).map(|q| m.transform_point3(Vec3::new(q[0], t[0], q[1]))).collect(); for j in 1..v.len() - 1 { add([v[0], v[j], v[j + 1]], SOLID, i as i32, false); } }
         let Some(px) = proxies.get(&it.m) else { continue }; let v: Vec<Vec3> = px.v.iter().map(|&p| m.transform_point3(p)).collect();
         for t in &px.t {
@@ -139,6 +143,8 @@ impl Solid {
     pub fn free(&self, p: Vec3, r: f32) -> bool { self.near(p, r, true).is_none() }
     /// Can a ball of radius r go straight from a to b?
     pub fn open_way(&self, a: Vec3, b: Vec3, r: f32) -> bool { let n = (a.distance(b) / (r * 0.7)).ceil().max(1.0); (0..=n as i32).all(|i| self.free(a.lerp(b, i as f32 / n), r)) }
+    /// The same for a body that cloth and leaves do not stop.
+    pub fn passes(&self, a: Vec3, b: Vec3, r: f32) -> bool { let n = (a.distance(b) / (r * 0.7)).ceil().max(1.0); (0..=n as i32).all(|i| self.near(a.lerp(b, i as f32 / n), r, false).is_none()) }
     /// Highest solid surface at (x, z) with a height in lo..hi.
     pub fn floor(&self, x: f32, z: f32, lo: f32, hi: f32) -> Option<f32> {
         let p = Vec3::new(x, hi, z); let top = self.lo + Vec3::new(self.n[0] as f32, 0.0, self.n[2] as f32) * G; if x < self.lo.x || z < self.lo.z || x > top.x || z > top.z || hi < self.lo.y { return None; }
@@ -151,17 +157,24 @@ impl Solid {
         Seen { t: tmax, owner: -1, glass, sky: true }
     }
     /// Move a standing person: slide along what is in the way. Returns the height of the floor under them, looking down as far as `drop`.
-    pub fn walk(&self, feet: &mut Vec3, dx: f32, dz: f32, ground: f32, drop: f32) -> f32 {
-        let n = (dx.hypot(dz) / 0.04).ceil().clamp(1.0, 60.0) as i32; for _ in 0..n { feet.x += dx / n as f32; feet.z += dz / n as f32; self.shove(feet, BODY); let f = self.under(*feet, ground, 0.0); if f > feet.y { feet.y = f; } }
-        self.under(*feet, ground, drop)
+    /// In a van (`slim`) one turns sideways between the furniture and ducks under a door frame; also returns the height one can hold the head at.
+    pub fn walk(&self, feet: &mut Vec3, dx: f32, dz: f32, ground: f32, drop: f32, slim: bool) -> (f32, f32) {
+        let r = if slim { SLENDER } else { BODY }; let n = (dx.hypot(dz) / 0.04).ceil().clamp(1.0, 60.0) as i32; let mut tall = 9.0;
+        for _ in 0..n { feet.x += dx / n as f32; feet.z += dz / n as f32; if slim { tall = self.tall(*feet); } self.shove(feet, r, tall); let f = self.under(*feet, ground, 0.0); if f > feet.y { feet.y = f; } }
+        (self.under(*feet, ground, drop), tall)
+    }
+    /// How high it is over a standing person and round their shoulders, from the floor. What one would walk into with the body does not count: that is no roof.
+    pub fn tall(&self, feet: Vec3) -> f32 {
+        let up = |p: Vec3| { let o = p + Vec3::Y * (STEP + 0.03); let t = self.look(o, Vec3::Y, 2.2).t + STEP + 0.03; if t < STOOP { 9.0 } else { t } };
+        (0..16).map(|i| { let a = i as f32 * std::f32::consts::FRAC_PI_4; up(feet + Vec3::new(a.cos(), 0.0, a.sin()) * if i < 8 { SLENDER + 0.08 } else { SLENDER * 0.8 }) }).fold(up(feet), f32::min)
     }
     /// Floor under a person: the highest surface that a step can reach, felt at five points under the feet.
     pub fn under(&self, feet: Vec3, ground: f32, drop: f32) -> f32 {
         let mut y = ground.min(feet.y + STEP); for (x, z) in [(0.0, 0.0), (0.1, 0.0), (-0.1, 0.0), (0.0, 0.1), (0.0, -0.1)] { if let Some(f) = self.floor(feet.x + x, feet.z + z, feet.y - drop - 0.02, feet.y + STEP) { y = y.max(f); } } y
     }
     /// Push a person out of whatever they overlap, sideways only.
-    pub fn shove(&self, feet: &mut Vec3, r: f32) {
-        for _ in 0..5 { let mut done = true; for h in [STEP + 0.02 + r * 0.8, 0.68, 0.92, 1.16, 1.40, 1.60] { let c = *feet + Vec3::Y * h; if let Some((_, q)) = self.near(c, r, false) { let (dy, flat) = (c.y - q.y, Vec3::new(c.x - q.x, 0.0, c.z - q.z)); let l = flat.length(); let need = (r * r - dy * dy).max(0.0).sqrt() - l; if l > 1e-4 && need > 1e-4 { *feet += flat / l * (need + 1e-4); done = false; } } } if done { break; } }
+    pub fn shove(&self, feet: &mut Vec3, r: f32, tall: f32) {
+        for _ in 0..5 { let mut done = true; for h in [STEP + 0.02 + r * 0.8, 0.68, 0.92, 1.16, 1.40, 1.60] { if h > 1.0 && h + r + 0.03 > tall { continue; } let c = *feet + Vec3::Y * h; if let Some((_, q)) = self.near(c, r, false) { let (dy, flat) = (c.y - q.y, Vec3::new(c.x - q.x, 0.0, c.z - q.z)); let l = flat.length(); let need = (r * r - dy * dy).max(0.0).sqrt() - l; if l > 1e-4 && need > 1e-4 { *feet += flat / l * (need + 1e-4); done = false; } } } if done { break; } }
     }
     /// Push a ball out of whatever it overlaps.
     pub fn push(&self, p: &mut Vec3, r: f32) { for _ in 0..5 { match self.near(*p, r, false) { Some((d, q)) if d > 1e-4 => *p += (*p - q) / d * (r - d + 1e-4), _ => break } } }

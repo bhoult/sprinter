@@ -31,7 +31,8 @@ It needs a browser with WebGL 2 and a graphics card. Chrome is what it was teste
 - **Season, weather, hour**: summer or winter; clear, cloudy, or rain (snow in winter); morning, midday, evening, dusk or night. A slider makes sky and sun darker or brighter than the hour gives.
 - **People for scale**: two people of 5 ft 4 in and 6 ft 1 in and a black Labrador of 110 lb, outside or inside the van. They have these sizes exactly and are never made to fit: who cannot stand up straight inside sits down. "About this van" and sheet A4 of the plans say how much room is left above their heads and in bed.
 - **Christmas lights**: warm white or colours, in three levels.
-- **Open, fold and turn**: click a door, bed, sofa, table, desk or front seat and it opens, folds or turns. The list behind the chair button (`B`) has all of them, the shower's curtain and water too.
+- **Walk everywhere**: in at the sliding door, along the van and between the front seats, in every camper; under a low roof one stoops. The narrowest way in any of them is 17 in.
+- **Open, fold and turn**: click a door, bed, sofa, table, desk or front seat and it opens, folds or turns; a label at the pointer says what a click will do, and `R` uses what is straight ahead. The list behind the chair button (`B`) has all of them, the shower's curtain and water too.
 - **Sit down**: look round from the driver's or passenger's seat, the sofa, the bed, a bench, the bean bag or the hammock.
 - **Colours and materials**: repaint the van; choose wheels for the road, plain steel ones, or 4x4 wheels with all-terrain or mud tires; change the walls (paint, shiplap, wood, cloth), floor, ceiling, fronts and cushions while you walk through it. Your choice is remembered for each van and travels in the link.
 - **Photo or wireframe**: `V` switches. The wireframe shows structure, windows, furniture, lamps and plants in their own colours.
@@ -46,6 +47,7 @@ It needs a browser with WebGL 2 and a graphics card. Chrome is what it was teste
 | Double-click | Walk to that spot; in orbit: the whole van again |
 | Shift | Move faster |
 | G | Hold to pass through walls |
+| R | Open, fold or turn what is straight ahead |
 | 1 2 3 4 | Tour, walk, orbit, fly (3 again: the whole van) |
 | V | Photo or wireframe |
 | M | Floor plan |
@@ -82,7 +84,7 @@ This is a hobby project. It has nothing to do with Mercedes-Benz, Dodge or Freig
 | Gallery, controls, estimate | `src/ui` |
 | Models of the vans, the furniture and the rest (Blender, Python) | `assets-src`, `tools`, `docs/VAN-KIT.md` |
 
-After changing a camper, `npm start` calculates its light again, about a minute for each. `target/release/bake --check` tells whether a plan holds together, `target/release/bake --tour-check` whether the camera bumps into anything, `tools/run.sh build 6G cargo test --release` runs the tests.
+After changing a camper, `npm start` calculates its light again, about a minute for each. `target/release/bake --check` tells whether a plan holds together, `target/release/bake --foot-check` whether one gets to everything on foot, `target/release/bake --tour-check` whether the camera bumps into anything, `tools/run.sh build 6G cargo test --release` runs the tests.
 
 `public/assets` (models, textures, light, gallery pictures) is not in git but in the release `assets-2` of this repository; `tools/get-assets.sh` fetches it. After changing a van, a model or a texture, store a new version (the script says how): making everything again takes hours and needs Blender 5.3.
 

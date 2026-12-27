@@ -43,10 +43,13 @@ def v_bed_cross_135_low():
     s.alu('Leg', (-.66, 0, 0), (-.66, yr - .015, 0)); frame_hw(s, 8); s.slats('Slat', [-e + .06 + i * 1.58 / 11 for i in range(12)], -.675, .675, .482, along='x')
     cross_bedding(s, .62); s.step('Bolt the frame of legs {Leg} and rails {Rail across the van} {Side rail} to the back of the drawer box and to the floor.'); s.step('Screw the slats {Slat} down, 70 mm apart, and lay the mattress halves {Mattress half} on.'); return s
 @model
-def v_bed_side_70():
-    W, D = 1.90, .70; s = Fit('v_bed_side_70', 'bed', ['bed', 'single', 'drawers', 'daybed'], (W, .62, D), tints=BT, proxy=500, top=.62, over={'+y': 'pillow and blanket'}); s.unit(W, D, .482, [(.633, [('drawer', None)]), (.634, [('drawer', None)]), (.633, [('drawer', None)])], topped=False)
+def v_bed_side_70(): return bed_side('v_bed_side_70', .70)
+@model
+def v_bed_side_64(): return bed_side('v_bed_side_64', .64)   # two of them leave a way between them, and one leaves more floor in the narrow body of 1995
+def bed_side(name, D):
+    W = 1.90; s = Fit(name, 'bed', ['bed', 'single', 'drawers', 'daybed'], (W, .62, D), tints=BT, proxy=500, top=.62, over={'+y': 'pillow and blanket'}); s.unit(W, D, .482, [(.633, [('drawer', None)]), (.634, [('drawer', None)]), (.633, [('drawer', None)])], topped=False)
     s.slats('Slat', [-W / 2 + .05 + i * (W - .10) / 13 for i in range(14)], .006, D, .482)
-    with s.at(T(0, 0, D / 2), R('Y', 90)): s.bed(D - .006, W - .006, .62, .12, mat='lib_linen@c', duvet='lib_knit@b', pillows=(0,), pw=.58, pd=.40, yf=-.10, flap=.22, side=.03, foot=.02, th=.022, tris=3600, seed=5, lean=40)
+    with s.at(T(0, 0, D / 2), R('Y', 90)): s.bed(D - .006, W - .006, .62, .12, mat='lib_linen@c', duvet='lib_knit@b', pillows=(0,), pw=D - .12, pd=.40, yf=-.10, flap=.22, side=.03, foot=.02, th=.022, tris=3600, seed=5, lean=40)
     s.step('Screw the slats {Slat} on, 70 mm apart, and lay the mattress {Mattress} on.'); return s
 def readlamp(s, x, y, z):
     """Small black reading light on an end panel facing +X."""
@@ -109,18 +112,18 @@ def v_bench_side_180():
 WEB = '#26282b'
 @model
 def v_bench_belt():
-    s = Fit('v_bench_belt', 'seating', ['bench', 'seat belts', 'travel', 'storage'], (.96, 1.18, .58), wall=False, box=False, tints=dict(a='#dfe3dc', b='#3b3f42', c='#6f7a74'), proxy=600, top=.47); B, F = -.29, .29
-    with s.at(T(0, 0, B + .06)): s.unit(.88, .52, .355, [(.88, [('door', None, 'top')])], topped=False)
+    s = Fit('v_bench_belt', 'seating', ['bench', 'seat belts', 'travel', 'storage'], (.90, 1.18, .58), wall=False, box=False, tints=dict(a='#dfe3dc', b='#3b3f42', c='#6f7a74'), proxy=600, top=.47); B, F = -.29, .29
+    with s.at(T(0, 0, B + .06)): s.unit(.82, .52, .355, [(.82, [('door', None, 'top')])], topped=False)
     for k in (-1, 1):   # welded steel frame
-        x = k * .462; s.tube(fillet([(x, .345, F - .03), (x, .345, B + .055), (x, 1.02, B + .018), (x * .80, 1.02, B + .018)], .05, 5), .0175, BLK, 8, prof=rpoly(box4(-1, -1, 1, 1), .25, 1)); s.box(.034, .345, .036, BLK, x, .1725, F - .06, b=.003); s.box(.034, .345, .036, BLK, x, .1725, B + .09, b=.003); s.box(.034, .008, .50, BLK, x, .004, 0, b=.002)
+        x = k * .432; s.tube(fillet([(x, .345, F - .03), (x, .345, B + .055), (x, 1.02, B + .018), (x * .80, 1.02, B + .018)], .05, 5), .0175, BLK, 8, prof=rpoly(box4(-1, -1, 1, 1), .25, 1)); s.box(.034, .345, .036, BLK, x, .1725, F - .06, b=.003); s.box(.034, .345, .036, BLK, x, .1725, B + .09, b=.003); s.box(.034, .008, .50, BLK, x, .004, 0, b=.002)
         for z in (-.17, .19): s.screw(x, .008, z, .009, .007, STEEL, 'y')
-    for y in (.60, 1.02): s.tube([(-.462, y, B + .055 - .037 * (y - .345) / .675), (.462, y, B + .055 - .037 * (y - .345) / .675)], .0155, BLK, 8, prof=rpoly(box4(-1, -1, 1, 1), .25, 1))
-    for i, x in enumerate((-.222, .222)):
-        with s.at(T(x, .365, .045)): s.cush('Seat cushion', .435, .485, .105, seed=i, n=(6, 6, 2), crown=(.003, .006, .012), corner=.05)
-        backcush(s, x, .474, B + .088, .435, .535, .085, 4, i + 3, crown=.018); s.box(.40, .50, .010, BLK, x, .74, B + .064, b=.004)
+    for y in (.60, 1.02): s.tube([(-.432, y, B + .055 - .037 * (y - .345) / .675), (.432, y, B + .055 - .037 * (y - .345) / .675)], .0155, BLK, 8, prof=rpoly(box4(-1, -1, 1, 1), .25, 1))
+    for i, x in enumerate((-.208, .208)):
+        with s.at(T(x, .365, .045)): s.cush('Seat cushion', .407, .485, .105, seed=i, n=(6, 6, 2), crown=(.003, .006, .012), corner=.05)
+        backcush(s, x, .474, B + .088, .407, .535, .085, 4, i + 3, crown=.018); s.box(.37, .50, .010, BLK, x, .74, B + .064, b=.004)
         for q in (-.055, .055): s.cyl(.006, .10, STEEL, x + q, .985, B + .062, 8)
         with s.at(T(x, 1.03, B + .092), R('X', 87), T(0, 0, -.072)): s.cush('Head rest', .27, .142, .075, r=.032, n=(4, 3, 2), crown=(.004, .004, .010), seed=i + 7, corner=.05)
-        k = -1 if x < 0 else 1; xo = k * .452; w = .023; q = [(-w, -.0011), (w, -.0011), (w, .0011), (-w, .0011)]; pr = [(a / .023, b / .023) for a, b in q]
+        k = -1 if x < 0 else 1; xo = k * .422; w = .023; q = [(-w, -.0011), (w, -.0011), (w, .0011), (-w, .0011)]; pr = [(a / .023, b / .023) for a, b in q]
         s.box(.060, .075, .055, WEB, xo - k * .012, 1.045, B + .050, b=.010)   # reel at the shoulder, webbing hanging down to the floor anchor, tongue on it
         s.tube(spline([(xo - k * .020, 1.03, B + .082), (xo - k * .010, .95, B + .150), (xo - k * .004, .78, B + .166), (xo, .60, B + .172), (xo, .47, B + .168), (xo + k * .002, .39, B + .11)], 4), .023, WEB, prof=pr, up=(0, 0, 1)); s.box(.052, .030, .008, STEEL, xo - k * .004, .705, B + .172, b=.003); s.box(.050, .036, .013, WEB, xo - k * .004, .735, B + .172, b=.004)
         with s.at(T(k * .030, .455, .02 + B + .15), R('X', 24), R('Z', -4 * k)): s.box(.030, .085, .020, WEB, 0, .03, 0, b=.005); s.box(.022, .020, .004, '#b3271e', 0, .056, .0105, b=.0015)

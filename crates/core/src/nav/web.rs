@@ -47,8 +47,8 @@ impl Walker {
     #[wasm_bindgen(constructor)]
     pub fn new(tris: &[f32], kinds: &[u8]) -> Walker { let t: Vec<[Vec3; 3]> = tris.chunks_exact(9).map(|c| [Vec3::new(c[0], c[1], c[2]), Vec3::new(c[3], c[4], c[5]), Vec3::new(c[6], c[7], c[8])]).collect(); let n = t.len(); Walker { s: Solid::new(t, kinds.to_vec(), vec![-1; n]) } }
     pub fn things(&mut self, v: &[f32]) { self.s.posts = posts(v); }
-    /// Move a person standing at (x, y, z) sideways by (dx, dz), sliding along walls and up steps. Returns [x, y, z, floor under them], looking down as far as `drop`.
-    pub fn walk(&self, x: f32, y: f32, z: f32, dx: f32, dz: f32, ground: f32, drop: f32) -> Vec<f32> { let mut p = Vec3::new(x, y, z); let f = self.s.walk(&mut p, dx, dz, ground, drop); vec![p.x, p.y, p.z, f] }
+    /// Move a person standing at (x, y, z) sideways by (dx, dz), sliding along walls and up steps. Returns [x, y, z, floor under them, height of the roof over them if `slim`], looking down as far as `drop`.
+    pub fn walk(&self, x: f32, y: f32, z: f32, dx: f32, dz: f32, ground: f32, drop: f32, slim: bool) -> Vec<f32> { let mut p = Vec3::new(x, y, z); let (f, tall) = self.s.walk(&mut p, dx, dz, ground, drop, slim); vec![p.x, p.y, p.z, f, tall] }
     /// Push a ball out of whatever it overlaps.
     pub fn push(&self, x: f32, y: f32, z: f32, r: f32) -> Vec<f32> { let mut p = Vec3::new(x, y, z); self.s.push(&mut p, r); p.to_array().to_vec() }
     /// Distance to the nearest surface, at most r.

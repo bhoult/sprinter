@@ -25,14 +25,16 @@ A van moves: worktops have a low rim, shelves a rail, drawers and doors push-but
 | v_bed_cross_135 | 1.35 (x, along the van) x 1.70 (z, wall to wall) x .98 | rear bed over a garage: aluminium frame, plywood slats, 12 cm mattress with its top at .98, duvet, two pillows at the -Z end, a plywood front at the +X end with two cubbies, open towards -X so that the garage under it (.78 high) is seen from the rear doors |
 | v_bed_cross_135_low | same x .62 | the same low, with drawers in the +X end |
 | v_bed_side_70 | 1.90 (x) x .70 (z) x .62 | lengthwise single bed against a wall, back at z = 0, drawers in the front, cushion, blanket and pillow at the -X end |
+| v_bed_side_64 | 1.90 (x) x .64 (z) x .62 | the same for the narrow vans of 2003 to 2006 and for two beds side by side |
 | v_bunks_70 | 1.80 (x) x .70 (z) x 1.75 | two bunks against a wall, leaning back, rail, ladder rungs at one end, reading lights |
 | v_sofa_bed_120 | 1.20 (x) x 1.60 (z) x .78 | bench across the back that pulls out to a bed, shown as a sofa: seat top .45, back cushions |
-| v_bench_belt | .96 x .58 x 1.18 | two-seat bench with headrests and three-point belts on a steel frame, storage door below; front +Z |
+| v_bench_belt | .90 x .58 x 1.18 | two-seat bench with headrests and three-point belts on a steel frame, storage door below; front +Z |
 | v_bench_side_180 | 1.80 x .55 x .82 | sofa bench along a wall: seat top .46, back cushions, lids and one drawer |
 | v_seat_cab | .54 x .60 x 1.20 | captain's chair on a swivel base, arm rests, head rest; cloth @c; front +Z; seat top .52 |
-| v_table_lagun | .78 x .48 x .72 | table on a swing arm: the post stands at z = 0 against a cabinet, the top reaches out to +Z |
+| v_table_lagun | .62 x .50 x .72 | table on a swing arm: the post stands at z = 0 against a cabinet, the top reaches out to +Z |
+| v_table_lagun_38 | .38 x .54 x .72 | the same, narrow, where the way past the bench would be under 0.43 m |
 | v_table_post | .70 x .62 x .72 | table on a round floor post |
-| v_bath_80 | .80 x .66 x 1.90 | wet bath: closed box with leaning back, door side +Z with a tambour door slid half open, white or tinted @a panels, shower head on a rail, small corner basin, toilet, wooden floor grate, a light in its ceiling |
+| v_bath_80 | .80 x .66 x 1.90 | wet bath: closed box with leaning back, door side +Z with a tambour door across the whole front that slides away to the side (nodes `hinge_tambour`, `hinge_bar`), white or tinted @a panels, shower head on a rail, small corner basin, toilet, wooden floor grate, a light in its ceiling |
 | v_toilet_box | .46 x .44 x .46 | wooden box seat with a lid, a separating toilet inside, lid up |
 | v_desk_110 | 1.10 x .46 x .74 | folding desk against a wall with a monitor on an arm, keyboard, lamp |
 | v_bench_work_150 | 1.50 x .50 x .92 | workbench: butcher block, vice, drawers, bins |

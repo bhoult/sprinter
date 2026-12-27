@@ -73,6 +73,26 @@
   {"edges":[],"grain":null,"holes":[],"id":"S","mat":"foam","name":"Mattress half","note":"cold foam, two halves side by side in zipped covers","outline":[[0,0],[1350,0],[1350,845],[0,845]],"qty":2,"t":120}],
  "size":[1350,1700,620],
  "steps":["Cut all parts, label them with their letters and round every edge that stays visible with a 2 mm bit.","Glue and screw the bottom (B), the front rail (C) and the upright back rail (D) between the sides (A), then slide in and screw the dividers (E).","Square the carcass with the back (F).","Fix the kick board (G) behind the toe notch.","Glue and pin the drawer boxes, mount the slides level with 13 mm of room each side, hang the boxes and screw the fronts (H, L) on from inside with 3 mm gaps.","Bolt the frame of legs (Q) and rails (O) (P) to the back of the drawer box and to the floor.","Screw the slats (R) down, 70 mm apart, and lay the mattress halves (S) on."]},
+"v_bed_side_64":{
+ "hardware":[{"name":"Drawer slide 550 mm, locking","qty":6},{"name":"Push latch for a finger hole, 15 mm front","qty":3}],"parts":[
+  {"edges":["front"],"grain":"y","holes":[],"id":"A","mat":"ply15","name":"Side","note":"toe notch 60 x 80, service notch 40 x 50 at the back","outline":[[40,0],[557,0],[557,80],[617,80],[617,482],[0,482],[0,50],[40,50]],"qty":2,"t":15},
+  {"edges":["front"],"grain":"x","holes":[],"id":"B","mat":"ply15","name":"Bottom","outline":[[0,0],[1870,0],[1870,617],[0,617]],"qty":1,"t":15},
+  {"edges":["front"],"grain":"x","holes":[],"id":"C","mat":"ply15","name":"Top rail","outline":[[0,0],[1870,0],[1870,60],[0,60]],"qty":1,"t":15},
+  {"edges":[],"grain":"x","holes":[],"id":"D","mat":"ply15","name":"Back rail","outline":[[0,0],[1870,0],[1870,80],[0,80]],"qty":1,"t":15},
+  {"edges":["front"],"grain":"y","holes":[],"id":"E","mat":"ply15","name":"Divider","outline":[[0,0],[617,0],[617,372],[15,372],[15,307],[0,307]],"qty":2,"t":15},
+  {"edges":[],"grain":"y","holes":[],"id":"F","mat":"ply6","name":"Back","outline":[[0,0],[1900,0],[1900,482],[0,482]],"qty":1,"t":6},
+  {"edges":[],"grain":"x","holes":[],"id":"G","mat":"ply12","name":"Kick board","outline":[[0,0],[1870,0],[1870,80],[0,80]],"qty":1,"t":12},
+  {"edges":["all round"],"grain":"y","holes":[{"c":[315,353],"for":"finger hole","r":17.5}],"id":"H","mat":"hpl","name":"Drawer front","outline":[[0,2.5],[2.5,0],[627.5,0],[630,2.5],[630,395],[627.5,397.5],[2.5,397.5],[0,395]],"qty":2,"t":15},
+  {"edges":["top"],"grain":"x","holes":[],"id":"I","mat":"ply12","name":"Drawer box side","outline":[[0,0],[550,0],[550,315],[0,315]],"qty":6,"t":12},
+  {"edges":["top"],"grain":"x","holes":[],"id":"J","mat":"ply12","name":"Drawer box front and back","outline":[[0,0],[560.5,0],[560.5,315],[0,315]],"qty":4,"t":12},
+  {"edges":[],"grain":"x","holes":[],"id":"K","mat":"ply6","name":"Drawer bottom","outline":[[0,0],[584.5,0],[584.5,550],[0,550]],"qty":2,"t":6},
+  {"edges":["all round"],"grain":"y","holes":[{"c":[315.5,353],"for":"finger hole","r":17.5}],"id":"L","mat":"hpl","name":"Drawer front","outline":[[0,2.5],[2.5,0],[628.5,0],[631,2.5],[631,395],[628.5,397.5],[2.5,397.5],[0,395]],"qty":1,"t":15},
+  {"edges":["top"],"grain":"x","holes":[],"id":"M","mat":"ply12","name":"Drawer box front and back","outline":[[0,0],[569,0],[569,315],[0,315]],"qty":2,"t":12},
+  {"edges":[],"grain":"x","holes":[],"id":"N","mat":"ply6","name":"Drawer bottom","outline":[[0,0],[593,0],[593,550],[0,550]],"qty":1,"t":6},
+  {"edges":["long sides"],"grain":"y","holes":[],"id":"O","mat":"slat","name":"Slat","outline":[[0,4],[4,0],[66,0],[70,4],[70,630],[66,634],[4,634],[0,630]],"qty":14,"t":18},
+  {"edges":[],"grain":null,"holes":[],"id":"P","mat":"foam","name":"Mattress","note":"cold foam with a zipped cover","outline":[[0,0],[634,0],[634,1894],[0,1894]],"qty":1,"t":120}],
+ "size":[1900,640,620],
+ "steps":["Cut all parts, label them with their letters and round every edge that stays visible with a 2 mm bit.","Glue and screw the bottom (B), the front rail (C) and the upright back rail (D) between the sides (A), then slide in and screw the dividers (E).","Square the carcass with the back (F).","Fix the kick board (G) behind the toe notch.","Glue and pin the drawer boxes, mount the slides level with 13 mm of room each side, hang the boxes and screw the fronts (H, L) on from inside with 3 mm gaps.","Screw the slats (O) on, 70 mm apart, and lay the mattress (P) on."]},
 "v_bed_side_70":{
  "hardware":[{"name":"Drawer slide 650 mm, locking","qty":6},{"name":"Push latch for a finger hole, 15 mm front","qty":3}],"parts":[
   {"edges":["front"],"grain":"y","holes":[],"id":"A","mat":"ply15","name":"Side","note":"toe notch 60 x 80, service notch 40 x 50 at the back","outline":[[40,0],[617,0],[617,80],[677,80],[677,482],[0,482],[0,50],[40,50]],"qty":2,"t":15},
@@ -96,16 +116,16 @@
 "v_bench_belt":{
  "hardware":[{"name":"Concealed hinge, 110 degrees","qty":2},{"name":"Push latch for a finger hole, 15 mm front","qty":1},{"name":"Seat bench frame of welded steel, tested for two seats, with floor plates","qty":1},{"name":"Three-point belt with reel and buckle","qty":2},{"name":"M10 bolt, class 8.8, with spreader plate under the van floor","qty":6}],"parts":[
   {"edges":["front"],"grain":"y","holes":[],"id":"A","mat":"ply15","name":"Side","note":"toe notch 60 x 80, service notch 40 x 50 at the back","outline":[[40,0],[437,0],[437,80],[497,80],[497,355],[0,355],[0,50],[40,50]],"qty":2,"t":15},
-  {"edges":["front"],"grain":"x","holes":[],"id":"B","mat":"ply15","name":"Bottom","outline":[[0,0],[850,0],[850,497],[0,497]],"qty":1,"t":15},
-  {"edges":["front"],"grain":"x","holes":[],"id":"C","mat":"ply15","name":"Top rail","outline":[[0,0],[850,0],[850,60],[0,60]],"qty":1,"t":15},
-  {"edges":[],"grain":"x","holes":[],"id":"D","mat":"ply15","name":"Back rail","outline":[[0,0],[850,0],[850,80],[0,80]],"qty":1,"t":15},
-  {"edges":[],"grain":"y","holes":[],"id":"E","mat":"ply6","name":"Back","outline":[[0,0],[880,0],[880,355],[0,355]],"qty":1,"t":6},
-  {"edges":[],"grain":"x","holes":[],"id":"F","mat":"ply12","name":"Kick board","outline":[[0,0],[850,0],[850,80],[0,80]],"qty":1,"t":12},
-  {"edges":["all round"],"grain":"y","holes":[{"c":[438.5,226],"for":"finger hole","r":17.5}],"id":"G","mat":"hpl","name":"Door","outline":[[0,2.5],[2.5,0],[874.5,0],[877,2.5],[877,268],[874.5,270.5],[2.5,270.5],[0,268]],"qty":1,"t":15},
-  {"edges":[],"grain":null,"holes":[],"id":"H","mat":"foam","name":"Seat cushion","outline":[[0,0],[435,0],[435,485],[0,485]],"qty":2,"t":105},
-  {"edges":[],"grain":null,"holes":[],"id":"I","mat":"foam","name":"Back cushion","outline":[[0,0],[435,0],[435,535],[0,535]],"qty":2,"t":85},
+  {"edges":["front"],"grain":"x","holes":[],"id":"B","mat":"ply15","name":"Bottom","outline":[[0,0],[790,0],[790,497],[0,497]],"qty":1,"t":15},
+  {"edges":["front"],"grain":"x","holes":[],"id":"C","mat":"ply15","name":"Top rail","outline":[[0,0],[790,0],[790,60],[0,60]],"qty":1,"t":15},
+  {"edges":[],"grain":"x","holes":[],"id":"D","mat":"ply15","name":"Back rail","outline":[[0,0],[790,0],[790,80],[0,80]],"qty":1,"t":15},
+  {"edges":[],"grain":"y","holes":[],"id":"E","mat":"ply6","name":"Back","outline":[[0,0],[820,0],[820,355],[0,355]],"qty":1,"t":6},
+  {"edges":[],"grain":"x","holes":[],"id":"F","mat":"ply12","name":"Kick board","outline":[[0,0],[790,0],[790,80],[0,80]],"qty":1,"t":12},
+  {"edges":["all round"],"grain":"y","holes":[{"c":[408.5,226],"for":"finger hole","r":17.5}],"id":"G","mat":"hpl","name":"Door","outline":[[0,2.5],[2.5,0],[814.5,0],[817,2.5],[817,268],[814.5,270.5],[2.5,270.5],[0,268]],"qty":1,"t":15},
+  {"edges":[],"grain":null,"holes":[],"id":"H","mat":"foam","name":"Seat cushion","outline":[[0,0],[407,0],[407,485],[0,485]],"qty":2,"t":105},
+  {"edges":[],"grain":null,"holes":[],"id":"I","mat":"foam","name":"Back cushion","outline":[[0,0],[407,0],[407,535],[0,535]],"qty":2,"t":85},
   {"edges":[],"grain":null,"holes":[],"id":"J","mat":"foam","name":"Head rest","outline":[[0,0],[270,0],[270,142],[0,142]],"qty":2,"t":75}],
- "size":[960,580,1180],
+ "size":[900,580,1180],
  "steps":["Cut all parts, label them with their letters and round every edge that stays visible with a 2 mm bit.","Glue and screw the bottom (B), the front rail (C) and the upright back rail (D) between the sides (A).","Square the carcass with the back (E).","Fix the kick board (F) behind the toe notch.","Hang the doors (G) on their hinges and set the push latches behind the finger holes.","Have the steel frame and the belts fitted and approved by a workshop; the storage box carries no load.","Slide the box under the frame and lay on the cushions."]},
 "v_bench_side_180":{
  "hardware":[{"name":"Drawer slide 500 mm, locking","qty":2},{"name":"Push latch for a finger hole, 15 mm front","qty":1},{"name":"Lid hinge","qty":4},{"name":"Lid stay","qty":2}],"parts":[
@@ -363,8 +383,13 @@
  "steps":["Glue and screw the sides (A) and the middle support (B) to the backrest (C), add the kick boards (E).","Screw every second slat (G) to the box, 6 mm clear of its neighbours.","Screw the other slats (F) to the pull-out front (D); the two combs slide through each other.","Lay on the cushions; pulled out, the back cushions fill the gap of the bed."]},
 "v_table_lagun":{
  "hardware":[{"name":"Swing-arm table leg with side mount and two clamp levers","qty":1},{"name":"Screw 5 x 16 mm","qty":6}],"parts":[
-  {"edges":["all round"],"grain":"x","holes":[],"id":"A","mat":"ply18","name":"Table top","outline":[[0,70],[1.8,54.4],[6.9,39.6],[15.3,26.4],[26.4,15.3],[39.6,6.9],[54.4,1.8],[70,0],[710,0],[725.6,1.8],[740.4,6.9],[753.6,15.3],[764.7,26.4],[773.1,39.6],[778.2,54.4],[780,70],[780,404],[778.2,419.6],[773.1,434.4],[764.7,447.6],[753.6,458.7],[740.4,467.1],[725.6,472.2],[710,474],[70,474],[54.4,472.2],[39.6,467.1],[26.4,458.7],[15.3,447.6],[6.9,434.4],[1.8,419.6],[0,404]],"qty":1,"t":18}],
- "size":[780,480,720],
+  {"edges":["all round"],"grain":"x","holes":[],"id":"A","mat":"ply18","name":"Table top","outline":[[0,70],[1.8,54.4],[6.9,39.6],[15.3,26.4],[26.4,15.3],[39.6,6.9],[54.4,1.8],[70,0],[550,0],[565.6,1.8],[580.4,6.9],[593.6,15.3],[604.7,26.4],[613.1,39.6],[618.2,54.4],[620,70],[620,424],[618.2,439.6],[613.1,454.4],[604.7,467.6],[593.6,478.7],[580.4,487.1],[565.6,492.2],[550,494],[70,494],[54.4,492.2],[39.6,487.1],[26.4,478.7],[15.3,467.6],[6.9,454.4],[1.8,439.6],[0,424]],"qty":1,"t":18}],
+ "size":[620,500,720],
+ "steps":["Saw the top (A) with 70 mm corners and round its edges.","Bolt the mount through the cabinet side with a backing plate, set the post in it and screw the arm plate under the top."]},
+"v_table_lagun_38":{
+ "hardware":[{"name":"Swing-arm table leg with side mount and two clamp levers","qty":1},{"name":"Screw 5 x 16 mm","qty":6}],"parts":[
+  {"edges":["all round"],"grain":"x","holes":[],"id":"A","mat":"ply18","name":"Table top","outline":[[0,70],[1.8,54.4],[6.9,39.6],[15.3,26.4],[26.4,15.3],[39.6,6.9],[54.4,1.8],[70,0],[310,0],[325.6,1.8],[340.4,6.9],[353.6,15.3],[364.7,26.4],[373.1,39.6],[378.2,54.4],[380,70],[380,464],[378.2,479.6],[373.1,494.4],[364.7,507.6],[353.6,518.7],[340.4,527.1],[325.6,532.2],[310,534],[70,534],[54.4,532.2],[39.6,527.1],[26.4,518.7],[15.3,507.6],[6.9,494.4],[1.8,479.6],[0,464]],"qty":1,"t":18}],
+ "size":[380,540,720],
  "steps":["Saw the top (A) with 70 mm corners and round its edges.","Bolt the mount through the cabinet side with a backing plate, set the post in it and screw the arm plate under the top."]},
 "v_table_post":{
  "hardware":[{"name":"Table post 60 mm with recessed floor socket and top plate","qty":1},{"name":"Screw 5 x 16 mm","qty":6}],"parts":[

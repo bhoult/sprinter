@@ -10,7 +10,7 @@ export interface Shift { p?: V3; r?: V3; via?: V3; /** size, 1 as built; 0: put 
 export interface MoveState { id: string; /** what one does to get there */ act: string; /** nodes that are not as they were built. '*': the whole piece, round `pivot`. */ at: Record<string, Shift> }
 /** Eyes at `eye`, looking along yaw (0: the model's front, +Z) and pitch, in degrees. */
 export interface Seat { act: 'Sit here' | 'Lie down'; name: string; eye: V3; yaw?: number; pitch?: number; /** only in this state of the piece */ when?: string; /** gets the piece into this state first */ make?: string; /** the same, but only when chosen from the list */ prefer?: string }
-export interface Spec { name: string; states: MoveState[]; seats: Seat[]; /** nodes one points at; all of it otherwise */ on?: string[]; /** a second thing in the same model */ also?: Spec; /** falls by itself in one state, repeating every `step` metres */ runs?: { node: string; state: string; step: number; speed: number }; pivot?: V3; /** seconds */ time?: number; door?: boolean }
+export interface Spec { name: string; states: MoveState[]; seats: Seat[]; /** nodes one points at; all of it otherwise */ on?: string[]; /** a second thing in the same model */ also?: Spec; /** a click into this box (min, max in the model's metres) means it as well, when nothing else that moves is there */ zone?: [V3, V3]; /** falls by itself in one state, repeating every `step` metres */ runs?: { node: string; state: string; step: number; speed: number }; pivot?: V3; /** seconds */ time?: number; door?: boolean }
 
 const still = (id: string, act: string): MoveState => ({ id, act, at: {} }), only = (name: string, seats: Seat[]): Spec => ({ name, states: [still('as', '')], seats });
 const sit = (name: string, eye: V3, more: Partial<Seat> = {}): Seat => ({ act: 'Sit here', name, eye, pitch: -5, ...more }), lie = (name: string, eye: V3, yaw: number, more: Partial<Seat> = {}): Seat => ({ act: 'Lie down', name, eye, yaw, pitch: 3, ...more });
@@ -29,19 +29,22 @@ export const SPECS: Record<string, Spec | ((it: ItemInfo) => Spec)> = {
   v_platform_187: { name: 'Bed platform', time: 2, states: [still('sofa', 'Fold it down into a sofa'), { id: 'bed', act: 'Fold it up into a bed', at: { hinge_leaf_a: { p: [0, -0.02, 0], r: [-90, 0, 0] }, hinge_leaf_b: { p: [0, 0.42, 0.40], r: [90, 0, 0], via: [0, 0, 0.44] }, hinge_legs: { p: [0, 0, 1.11] }, hinge_seat: { p: [0, 0, 0.835], via: [0, 0.02, 0.5] },
     hinge_back0: { p: [0, -0.1355, 0.142], r: [-90, 0, 0] }, hinge_back1: { p: [0, -0.1355, 0.424], r: [-90, 0, 0], via: [0, 0.1, 0.4] }, hinge_back2: { p: [0, -0.1355, 0.706], r: [-90, 0, 0], via: [0, 0.2, 0.6] }, hinge_pillows: { p: [0, -0.1, -0.11], r: [-62, 0, 0], via: [0, 0.35, 0] } } }],
     seats: [sit('Sofa', [0.42, 1.2, 0.62], { when: 'sofa', make: 'sofa' }), lie('Bed', [-0.4, 0.78, 0.3], 0, { when: 'bed', make: 'bed' })] },
-  v_shower_rain: { name: 'Shower curtain', on: ['hinge_drawn', 'hinge_gathered'], time: 1.6, states: [{ id: 'open', act: 'Push the curtain aside', at: { hinge_drawn: { s: [0, 1, 0] } } }, { id: 'drawn', act: 'Draw the curtain', at: { hinge_gathered: { s: [0, 1, 0] } } }], seats: [],
+  // the tambour goes together at the right, the handle bar goes with it
+  v_bath_80: { name: 'Bathroom door', on: ['hinge_tambour', 'hinge_bar'], time: 1, zone: [[-0.4, 0, 0.3], [0.4, 1.9, 0.7]], states: [{ id: 'wide', act: 'Open the door', at: { hinge_tambour: { s: [0.12, 1, 1] }, hinge_bar: { p: [0.53, 0, 0] } } }, still('shut', 'Close the door')], seats: [] },
+  v_shower_rain: { name: 'Shower curtain', zone: [[-0.37, -1.95, -0.34], [0.37, 0, 0.34]], on: ['hinge_drawn', 'hinge_gathered'], time: 1.6, states: [{ id: 'open', act: 'Push the curtain aside', at: { hinge_drawn: { s: [0, 1, 0] } } }, { id: 'drawn', act: 'Draw the curtain', at: { hinge_gathered: { s: [0, 1, 0] } } }], seats: [],
     also: { name: 'Shower', time: 0.7, states: [{ id: 'off', act: 'Turn the water off', at: { hinge_water: { s: [1, 0, 1] } } }, { id: 'on', act: 'Turn the water on', at: { hinge_taps: { p: [0, 0.0001, 0] } } }], seats: [], runs: { node: 'hinge_water', state: 'on', step: 0.24, speed: 3.1 } } },
   v_desk_110: { name: 'Folding desk', states: [still('up', 'Fold the desk up'), { id: 'down', act: 'Clear the desk and fold it down', at: { hinge_top: { r: [90, 0, 0] }, hinge_strut: { r: [-46, 0, 0] }, hinge_things: { s: [0, 0, 0] } } }], seats: [] },
   v_table_lagun: { name: 'Folding table', states: [still('up', 'Fold the table up'), { id: 'down', act: 'Fold the table down', at: { hinge_top: { p: [0, -0.03, 0.062], r: [90, 0, 0] }, hinge_arm: { r: [0, 45, 0] } } }], seats: [] },
+  v_table_lagun_38: { name: 'Folding table', states: [still('up', 'Fold the table up'), { id: 'down', act: 'Fold the table down', at: { hinge_top: { p: [0, -0.03, 0.062], r: [90, 0, 0] }, hinge_arm: { r: [0, 45, 0] } } }], seats: [] },
   v_table_post: { name: 'Table on a post', states: [still('up', 'Put the table up'), { id: 'away', act: 'Put the table away', at: { '*': { s: [1, 0, 1] } } }], seats: [] },
   v_wardrobe_60: { name: 'Wardrobe', states: [still('shut', 'Close the door'), { id: 'wide', act: 'Open the door', at: { hinge_door: { r: [0, 100, 0] } } }], seats: [] },
   v_toilet_box: { name: 'Toilet', states: [still('up', 'Lift the lid'), { id: 'down', act: 'Close the lid', at: { hinge_lid: { p: [0, 0.016, 0], r: [86, 0, 0] } } }], seats: [] },
   v_beanbag: only('Bean bag', [sit('Bean bag', [0, 0.98, -0.06], { pitch: 2 })]),
-  v_bench_belt: only('Bench with belts', [sit('Bench, left', [0.222, 1.2, 0.02]), sit('Bench, right', [-0.222, 1.2, 0.02])]),
+  v_bench_belt: only('Bench with belts', [sit('Bench, left', [0.208, 1.2, 0.02]), sit('Bench, right', [-0.208, 1.2, 0.02])]),
   v_bench_side_180: only('Side bench', [sit('Side bench', [0, 1.17, 0.34]), lie('Side bench', [-0.72, 0.66, 0.3], 90)]),
   v_camp_set: only('Camp chairs', [sit('Camp chair, left', [-0.47, 1.12, -0.2], { yaw: 8 }), sit('Camp chair, right', [0.47, 1.12, -0.2], { yaw: -8 })]),
   v_bed_cross_135: only('Bed', [lie('Bed', [-0.33, 1.24, -0.56], 0)]), v_bed_cross_135_low: only('Bed', [lie('Bed', [-0.33, 0.88, -0.56], 0)]),
-  v_bed_side_70: only('Bed', [lie('Bed', [-0.66, 0.88, 0.35], 90)]), v_bunks_70: only('Bunks', [lie('Lower bunk', [-0.6, 0.72, 0.36], 90), lie('Upper bunk', [-0.6, 1.55, 0.37], 90)]),
+  v_bed_side_70: only('Bed', [lie('Bed', [-0.66, 0.88, 0.35], 90)]), v_bed_side_64: only('Bed', [lie('Bed', [-0.66, 0.88, 0.32], 90)]), v_bunks_70: only('Bunks', [lie('Lower bunk', [-0.6, 0.72, 0.36], 90), lie('Upper bunk', [-0.6, 1.55, 0.37], 90)]),
   hammock: only('Hammock', [lie('Hammock', [-0.62, 0.86, 0], 90)]),
 };
 /** The doors of a van from its model's data. */

@@ -6,7 +6,7 @@ What lies in `public/assets/models`: width x depth x height in metres, y up, fro
 
 **bathroom**: v_basin_80 (0.80 x 0.80 x 0.03), v_bath_80 (0.80 x 0.66 x 1.90), v_shower_rain (0.77 x 0.71 x 1.90), v_toilet_box (0.46 x 0.44 x 0.89)
 
-**bed**: v_bed_cross_135 (1.35 x 1.70 x 1.25), v_bed_cross_135_low (1.36 x 1.70 x 0.96), v_bed_side_70 (1.90 x 0.70 x 0.92), v_bunks_70 (1.80 x 0.70 x 1.75)
+**bed**: v_bed_cross_135 (1.35 x 1.70 x 1.25), v_bed_cross_135_low (1.36 x 1.70 x 0.96), v_bed_side_70 (1.90 x 0.70 x 0.92), v_bunks_70 (1.80 x 0.70 x 1.75), v_bed_side_64 (1.90 x 0.64 x 0.93)
 
 **carrier**: v_carrier_bike (1.75 x 0.50 x 1.05), v_carrier_box (0.80 x 0.35 x 0.62), v_ladder_rear (0.37 x 0.10 x 1.75)
 
@@ -28,7 +28,7 @@ What lies in `public/assets/models`: width x depth x height in metres, y up, fro
 
 **roof**: v_ac_roof (0.98 x 0.66 x 0.23), v_deck_120 (1.20 x 1.30 x 0.03), v_dish_flat (0.59 x 0.38 x 0.04), v_fan (0.42 x 0.42 x 0.03), v_fan_out (0.60 x 0.48 x 0.20), v_rack_300 (3.00 x 1.36 x 0.16), v_rack_400 (4.00 x 1.36 x 0.16), v_solar_175 (1.48 x 0.67 x 0.04), v_solar_430 (1.72 x 1.13 x 0.03)
 
-**seating**: v_beanbag (0.88 x 0.87 x 0.73), v_bench_belt (0.96 x 0.58 x 1.18), v_bench_side_180 (1.80 x 0.55 x 0.83), v_couch_bed_190 (1.90 x 0.72 x 0.86), v_platform_187 (1.72 x 1.08 x 0.90), v_seat_cab (0.54 x 0.60 x 1.19), v_sofa_bed_120 (1.20 x 1.60 x 0.77)
+**seating**: v_beanbag (0.88 x 0.87 x 0.73), v_bench_belt (0.90 x 0.58 x 1.18), v_bench_side_180 (1.80 x 0.55 x 0.83), v_couch_bed_190 (1.90 x 0.72 x 0.86), v_platform_187 (1.72 x 1.08 x 0.90), v_seat_cab (0.54 x 0.60 x 1.19), v_sofa_bed_120 (1.20 x 1.60 x 0.77)
 
 **sport**: v_skis (1.81 x 0.31 x 0.30), v_surfboards (2.10 x 0.55 x 0.30)
 
@@ -36,10 +36,10 @@ What lies in `public/assets/models`: width x depth x height in metres, y up, fro
 
 **storage**: v_bench_work_150 (1.50 x 0.50 x 1.04), v_dog_bed_80 (0.80 x 0.55 x 0.22), v_garage_slide (1.15 x 1.05 x 0.34), v_gear_net_90 (0.90 x 0.21 x 0.60), v_hang_bins_90 (0.90 x 0.20 x 0.78), v_hang_shelf_35 (0.35 x 0.33 x 1.20), v_over_120 (1.20 x 0.30 x 0.34), v_over_60 (0.60 x 0.30 x 0.34), v_over_90 (0.90 x 0.30 x 0.34), v_over_open_90 (0.90 x 0.26 x 0.34), v_pantry_45 (0.45 x 0.50 x 1.90), v_wardrobe_60 (0.60 x 0.50 x 1.90)
 
-**table**: v_table_lagun (0.78 x 0.48 x 0.48), v_table_post (0.70 x 0.62 x 0.72)
+**table**: v_table_lagun (0.62 x 0.50 x 0.48), v_table_post (0.70 x 0.62 x 0.72), v_table_lagun_38 (0.38 x 0.54 x 0.48)
 
 **textile**: throw_folded (0.48 x 0.33 x 0.06), v_curtain_cab (1.55 x 0.08 x 1.44)
 
-**van**: van_cab_1_h (1.87 x 1.59 x 1.88), van_cab_1_s (1.87 x 1.59 x 1.66), van_cab_2_h (1.93 x 1.46 x 1.96), van_cab_2_s (1.93 x 1.46 x 1.68), van_cab_2_x (1.93 x 1.46 x 2.12), van_cab_3_h (1.96 x 1.49 x 1.97), van_cab_3_s (1.96 x 1.49 x 1.69), van_cab_3_x (1.96 x 1.49 x 2.11), van_ncv3-128-h (2.43 x 5.33 x 2.60), van_ncv3-128-s (2.43 x 5.33 x 2.31), van_ncv3-144-h (2.43 x 6.01 x 2.60), van_ncv3-144-h4 (2.43 x 6.01 x 2.60), van_ncv3-144-s (2.43 x 6.01 x 2.31), van_ncv3-144-sx (2.43 x 5.99 x 2.84), van_ncv3-170-h (2.43 x 7.05 x 2.60), van_ncv3-170-x (2.43 x 7.05 x 2.83), van_ncv3-170e-h (2.43 x 7.44 x 2.60), van_ncv3-170e-xd (2.91 x 7.44 x 4.46), van_t1n-118-h (2.33 x 5.02 x 2.49), van_t1n-118-s (2.33 x 5.02 x 2.27), van_t1n-140-h (2.33 x 5.73 x 2.49), van_t1n-140-s (2.33 x 5.73 x 2.27), van_t1n-158-h (2.33 x 6.70 x 2.49), van_t1n-158-hd (2.33 x 6.70 x 2.49), van_vs30-128-s (2.35 x 5.34 x 2.31), van_vs30-144-h (2.35 x 6.01 x 2.60), van_vs30-144-h-min (2.35 x 6.01 x 2.60), van_vs30-144-h-min2 (2.35 x 6.01 x 2.60), van_vs30-144-h4 (2.35 x 6.01 x 2.60), van_vs30-144-s (2.35 x 6.01 x 2.31), van_vs30-144-s4 (2.35 x 6.01 x 2.31), van_vs30-154-h (2.35 x 6.01 x 2.60), van_vs30-154-s (2.35 x 6.01 x 2.31), van_vs30-170-e (2.35 x 7.04 x 2.60), van_vs30-170-h (2.35 x 7.04 x 2.60), van_vs30-170-h4 (2.35 x 7.04 x 2.60), van_vs30-170-x (2.35 x 7.04 x 2.83), van_vs30-170-x4 (2.35 x 7.04 x 2.83), van_vs30-170e-h (2.35 x 7.44 x 2.60), van_vs30-170e-h4 (2.35 x 7.44 x 2.60), van_vs30-170e-hd (2.88 x 7.44 x 4.22), van_vs30-170e-x (2.35 x 7.44 x 2.83), van_wheel_mud (0.25 x 0.79 x 0.79), van_wheel_road (0.25 x 0.78 x 0.78), van_wheel_steel (0.25 x 0.78 x 0.78), van_wheel_trail (0.25 x 0.77 x 0.77)
+**van**: van_cab_1_h (1.87 x 1.59 x 1.88), van_cab_1_s (1.87 x 1.59 x 1.66), van_cab_2_h (1.93 x 1.46 x 1.96), van_cab_2_s (1.93 x 1.46 x 1.68), van_cab_2_x (1.93 x 1.46 x 2.12), van_cab_3_h (1.96 x 1.49 x 1.97), van_cab_3_s (1.96 x 1.49 x 1.69), van_cab_3_x (1.96 x 1.49 x 2.11), van_ncv3-128-h (2.43 x 5.33 x 2.60), van_ncv3-128-s (2.43 x 5.33 x 2.31), van_ncv3-144-h (2.43 x 6.01 x 2.60), van_ncv3-144-h4 (2.43 x 6.01 x 2.60), van_ncv3-144-s (2.43 x 6.01 x 2.31), van_ncv3-144-sx (2.43 x 5.99 x 2.84), van_ncv3-170-h (2.43 x 7.05 x 2.60), van_ncv3-170-x (2.43 x 7.05 x 2.83), van_ncv3-170e-h (2.43 x 7.44 x 2.60), van_ncv3-170e-xd (2.43 x 7.44 x 2.83), van_t1n-118-h (2.33 x 5.02 x 2.49), van_t1n-118-s (2.33 x 5.02 x 2.27), van_t1n-140-h (2.33 x 5.73 x 2.49), van_t1n-140-s (2.33 x 5.73 x 2.27), van_t1n-158-h (2.33 x 6.70 x 2.49), van_t1n-158-hd (2.33 x 6.70 x 2.49), van_vs30-128-s (2.35 x 5.34 x 2.31), van_vs30-144-h (2.35 x 6.01 x 2.60), van_vs30-144-h-min (2.35 x 6.01 x 2.60), van_vs30-144-h-min2 (2.35 x 6.01 x 2.60), van_vs30-144-h4 (2.35 x 6.01 x 2.60), van_vs30-144-s (2.35 x 6.01 x 2.31), van_vs30-144-s4 (2.35 x 6.01 x 2.31), van_vs30-154-h (2.35 x 6.01 x 2.60), van_vs30-154-s (2.35 x 6.01 x 2.31), van_vs30-170-e (2.35 x 7.04 x 2.60), van_vs30-170-h (2.35 x 7.04 x 2.60), van_vs30-170-h4 (2.35 x 7.04 x 2.60), van_vs30-170-x (2.35 x 7.04 x 2.83), van_vs30-170-x4 (2.35 x 7.04 x 2.83), van_vs30-170e-h (2.35 x 7.44 x 2.60), van_vs30-170e-h4 (2.35 x 7.44 x 2.60), van_vs30-170e-hd (2.35 x 7.44 x 2.60), van_vs30-170e-x (2.35 x 7.44 x 2.83), van_wheel_mud (0.25 x 0.79 x 0.79), van_wheel_road (0.25 x 0.78 x 0.78), van_wheel_steel (0.25 x 0.78 x 0.78), van_wheel_trail (0.25 x 0.77 x 0.77)
 
 **water**: v_outdoor_shower (0.20 x 0.12 x 0.30), v_tank_80 (0.90 x 0.36 x 0.42), v_water_box (0.80 x 0.46 x 0.28)

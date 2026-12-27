@@ -22,9 +22,11 @@ async function average(mat) {
 }
 const at = (m, x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
 /** @returns {{ tris: number, proxyTris: number, buf: Buffer }} triangles of the model, and its proxy file */
+/** Parts that stand open when one comes in (src/house/moves.ts): they neither block the way nor the light. */
+const open = node => { for (let n = node; n?.getName; n = n.getParentNode?.()) if (/^hinge_(tambour|bar)$/.test(n.getName())) return true; return false; };
 export async function buildProxy(root, budget = 500) {
   const parts = [], names = [], avg = new Map(); let tris = 0;
-  for (const node of root.listNodes()) { const mesh = node.getMesh(); if (!mesh) continue; const m = node.getWorldMatrix(); for (const p of mesh.listPrimitives()) {
+  for (const node of root.listNodes()) { const mesh = node.getMesh(); if (!mesh || open(node)) continue; const m = node.getWorldMatrix(); for (const p of mesh.listPrimitives()) {
     if (p.getMode() !== 4) continue; const pos = p.getAttribute('POSITION'), idx = p.getIndices(), n = pos.getCount(), P = new Float32Array(n * 3), v = []; for (let i = 0; i < n; i++) { pos.getElement(i, v); P.set(at(m, ...v), i * 3); }
     const I = idx ? Uint32Array.from(idx.getArray()) : Uint32Array.from({ length: n }, (_, i) => i); tris += I.length / 3; const mat = p.getMaterial(), name = mat?.getName() || '', kind = kindOf(name); if (kind === 1) continue;
     if (!avg.has(mat)) avg.set(mat, await average(mat)); let k = names.indexOf(name); if (k < 0) k = names.push(name) - 1; parts.push({ P, I, col: avg.get(mat), kind, k });

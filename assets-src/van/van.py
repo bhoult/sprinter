@@ -270,10 +270,10 @@ def cab(g, r):
     m.box(1.80, y - .02, .03, 'car_inside', 0, (y - .02) / 2, z - .02, b=.004); m.box(1.72, .012, .50, 'car_dark', 0, .006, z - .27, b=.002); [m.box(.03, .62, .40, 'car_inside', q * (.90 if g > 1 else .86), .31, z - .20, b=.004) for q in (-1, 1)]
     m.box(.30, .42, .26, 'car_inside', 0, y - .36, z - .20, b=.03); m.box(.27, .17, .014, 'car_gloss', 0, y + .02 if g == 3 else y - .11, z - (.265 if g == 3 else .335), b=.006); [m.box(.075, .05, .008, 'car_dark', .10 * q, y - .23, z - .335, b=.006) for q in (-1, 0, 1)]
     for s in (-1, 1): m.lathe([(.055, 0), (.050, .012), (.040, .004), (0, .004)], 'car_dark', 20, at=(s * .70, y - .01, z - .255)) if False else m.box(.13, .075, .010, 'car_dark', s * .70, y - .04, z - .305, b=.008)
-    m.cushion(.36, .11, .16, 'car_inside', .40, y - .005, z - .16, r=.05, crown=.01, n=4, wrinkle=0); m.box(.30, .085, .006, 'car_gloss', .40, y + .05, z - .245, b=.003)
-    with m.at(T(.40, y - .045, z - .44), R('X', -52)):   # flatter than a car's
+    m.cushion(.36, .11, .16, 'car_inside', .47, y - .005, z - .16, r=.05, crown=.01, n=4, wrinkle=0); m.box(.30, .085, .006, 'car_gloss', .47, y + .05, z - .245, b=.003)
+    with m.at(T(.47, y - .045, z - .44), R('X', -52)):   # flatter than a car's
         m.tube([Vec((.19 * cos(a * pi / 14), 0, .19 * sin(a * pi / 14))) for a in range(28)], .015, 'car_dark', seg=8, closed=True); m.lathe([(.075, -.03), (.070, .014), (.045, .024), (0, .026)], 'car_inside', 18); [m.beam((.06 * cos(a), 0, .06 * sin(a)), (.18 * cos(a), -.002, .18 * sin(a)), .040, .014, 'car_dark', b=.004) for a in (0, pi, pi / 2)]; m.beam((0, -.03, 0), (0, -.24, -.03), .07, .07, 'car_inside', b=.02)
-    for x, h in ((.30, .10), (.44, .13), (.56, .10)): m.box(.06, h, .014, 'car_dark', x, .16, z - .13, b=.004)
+    for x, h in ((.37, .10), (.51, .13), (.63, .10)): m.box(.06, h, .014, 'car_dark', x, .16, z - .13, b=.004)
     m.beam((0, y - .20, z - .33), (.01, y - .12, z - .42), .030, .030, 'car_dark', b=.008); m.box(.055, .06, .05, 'car_gloss', .01, y - .10, z - .44, b=.015)
     for s in (-1, 1): hang(s); m.box(.055, .05, .55, 'car_inside', s * .845, .56, -1.86, b=.018); m.box(.05, .10, .62, 'car_inside', s * .850, .10, -1.84, b=.02); m.box(.02, .03, .12, 'car_chrome', s * .825, .66, -1.62, b=.006); m.endhinge(); m.beam((s * .86, 1.44, -2.31), (s * .885, .45, -2.31), .046, .003, 'car_dark', b=.001)
     m.box(.24, .065, .03, 'car_inside', 0, ws[1] - .075, -wsx(g, ws[1] - .08) - .10, b=.012); m.box(.22, .052, .004, 'car_chrome', 0, ws[1] - .075, -wsx(g, ws[1] - .08) - .117, b=.001); [m.box(.36, .012, .15, 'car_head', s * .38, ws[1] - .02, -wsx(g, ws[1] - .03) - .13, b=.004) for s in (-1, 1)]
