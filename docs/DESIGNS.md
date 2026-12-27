@@ -9,6 +9,7 @@
 | `van.paint`, `van.trim` | colour of the van, colour of the frames inside |
 | `van.windows` | windows cut into the living space: `side` (`south` is the side with the sliding door), `span` along the van, `y` above the finished floor, in metres |
 | `van.door_glass`, `rear_glass`, `rear_open` | a window in the sliding door, windows in the rear doors, rear doors standing open |
+| `van.basin` | a hole in the floor for a shower basin: least x, least z, greatest x, greatest z, in metres |
 | `palette` | walls, floor, ceiling, fronts, cushions |
 | `rooms` | the living space (or living and sleeping), and the cab |
 | `items` | furniture and gear: `m` the model, `p` its place in metres, `r` its turn in degrees, `tint` colours |

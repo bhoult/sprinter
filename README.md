@@ -4,7 +4,7 @@ Walk through camper builds in every Sprinter panel van, in the browser, in real 
 
 ![Full Time, a camper in a 170 in high-roof van of 2014 to 2018](docs/sprinter.jpg)
 
-There are 33 campers in 32 factory bodies: all three generations, from the short low van of 2003 to the longest one with the super high roof of today, with rear, front and four-wheel drive, twin rear wheels, and the electric one. Every body has its maker's own measurements for its years; `docs/VANS.md` names the sheet behind each number. The campers differ as people do: a walker's van with one bed, a kitchen on wheels, an office for two, bunks for a family, a workshop, vans for snow, bikes and boards, one to live in for good, and the **Minimalist**: floor, walls, a bed that is a couch by day, a desk that folds down from the wall, cloth bins, a bean bag, and a ready-made power station under two house-size solar panels.
+There are 34 campers in 32 factory bodies: all three generations, from the short low van of 2003 to the longest one with the super high roof of today, with rear, front and four-wheel drive, twin rear wheels, and the electric one. Every body has its maker's own measurements for its years; `docs/VANS.md` names the sheet behind each number. The campers differ as people do: a walker's van with one bed, a kitchen on wheels, an office for two, bunks for a family, a workshop, vans for snow, bikes and boards, one to live in for good, and the **Minimalist**: floor, walls, a bed that is a couch by day, a desk that folds down from the wall, cloth bins, a bean bag, a rain shower at the sliding door, and a ready-made power station under two house-size solar panels. Its sister has a platform from wall to wall instead, a sofa by day and a bed lengthwise when its leaf is folded up.
 
 ## Start it on your own computer
 
@@ -31,7 +31,9 @@ It needs a browser with WebGL 2 and a graphics card. Chrome is what it was teste
 - **Season, weather, hour**: summer or winter; clear, cloudy, or rain (snow in winter); morning, midday, evening, dusk or night. A slider makes sky and sun darker or brighter than the hour gives.
 - **People for scale**: two people of 5 ft 4 in and 6 ft 1 in and a black Labrador of 110 lb, outside or inside the van. They have these sizes exactly and are never made to fit: who cannot stand up straight inside sits down. "About this van" and sheet A4 of the plans say how much room is left above their heads and in bed.
 - **Christmas lights**: warm white or colours, in three levels.
-- **Colours and materials**: repaint the van, change walls, floor, ceiling, fronts and cushions while you walk through it. Your choice is remembered for each van and travels in the link.
+- **Open, fold and turn**: click a door, bed, sofa, table, desk or front seat and it opens, folds or turns. The list behind the chair button (`B`) has all of them, the shower's curtain and water too.
+- **Sit down**: look round from the driver's or passenger's seat, the sofa, the bed, a bench, the bean bag or the hammock.
+- **Colours and materials**: repaint the van; choose wheels for the road, plain steel ones, or 4x4 wheels with all-terrain or mud tires; change the walls (paint, shiplap, wood, cloth), floor, ceiling, fronts and cushions while you walk through it. Your choice is remembered for each van and travels in the link.
 - **Photo or wireframe**: `V` switches. The wireframe shows structure, windows, furniture, lamps and plants in their own colours.
 - **Camera**: take it at any moment by dragging or with `W A S D`. The tour waits, and `Space` goes on with it.
 
@@ -49,6 +51,7 @@ It needs a browser with WebGL 2 and a graphics card. Chrome is what it was teste
 | M | Floor plan |
 | T | Tape measure: a tap shows the way to the opposite wall or the ceiling, a second one the way between two points |
 | P | Place and weather |
+| B | Seats, beds and doors |
 | C | Colours and materials |
 | L | Lamps on or off |
 | I | About this van |

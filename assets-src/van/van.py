@@ -1,7 +1,7 @@
 """The skins of the Sprinter vans, one model for each build because every build has other windows, and the inside of the cab, one for each generation and roof.
 Outlines were measured from the maker's own drawings (docs/VANS.md); every size comes from vans/bodies.json. No star, no badge, no lettering.
    build.sh van.py van_<design id>...   van_cab_<generation>_<s|h|x>...      Nose towards +Z, the van's left towards +X, origin on the ground at mid-length (cab: at the front bumper, height of the load floor)."""
-import sys, os; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.join(H, '../exterior')]
+import sys, os, math; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.join(H, '../exterior')]
 from kit import *
 import car2; from car2 import crv, crv_open, mirror, prism, both, minus, soft, gaps, band, shrink, headlamp, wiper
 matdef('car_head', 'b9b8b3', .85); matdef('car_card', '45474a', .75); matdef('car_lining', 'c9b28a', .6)
@@ -229,11 +229,13 @@ def _under(m, U, g, b, L, ZF, ZR, ay, RA, Y, wide, tx, wy, rad_, dual, drop, fla
     for s in (-1, 1):
         for z, fr in ((ZF, 1), (ZR, 0)):
             wi = .50 if fr else b['arches'] / 2000 + .03; ra = RA - .006; pts = [(ra * cos(rad(a)), ra * sin(rad(a))) for a in range(-24, 205, 6)]; q = wide - .030; m.stack.append(U)
-            m.mesh([Vec((s * x, ay + w, z + u)) for u, w in pts for x in (wi, q)], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2)[::-s] for i in range(len(pts) - 1)], 'car_rubber', ang=60); m.mesh([Vec((s * wi, ay + w, z + u)) for u, w in pts], [tuple(range(len(pts)))[::s]], 'car_rubber')
+            m.mesh([Vec((s * x, ay + w, z + u)) for u, w in pts for x in (wi, q)], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2)[::-s] for i in range(len(pts) - 1)], 'car_rubber', ang=60); m.mesh([Vec((s * wi, ay + w, z + u)) for u, w in pts], [tuple(range(len(pts)))[::-s]], 'car_rubber')
+            a0 = math.degrees(math.asin((-.012 - ay) / ra)); arc = [(ra * cos(rad(a0 + (180 - 2 * a0) * i / 14)), ra * sin(rad(a0 + (180 - 2 * a0) * i / 14))) for i in range(15)]
+            if not fr: m.mesh([Vec((s * (b['inner'] / 2000 - .008), ay + w, z + u)) for u, w in arc], [tuple(range(15))[::-s]], 'car_rubber')   # the wall of the room stands in the upper part of the arch
             lip = [Vec((s * (min(flank(z + (RA + .003) * cos(rad(a)), max(ay + (RA + .003) * sin(rad(a)), -.33)), wide) - .012), ay + (RA + .001) * sin(rad(a)), z + (RA + .001) * cos(rad(a)))) for a in range(-3, 184, 6)]; m.tube(lip, 1, 'car_dark', prof=rpoly(rect(.022, .006), .002, 1), up=(s, 0, 0), ang=50); m.stack.pop()
             if dual and not fr:   # flared wing over the two wheels
-                P2 = [((RA + k) * cos(rad(a)), (RA + k) * sin(rad(a))) for a in range(-8, 189, 6) for k in (0, .05)]; n_ = len(P2) // 2; m.stack.append(U); V = [Vec((s * (wide + .075), ay + w_, z + u)) for u, w_ in P2] + [Vec((s * (wide - .03), ay + w_ * 1.06, z + u * 1.06)) for u, w_ in P2]; k_ = len(P2)
-                m.mesh(V, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2)[::s] for i in range(n_ - 1)] + [(2 * i + 1, k_ + 2 * i + 1, k_ + 2 * i + 3, 2 * i + 3)[::s] for i in range(n_ - 1)] + [(2 * i, 2 * i + 2, k_ + 2 * i + 2, k_ + 2 * i)[::s] for i in range(n_ - 1)], 'car_trim', ang=50); m.stack.pop()
+                P2 = [((RA + k) * cos(rad(a)), (RA + k) * sin(rad(a))) for a in range(-8, 189, 6) for k in (0, .05)]; n_ = len(P2) // 2; m.stack.append(U); V = [Vec((s * (wide + .075), ay + w_, z + u)) for u, w_ in P2] + [Vec((s * (wide - .03), ay + w_ * f_, z + u * f_)) for q_, (u, w_) in enumerate(P2) for f_ in ((1.06 if q_ % 2 else 1.),)]; k_ = len(P2)
+                m.mesh(V, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2)[::-s] for i in range(n_ - 1)] + [(2 * i + 1, k_ + 2 * i + 1, k_ + 2 * i + 3, 2 * i + 3)[::-s] for i in range(n_ - 1)] + [(2 * i, 2 * i + 2, k_ + 2 * i + 2, k_ + 2 * i)[::-s] for i in range(n_ - 1)], 'car_trim', ang=50); m.stack.pop()
     h = lambda y: y - Y; ax = h(wy); m.stack.append(U)
     for s in (-1, 1):
         m.box(.075, .10, L - 1.1, 'car_dark', s * .42, -.27, -L / 2 - .05, b=.006); m.beam((s * .42, -.30, ZF), (s * (tx[0] - .10), ax - .06, ZF), .07, .045, 'car_dark', b=.01); m.cyl(.035, .34, 'car_dark', s * (tx[0] - .17), ax, ZF, seg=12); m.cyl(.055, .20, 'car_dark', s * (tx[0] - .17), ax + .12, ZF, seg=12)

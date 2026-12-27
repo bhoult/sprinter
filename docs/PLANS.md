@@ -30,7 +30,7 @@ Boards are filled by a small program: 4 mm for the saw, 10 mm trimmed from the e
 - **Power**: each thing's watts times the hours of an ordinary day away from a plug. The battery holds that day and a reserve; the solar panels are counted by what lies on the roof.
 - **Wires**: length there and back along the walls, at most 3 % loss, the next size up; the fuse at 1.25 times the current and never above what the wire may carry.
 - **Water**: by the tank or cans in the design.
-- **Weights**: boards by their area and thickness, other things from makers' data sheets; people, water and luggage come on top. The axles by the lever rule. Six of the 33 vans come out too heavy with everybody and everything on board: Full Time, Side by Side, Off the Map, Reading Room, Big Dipper and Grand Tour. Sheet M1 says so and what to do about it. The last three are bodies of the British sheet at 3,500 kg; the [same brochure](https://globalvans.co.uk/avm/images/vans/MESV/Mercedes%20Sprinter%20Brochure%202023.pdf) offers 4,100 kg as an option, which is enough for them.
+- **Weights**: boards by their area and thickness, other things from makers' data sheets; people, water and luggage come on top. The axles by the lever rule. Six of the 34 vans come out too heavy with everybody and everything on board: Full Time, Side by Side, Off the Map, Reading Room, Big Dipper and Grand Tour. Sheet M1 says so and what to do about it. The last three are bodies of the British sheet at 3,500 kg; the [same brochure](https://globalvans.co.uk/avm/images/vans/MESV/Mercedes%20Sprinter%20Brochure%202023.pdf) offers 4,100 kg as an option, which is enough for them.
 - **Roof loads**: the maker allows 300 kg on a standard roof and 150 kg on a high one, spread evenly.
 
 ## What is left out

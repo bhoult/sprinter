@@ -66,6 +66,13 @@ A van moves: worktops have a low rim, shelves a rail, drawers and doors push-but
 | v_lantern_puck | .07 | recessed 12 V ceiling light, ceiling anchor, 180 lm at 2900 K, spot 100 degrees |
 | v_camp_set | 1.6 x 1.2 | two folding camp chairs and a roll-top table with two mugs |
 | v_outdoor_shower | .20 x .12 x .30 | shower fitting in an outside box with hose, wall anchor |
+| v_platform_187 | 1.72 x 1.07 (1.87 open) x .90 | platform from wall to wall, sofa by day; leaf folds up onto legs, back cushions fill the bed |
+| v_shower_rain | .80 x .80 | rain head flush in the ceiling with taps, curtain track, curtain, falling water; ceiling anchor |
+| v_basin_80 | .80 x .80 | shallow shower basin let into the floor (`van.basin` cuts the hole) |
+| v_water_box | .80 x .46 x .28 | 45 l tank, pump and 12 V heater in a box under the bed |
+| van_wheel_road, _steel, _trail, _mud | | wheels; the van's own data say where they go and which it has as designed |
+
+**Moving parts.** `m.hinge(name, x, y, z)` ... `m.endhinge()` puts everything between into a node `hinge_<name>` with its pivot there. `src/house/moves.ts` (SPECS) says how each node turns or slides for each state, what the state is called, and where one sits. The van bodies list their doors themselves (`doors` in the model's data).
 
 ## C. Cut parts (`vans/cuts.json`)
 The building plans show how every piece of furniture is cut from sheets (asked for by the owner on 2026-12-26). The same helpers that make a model's panels write its cut parts: outline in millimetres, holes, thickness, material, grain, count, plus hardware and building steps, by model name. The plans (`src/plans/cuts.ts`) scale them with the item's own scale, lay them out on 1220 x 2440 mm sheets and print the parts list.

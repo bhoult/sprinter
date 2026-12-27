@@ -85,6 +85,8 @@ The estimate counts what a van needs in its design and in its cut list (boards, 
 | Car charger for the power station | $200 | $450 | 3 | yes |
 | House-size solar panel, 430 W | $120 | $290 | 1.8 | yes |
 | Bean bag | $90 | $220 | 0 |  |
+| Small 12 V water heater for the shower at the door (our guess, no shop asked) | $220 | $420 | 3 |  |
+| Hammock on a stand (our guess, no shop asked) | $110 | $260 | 0.5 |  |
 | Hanging cloth shelf | $25 | $60 | 0.5 |  |
 | Small fuse box for the station's 12 V side | $60 | $120 | 2 | yes |
 | Swivel for a front seat | $330 | $450 | 1.2 | yes |
