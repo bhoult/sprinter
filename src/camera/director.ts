@@ -62,7 +62,7 @@ export class Director implements DirectorLike {
   }
   /** Back on one's feet: where one stood before, if that was near, else on the floor by the sliding door. */
   getUp() {
-    const s = this.seat; if (!s || !this.home) return; this.seat = null; this.grab(); this.keep(); const c = this.now, f = s.from; let at = Math.hypot(f.x - c.x, f.z - c.z) < 2.2 && this.indoors(f) ? { x: f.x, z: f.z } : null; if (!at) { const p = this.home.info.panes.find(q => q.entry); if (p) at = { x: (p.a[0] + p.b[0]) / 2, z: Math.min(p.a[2], p.b[2]) - 0.62 }; else at = { x: f.x, z: f.z }; }
+    const s = this.seat; if (!s || !this.home) return; this.seat = null; this.grab(); this.keep(); const c = this.now, f = s.from; let at = Math.hypot(f.x - c.x, f.z - c.z) < 2.2 && this.indoors(f) ? { x: f.x, z: f.z } : null; if (!at && !this.indoors(c)) at = { x: c.x, z: c.z + (c.z < 0 ? -1.05 : 1.05) }; /* from a hammock or camp chair: beside it, on the side away from the van */ if (!at) { const p = this.home.info.panes.find(q => q.entry); if (p) at = { x: (p.a[0] + p.b[0]) / 2, z: Math.min(p.a[2], p.b[2]) - 0.62 }; else at = { x: f.x, z: f.z }; }
     const floor = this.walker?.floor(at.x, at.z, c.y - 2.3, c.y + 0.2) ?? NaN; c.x = at.x; c.z = at.z; this.feet = Number.isNaN(floor) ? this.low(at.x, at.z) : floor; this.stand = this.tall = EYE; c.y = this.feet + EYE; c.pitch = Math.max(-0.3, Math.min(0.2, c.pitch)); this.aim.pitch = c.pitch; this.vel.set(0, 0, 0); this.fall = 0; this.onseat?.(false);
   }
   private sitting(dt: number, w: Wish) {
